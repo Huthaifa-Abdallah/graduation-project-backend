@@ -1,37 +1,41 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Domain.Entities;
+﻿using Domain.Entities;
+using Domain.Entities.UserEntity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
+// Alias to avoid naming conflicts with potential User class in other namespaces
+using DomainUser = Domain.Entities.UserEntity.User;
 namespace Infrastructure.Data.Configurations
 {
-    public class UserConfiguration : IEntityTypeConfiguration<User>
+    public class UserConfiguration : IEntityTypeConfiguration<DomainUser>
     {
-        public void Configure(EntityTypeBuilder<User> builder)
+        public void Configure(EntityTypeBuilder<DomainUser> builder)
         {
-            builder.Property(x => x.FirstName)
+            builder.Property(u => u.FirstName)
                 .HasMaxLength(20)
                 .IsRequired();
 
-            builder.Property(x => x.LastName)
+            builder.Property(u => u.LastName)
                 .HasMaxLength(20)
                 .IsRequired();
 
-            builder.Property(x => x.Email)
+            builder.Property(u => u.Email)
                 .HasMaxLength(100)
                 .IsRequired();
 
-            builder.Property(x => x.Role)
-                .HasConversion<byte>(); // tinyint
+            builder.Property(u => u.Gender)
+                 .HasConversion<int>();
 
-            builder.Property(x => x.Gender)
+            builder.Property(u => u.Role)
+                .HasConversion<byte>() 
                 .IsRequired();
 
-            builder.Property(x => x.BirthDate)
+            builder.Property(u => u.BirthDate)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)

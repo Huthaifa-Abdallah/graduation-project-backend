@@ -7,8 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Migration\" />
-    <Folder Include="Repositories\" />
+    <Compile Remove="Migration\**" />
+    <Compile Remove="Repositories\**" />
+    <EmbeddedResource Remove="Migration\**" />
+    <EmbeddedResource Remove="Repositories\**" />
+    <None Remove="Migration\**" />
+    <None Remove="Repositories\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,6 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Application\Application.csproj" />
     <ProjectReference Include="..\Domain\Domain.csproj" />
   </ItemGroup>
 

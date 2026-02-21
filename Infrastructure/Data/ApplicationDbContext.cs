@@ -1,18 +1,21 @@
-﻿using System;
+﻿using Domain.Entities;
+using Domain.Entities.UserEntity;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 using static System.Net.Mime.MediaTypeNames;
+// Alias to avoid naming conflicts with potential User class in other namespaces
+using DomainUser = Domain.Entities.UserEntity.User;
 
 namespace Infrastructure.Data
 {
     public class ApplicationDbContext : DbContext
     {
 
-        public DbSet<User> Users { get; set; } = default!;
+        public DbSet<DomainUser> Users => Set<DomainUser>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

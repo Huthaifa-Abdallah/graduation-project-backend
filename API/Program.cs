@@ -1,7 +1,15 @@
 
+using Application.Abstractions;
+using Application.User.Create_User;
+using Application.User.DeleteUser;
+using Application.User.GetUserByID;
+using Application.User.GetUsers;
+using Application.User.UpdateEmail;
+using Application.User.UpdateUser;
 using Infrastructure.Data;
-
+using Infrastructure.Repos;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace API
 {
@@ -16,7 +24,18 @@ namespace API
             builder.Services.AddDbContext<ApplicationDbContext>
                 (options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            
+
+            // ?? Repository
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+            // ?? Handlers
+            builder.Services.AddScoped<CreateUserHandler>();
+            builder.Services.AddScoped<DeleteUserHandler>();
+            builder.Services.AddScoped<GetUserByIdHandler>();
+            builder.Services.AddScoped<GetUsersHandler>();
+            builder.Services.AddScoped<UpdateUserEmailHandler>();
+            builder.Services.AddScoped<UpdateUserHandler>();
+
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
