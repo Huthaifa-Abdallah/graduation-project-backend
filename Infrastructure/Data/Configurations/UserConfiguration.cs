@@ -32,13 +32,19 @@ namespace Infrastructure.Data.Configurations
                  .HasConversion<int>();
 
             builder.Property(u => u.Role)
-                .HasConversion<byte>() 
+                .HasConversion<byte>()
                 .IsRequired();
 
             builder.Property(u => u.BirthDate)
                 .IsRequired();
 
             builder.Property(x => x.CreatedAt)
+                .IsRequired();
+
+            builder.Property(u => u.PasswordHash).HasColumnType("nvarchar(255)")
+                .HasMaxLength(255)
+                .IsRequired();
+             builder.Property(u => u.IsActive)
                 .IsRequired();
         }
     }

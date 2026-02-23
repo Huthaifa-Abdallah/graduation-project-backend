@@ -13,7 +13,9 @@ namespace Application.User.Create_User
         string Email,
         UserRole Role,
         UserGender Gender,
-        DateTime BirthDate
+        DateTime BirthDate, 
+        string Password , 
+        string ConfirmPassword
     );
 }
 

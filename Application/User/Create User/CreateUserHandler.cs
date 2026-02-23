@@ -31,9 +31,21 @@ namespace Application.User.Create_User
             if (string.IsNullOrWhiteSpace(req.Email))
                 throw new ArgumentException("Email is required.");
 
+            if(string.IsNullOrWhiteSpace(req.Password))
+                throw new ArgumentException("Password is required.");
+
+            if(string.IsNullOrWhiteSpace(req.ConfirmPassword))
+                throw new ArgumentException("ConfirmPassword is required.");
+
+            if(req.Password != req.ConfirmPassword)
+                throw new ArgumentException("Password and ConfirmPassword do not match.");
+
+
+
             var email = req.Email.Trim().ToLowerInvariant();
 
             var exists = await _repo.EmailExistsAsync(email, excludeUserId: null, ct);
+
             if (exists)
                 throw new InvalidOperationException("Email already exists.");
 
@@ -43,7 +55,7 @@ namespace Application.User.Create_User
                 email: email,
                 role: req.Role,
                 gender: req.Gender,
-                birthDate: req.BirthDate
+                birthDate: req.BirthDate , 
             );
 
             await _repo.AddAsync(user, ct);

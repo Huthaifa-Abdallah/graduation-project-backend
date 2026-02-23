@@ -15,6 +15,8 @@ namespace Application.User.Common
      UserRole Role,
      UserGender Gender,
      DateTime BirthDate,
-     DateTime CreatedAt
+     DateTime CreatedAt, 
+     string HashPassword,
+     bool IsActive
  );
 }

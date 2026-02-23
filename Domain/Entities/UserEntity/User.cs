@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using BCrypt.Net;
 namespace Domain.Entities.UserEntity
 {
     public class User
@@ -17,7 +18,8 @@ namespace Domain.Entities.UserEntity
         public UserGender Gender { get; private set; }
         public DateTime BirthDate { get; private set; }
         public DateTime CreatedAt { get; private set; }
-
+        public string PasswordHash { get; private set; } = default!;
+        public bool IsActive { get; private set; } = true;
         // Constructor for EF
         private User() { }
 
@@ -27,7 +29,10 @@ namespace Domain.Entities.UserEntity
             string email,
             UserRole role,
             UserGender gender,
-            DateTime birthDate)
+            DateTime birthDate, 
+            string hashPassword, 
+            
+            )
         {
             FirstName = firstName;
             LastName = lastName;
@@ -55,6 +60,13 @@ namespace Domain.Entities.UserEntity
             Email = email;
         }
 
+        public void SetPasswordHash(string passwordHash)
+        {
+            if (string.IsNullOrWhiteSpace(passwordHash))
+                throw new ArgumentException("Password hash is required", nameof(passwordHash));
+
+            PasswordHash = passwordHash;
+        }
 
     }
 }

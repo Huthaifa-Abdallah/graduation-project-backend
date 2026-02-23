@@ -9,7 +9,7 @@ namespace Domain.Entities.UserEntity
     public enum UserRole : byte
     {
         Admin = 0,
-        Manager = 1,
-        User = 2
+        Author = 1,
+        Reader = 2
     }
 }
