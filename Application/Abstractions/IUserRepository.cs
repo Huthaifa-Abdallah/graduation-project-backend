@@ -1,0 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Domain.Entities;
+using Domain.Entities.UserEntity;
+
+// Alias to avoid naming conflicts with potential User class in other namespaces
+using DomainUser = Domain.Entities.UserEntity.User;
+
+namespace Application.Abstractions
+{
+    public interface IUserRepository
+    {
+                
+        Task<DomainUser?> GetByIdAsync(int id, CancellationToken ct);
+
+        Task<List<DomainUser>> GetAllAsync(CancellationToken ct);
+
+        Task AddAsync(DomainUser user, CancellationToken ct);
+        void Remove(DomainUser user);
+
+        Task<bool> EmailExistsAsync(string email, int? excludeUserId, CancellationToken ct);
+
+        Task SaveChangesAsync(CancellationToken ct);
+    }
+}

@@ -1,0 +1,74 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Domain.Entities.Book;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+namespace Infrastructure.Data.Configurations
+{
+    public class BookConfiguration : IEntityTypeConfiguration<Book>
+    {
+        public void Configure(EntityTypeBuilder<Book> builder)
+        {
+            // Primary Key
+            builder.HasKey(b => b.Id);
+
+            // Foreign Key to Author
+            builder.HasOne(b => b.Author)
+                .WithMany(a => a.Books)
+                .HasForeignKey(b => b.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Foreign Key to Category
+            builder.HasOne(b => b.Category)
+                .WithMany(c => c.Books)
+                .HasForeignKey(b => b.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Properties
+            builder.Property(b => b.Title)
+                .HasMaxLength(200)
+                .IsRequired();
+
+            builder.Property(b => b.Description)
+                .HasMaxLength(2000)
+                .IsRequired(false);
+
+            builder.Property(b => b.TotalPages)
+                .IsRequired();
+
+            builder.Property(b => b.CoverImageUrl)
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(b => b.EpubFileUrl)
+                .HasMaxLength(500)
+                .IsRequired();
+
+            builder.Property(b => b.PublishedAt)
+                .IsRequired(false);
+
+            builder.Property(b => b.IsPublished)
+                .IsRequired();
+
+            builder.Property(b => b.CreatedAt)
+                .IsRequired();
+
+            builder.Property(b => b.ViewCount)
+                .IsRequired();
+
+            builder.Property(b => b.ReadCount)
+                .IsRequired();
+
+            // Indexes
+            builder.HasIndex(b => b.Title);
+            builder.HasIndex(b => b.AuthorId);
+            builder.HasIndex(b => b.CategoryId);
+            builder.HasIndex(b => b.IsPublished);
+            builder.HasIndex(b => b.ViewCount);
+            builder.HasIndex(b => b.ReadCount);
+        }
+    }
+}
