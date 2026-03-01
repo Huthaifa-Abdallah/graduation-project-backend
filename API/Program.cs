@@ -1,6 +1,5 @@
 
-<<<<<<< Updated upstream
-=======
+
 using Application.Abstractions;
 using Application.Security;
 using Application.User.Create_User;
@@ -9,7 +8,7 @@ using Application.User.GetUserByID;
 using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
->>>>>>> Stashed changes
+
 using Infrastructure.Data;
 
 using Microsoft.EntityFrameworkCore;
@@ -27,9 +26,9 @@ namespace API
             builder.Services.AddDbContext<ApplicationDbContext>
                 (options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-<<<<<<< Updated upstream
+
             
-=======
+
 
             // ?? Repository
             builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -42,7 +41,6 @@ namespace API
             builder.Services.AddScoped<UpdateUserEmailHandler>();
             builder.Services.AddScoped<UpdateUserHandler>();
 
->>>>>>> Stashed changes
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
