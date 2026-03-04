@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-<<<<<<< Updated upstream
+
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-=======
+
 using Domain.Entities.ReaderProfile;
 using Domain.Entities.AuthorProfile;
 using Domain.Entities.Book;
@@ -17,17 +17,17 @@ using Domain.Entities.Quote;
 using Domain.Entities.Notification;
 using Domain.Entities.PublisherRequest;
 
->>>>>>> Stashed changes
+
 using static System.Net.Mime.MediaTypeNames;
+using Domain.Entities.UserEntity;
 
 namespace Infrastructure.Data
 {
     public class ApplicationDbContext : DbContext
     {
 
-<<<<<<< Updated upstream
-        public DbSet<User> Users { get; set; } = default!;
-=======
+
+       
         public DbSet<User> Users => Set<User>();
         public DbSet<ReaderProfile> ReaderProfiles => Set<ReaderProfile>();
         public DbSet<AuthorProfile> AuthorProfiles => Set<AuthorProfile>();
@@ -41,7 +41,7 @@ namespace Infrastructure.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
->>>>>>> Stashed changes
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

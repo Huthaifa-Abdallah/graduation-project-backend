@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Application.Security;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Infrastructure.Repos
 {
-    public class BCryptPasswordHasher :  IPasswordHasher
+    public class BCryptPasswordHasher : Application.Security.IPasswordHasher
     {
         public string Hash(string plainPassword)
         => BCrypt.Net.BCrypt.HashPassword(plainPassword);

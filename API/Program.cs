@@ -1,5 +1,4 @@
-
-
+using Infrastructure.Repos;
 using Application.Abstractions;
 using Application.Security;
 using Application.User.Create_User;
@@ -27,10 +26,11 @@ namespace API
                 (options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
-            
+
 
 
             // ?? Repository
+
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher, Infrastructure.Repos.BCryptPasswordHasher>();
             // ?? Handlers

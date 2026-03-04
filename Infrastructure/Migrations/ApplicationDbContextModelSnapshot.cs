@@ -22,9 +22,8 @@ namespace Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-<<<<<<< Updated upstream
-            modelBuilder.Entity("User", b =>
-=======
+
+
             modelBuilder.Entity("Domain.Entities.AuthorProfile.AuthorProfile", b =>
                 {
                     b.Property<int>("Id")
@@ -399,7 +398,7 @@ namespace Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("Domain.Entities.UserEntity.User", b =>
->>>>>>> Stashed changes
+
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

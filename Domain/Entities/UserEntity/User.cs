@@ -45,6 +45,16 @@ namespace Domain.Entities.UserEntity
             IsActive = true;
         }
 
+        public User(string firstName, string lastName, string email, UserRole role, UserGender gender, DateTime birthDate)
+        {
+            FirstName = firstName;
+            LastName = lastName;
+            Email = email;
+            Role = role;
+            Gender = gender;
+            BirthDate = birthDate;
+        }
+
         public void UpdateUserPersonalInfo(
             string firstName,
             string lastName,

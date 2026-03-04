@@ -1,11 +1,11 @@
-﻿using System;
+﻿using Domain.Entities.UserEntity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Application.Abstractions;
-using Application.Security;
-using Domain.Entities.UserEntity;
+
 // Alias to avoid naming conflicts with potential User class in other namespaces
 using DomainUser = Domain.Entities.UserEntity.User;
 
@@ -14,11 +14,10 @@ namespace Application.User.Create_User
     public class CreateUserHandler
     {
         private readonly IUserRepository _repo;
-        private readonly IPasswordHasher _hasher;
-        public CreateUserHandler(IUserRepository repo , IPasswordHasher hasher)
+
+        public CreateUserHandler(IUserRepository repo)
         {
             _repo = repo;
-            _hasher = hasher;
         }
 
         public async Task<CreateUserResponse> Handle(CreateUserRequest req, CancellationToken ct)
@@ -32,13 +31,13 @@ namespace Application.User.Create_User
             if (string.IsNullOrWhiteSpace(req.Email))
                 throw new ArgumentException("Email is required.");
 
-            if(string.IsNullOrWhiteSpace(req.Password))
+            if (string.IsNullOrWhiteSpace(req.Password))
                 throw new ArgumentException("Password is required.");
 
-            if(string.IsNullOrWhiteSpace(req.ConfirmPassword))
+            if (string.IsNullOrWhiteSpace(req.ConfirmPassword))
                 throw new ArgumentException("ConfirmPassword is required.");
 
-            if(req.Password != req.ConfirmPassword)
+            if (req.Password != req.ConfirmPassword)
                 throw new ArgumentException("Password and ConfirmPassword do not match.");
 
 
@@ -50,16 +49,13 @@ namespace Application.User.Create_User
             if (exists)
                 throw new InvalidOperationException("Email already exists.");
 
-            var hashedPassword = _hasher.Hash(req.Password);
-
-            var user = new DomainUser(
+                var user = new DomainUser(
                 firstName: req.FirstName.Trim(),
                 lastName: req.LastName.Trim(),
                 email: email,
                 role: req.Role,
                 gender: req.Gender,
-                birthDate: req.BirthDate ,
-                hashPassword : hashedPassword
+                birthDate: req.BirthDate
             );
 
             await _repo.AddAsync(user, ct);
