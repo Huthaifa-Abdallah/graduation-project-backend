@@ -1,20 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Domain.Entities.UserEntity;
+﻿using Domain.Entities.UserEntity;
+using System;
+
 namespace Application.User.Create_User
 {
-    public record CreateUserRequest
-     (
-         string FirstName,
-         string LastName,
-         string Email,
-         UserRole Role,
-         UserGender Gender,
-         DateTime BirthDate,
-         string Password,
-         string ConfirmPassword
-     );
+    public record CreateUserRequest(
+        string FirstName,
+        string LastName,
+        string Email,
+        string Password,
+        string ConfirmPassword,
+        UserRole Role,
+        UserGender Gender,
+        DateTime BirthDate,
+        string? AuthorBio = null,        
+        string? AuthorWebsite = null     
+    );
 }

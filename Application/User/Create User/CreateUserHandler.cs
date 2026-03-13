@@ -1,68 +1,86 @@
 ﻿using Domain.Entities.UserEntity;
+using Domain.Entities.ReaderProfile;
+using Domain.Entities.AuthorProfile;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Application.Abstractions;
-
-// Alias to avoid naming conflicts with potential User class in other namespaces
-using DomainUser = Domain.Entities.UserEntity.User;
+using BCrypt.Net;
 
 namespace Application.User.Create_User
 {
     public class CreateUserHandler
     {
-        private readonly IUserRepository _repo;
+        private readonly IUserRepository _userRepo;
+        private readonly IReaderProfileRepository _readerRepo;
+        private readonly IAuthorProfileRepository _authorRepo;
 
-        public CreateUserHandler(IUserRepository repo)
+        public CreateUserHandler(
+            IUserRepository userRepo,
+            IReaderProfileRepository readerRepo,
+            IAuthorProfileRepository authorRepo)
         {
-            _repo = repo;
+            _userRepo = userRepo;
+            _readerRepo = readerRepo;
+            _authorRepo = authorRepo;
         }
 
         public async Task<CreateUserResponse> Handle(CreateUserRequest req, CancellationToken ct)
         {
+            // Validation
             if (string.IsNullOrWhiteSpace(req.FirstName))
                 throw new ArgumentException("FirstName is required.");
-
             if (string.IsNullOrWhiteSpace(req.LastName))
                 throw new ArgumentException("LastName is required.");
-
             if (string.IsNullOrWhiteSpace(req.Email))
                 throw new ArgumentException("Email is required.");
-
             if (string.IsNullOrWhiteSpace(req.Password))
                 throw new ArgumentException("Password is required.");
-
             if (string.IsNullOrWhiteSpace(req.ConfirmPassword))
                 throw new ArgumentException("ConfirmPassword is required.");
-
             if (req.Password != req.ConfirmPassword)
                 throw new ArgumentException("Password and ConfirmPassword do not match.");
 
-
-
             var email = req.Email.Trim().ToLowerInvariant();
-
-            var exists = await _repo.EmailExistsAsync(email, excludeUserId: null, ct);
-
+            var exists = await _userRepo.EmailExistsAsync(email, excludeUserId: null, ct);
             if (exists)
                 throw new InvalidOperationException("Email already exists.");
 
-                var user = new DomainUser(
+            // Hash password
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(req.Password);
+
+            // Create User
+            var user = new Domain.Entities.UserEntity.User(
                 firstName: req.FirstName.Trim(),
                 lastName: req.LastName.Trim(),
                 email: email,
                 role: req.Role,
                 gender: req.Gender,
-                birthDate: req.BirthDate
+                birthDate: req.BirthDate,
+                hashPassword: passwordHash
             );
 
-            await _repo.AddAsync(user, ct);
-            await _repo.SaveChangesAsync(ct);
+            await _userRepo.AddAsync(user, ct);
+            await _userRepo.SaveChangesAsync(ct);
+
+            // 🆕 Create Profile based on Role
+            if (req.Role == UserRole.Reader)
+            {
+                var readerProfile = new ReaderProfile(user.Id);
+                await _readerRepo.AddAsync(readerProfile, ct);
+                await _readerRepo.SaveChangesAsync(ct);
+            }
+            else if (req.Role == UserRole.Author)
+            {
+                // For Author, we need Bio from request
+                var bio = req.AuthorBio ?? "No bio provided";
+                var authorProfile = new AuthorProfile(user.Id, bio, req.AuthorWebsite);
+                await _authorRepo.AddAsync(authorProfile, ct);
+                await _authorRepo.SaveChangesAsync(ct);
+            }
+            // Admin doesn't need a profile
 
             return new CreateUserResponse(user.Id);
         }
-
     }
 }

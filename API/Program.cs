@@ -30,7 +30,9 @@ namespace API
 
 
             // ?? Repository
-
+          
+            builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();  
+            builder.Services.AddScoped<IAuthorProfileRepository, AuthorProfileRepository>();  
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher, Infrastructure.Repos.BCryptPasswordHasher>();
             // ?? Handlers
@@ -40,7 +42,7 @@ namespace API
             builder.Services.AddScoped<GetUsersHandler>();
             builder.Services.AddScoped<UpdateUserEmailHandler>();
             builder.Services.AddScoped<UpdateUserHandler>();
-
+        
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
