@@ -1,5 +1,9 @@
-using Infrastructure.Repos;
-using Application.Abstractions;
+﻿using Application.Abstractions;
+using Application.Category.CreateCategory;
+using Application.Category.DeleteCategory;
+using Application.Category.GetCategories;
+using Application.Category.GetCategoryById;
+using Application.Category.UpdateCategory;
 using Application.Security;
 using Application.User.Create_User;
 using Application.User.DeleteUser;
@@ -7,9 +11,8 @@ using Application.User.GetUserByID;
 using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
-
 using Infrastructure.Data;
-
+using Infrastructure.Repos;
 using Microsoft.EntityFrameworkCore;
 
 namespace API
@@ -35,14 +38,23 @@ namespace API
             builder.Services.AddScoped<IAuthorProfileRepository, AuthorProfileRepository>();  
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher, Infrastructure.Repos.BCryptPasswordHasher>();
-            // ?? Handlers
+            builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();  
+
+            // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
             builder.Services.AddScoped<DeleteUserHandler>();
             builder.Services.AddScoped<GetUserByIdHandler>();
             builder.Services.AddScoped<GetUsersHandler>();
             builder.Services.AddScoped<UpdateUserEmailHandler>();
             builder.Services.AddScoped<UpdateUserHandler>();
-        
+
+            // ?? Category Handlers
+            builder.Services.AddScoped<CreateCategoryHandler>();
+            builder.Services.AddScoped<GetCategoriesHandler>();
+            builder.Services.AddScoped<GetCategoryByIdHandler>();
+            builder.Services.AddScoped<UpdateCategoryHandler>();
+            builder.Services.AddScoped<DeleteCategoryHandler>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
