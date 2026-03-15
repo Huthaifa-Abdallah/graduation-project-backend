@@ -1,0 +1,16 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Application.Book.UpdateBook
+{
+    public record UpdateBookRequest(
+        string Title,
+        string? Description,
+        int CategoryId,
+        int TotalPages,
+        string? CoverImageUrl
+    );
+}

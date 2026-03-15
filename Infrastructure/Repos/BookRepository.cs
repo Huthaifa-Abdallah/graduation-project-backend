@@ -1,0 +1,135 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Application.Abstractions;
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using System.Threading;
+
+using BookEntity = Domain.Entities.Book.Book;
+
+namespace Infrastructure.Repos
+{
+    public class BookRepository : IBookRepository
+    {
+        private readonly ApplicationDbContext _db;
+
+        public BookRepository(ApplicationDbContext db)
+        {
+            _db = db;
+        }
+
+        public Task<BookEntity?> GetByIdAsync(int id, CancellationToken ct)
+        {
+            return _db.Books
+                .FirstOrDefaultAsync(b => b.Id == id, ct);
+        }
+
+        public Task<BookEntity?> GetByIdWithDetailsAsync(int id, CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .FirstOrDefaultAsync(b => b.Id == id, ct);
+        }
+
+        public Task<List<BookEntity>> GetAllAsync(bool includeUnpublished, CancellationToken ct)
+        {
+            var query = _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .AsQueryable();
+
+            if (!includeUnpublished)
+                query = query.Where(b => b.IsPublished);
+
+            return query
+                .OrderByDescending(b => b.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> GetPublishedAsync(CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished)
+                .OrderByDescending(b => b.PublishedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Category)
+                .Where(b => b.AuthorId == authorId)
+                .OrderByDescending(b => b.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> GetByCategoryIdAsync(int categoryId, CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Where(b => b.CategoryId == categoryId && b.IsPublished)
+                .OrderByDescending(b => b.ViewCount)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> SearchAsync(string searchTerm, CancellationToken ct)
+        {
+            var term = searchTerm.ToLower();
+
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished &&
+                    (b.Title.ToLower().Contains(term) ||
+                     b.Description!.ToLower().Contains(term)))
+                .OrderByDescending(b => b.ViewCount)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public async Task AddAsync(BookEntity book, CancellationToken ct)
+        {
+            await _db.Books.AddAsync(book, ct);
+        }
+
+        public void Update(BookEntity book)
+        {
+            _db.Books.Update(book);
+        }
+
+        public void Remove(BookEntity book)
+        {
+            _db.Books.Remove(book);
+        }
+
+        public Task<bool> TitleExistsAsync(string title, int? excludeBookId, CancellationToken ct)
+        {
+            var query = _db.Books.Where(b => b.Title == title);
+
+            if (excludeBookId.HasValue)
+                query = query.Where(b => b.Id != excludeBookId.Value);
+
+            return query.AnyAsync(ct);
+        }
+
+        public Task SaveChangesAsync(CancellationToken ct)
+        {
+            return _db.SaveChangesAsync(ct);
+        }
+    }
+}

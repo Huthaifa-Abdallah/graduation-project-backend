@@ -1,4 +1,11 @@
 ﻿using Application.Abstractions;
+using Application.Book.CreateBook;
+using Application.Book.DeleteBook;
+using Application.Book.GetBookById;
+using Application.Book.GetBooks;
+using Application.Book.PublishBook;
+using Application.Book.UnpublishBook;
+using Application.Book.UpdateBook;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -34,12 +41,12 @@ namespace API
 
             // ?? Repository
           
-            builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();  
             builder.Services.AddScoped<IAuthorProfileRepository, AuthorProfileRepository>();  
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher, Infrastructure.Repos.BCryptPasswordHasher>();
             builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();
-            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();  
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+            builder.Services.AddScoped<IBookRepository, BookRepository>();
 
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
@@ -56,7 +63,16 @@ namespace API
             builder.Services.AddScoped<UpdateCategoryHandler>();
             builder.Services.AddScoped<DeleteCategoryHandler>();
 
+            // Book Handlers 🆕
+            builder.Services.AddScoped<CreateBookHandler>();
+            builder.Services.AddScoped<GetBooksHandler>();
+            builder.Services.AddScoped<GetBookByIdHandler>();
+            builder.Services.AddScoped<UpdateBookHandler>();
+            builder.Services.AddScoped<PublishBookHandler>();
+            builder.Services.AddScoped<UnpublishBookHandler>();
+            builder.Services.AddScoped<DeleteBookHandler>();
             builder.Services.AddControllers();
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
