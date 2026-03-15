@@ -1,0 +1,90 @@
+﻿using Application.Book.CreateBook;
+using Application.Book.GetBooks;
+using Application.Book.GetBookById;
+using Application.Book.UpdateBook;
+using Application.Book.PublishBook;
+using Application.Book.UnpublishBook;
+using Application.Book.DeleteBook;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class BooksController : ControllerBase
+    {
+        [HttpPost]
+        public async Task<IActionResult> CreateBook(
+            [FromBody] CreateBookRequest request,
+            [FromServices] CreateBookHandler handler,
+            CancellationToken ct)
+        {
+            var response = await handler.Handle(request, ct);
+            return CreatedAtAction(nameof(GetBookById), new { id = response.BookId }, response);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetBooks(
+            [FromQuery] bool includeUnpublished,
+            [FromServices] GetBooksHandler handler,
+            CancellationToken ct)
+        {
+            var books = await handler.Handle(includeUnpublished, ct);
+            return Ok(books);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetBookById(
+            int id,
+            [FromQuery] bool incrementViewCount,
+            [FromServices] GetBookByIdHandler handler,
+            CancellationToken ct)
+        {
+            var book = await handler.Handle(id, incrementViewCount, ct);
+            return Ok(book);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateBook(
+            int id,
+            [FromBody] UpdateBookRequest request,
+            [FromServices] UpdateBookHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(id, request, ct);
+            return NoContent();
+        }
+
+        [HttpPost("{id}/publish")]
+        public async Task<IActionResult> PublishBook(
+            int id,
+            [FromServices] PublishBookHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(id, ct);
+            return NoContent();
+        }
+
+        [HttpPost("{id}/unpublish")]
+        public async Task<IActionResult> UnpublishBook(
+            int id,
+            [FromServices] UnpublishBookHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(id, ct);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteBook(
+            int id,
+            [FromServices] DeleteBookHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(id, ct);
+            return NoContent();
+        }
+    }
+}
