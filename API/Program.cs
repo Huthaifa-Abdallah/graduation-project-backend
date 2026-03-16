@@ -37,8 +37,6 @@ namespace API
 
 
 
-
-
             // ?? Repository
           
             builder.Services.AddScoped<IAuthorProfileRepository, AuthorProfileRepository>();  
