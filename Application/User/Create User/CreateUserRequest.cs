@@ -11,8 +11,6 @@ namespace Application.User.Create_User
         string ConfirmPassword,
         UserRole Role,
         UserGender Gender,
-        DateTime BirthDate,
-        string? AuthorBio = null,        
-        string? AuthorWebsite = null     
+        DateTime BirthDate
     );
 }
