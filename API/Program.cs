@@ -86,15 +86,10 @@ namespace API
 
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/", () => "API is running successfully");
 app.Run();
 
-            app.UseAuthorization();
-
-
-            app.MapControllers();
-            
-
-            app.Run();
+           
         }
     }
 }
