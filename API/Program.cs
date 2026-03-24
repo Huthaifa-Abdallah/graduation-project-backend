@@ -127,13 +127,16 @@ namespace API
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
+           
                 app.UseSwagger();
                 app.UseSwaggerUI();
-            }
+  
+// app.UseHttpsRedirection();
 
-            app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGet("/", () => "API is running successfully");
+app.Run();
 
             app.UseAuthentication(); // Must be placed exactly here before UseAuthorization!
             app.UseAuthorization();
