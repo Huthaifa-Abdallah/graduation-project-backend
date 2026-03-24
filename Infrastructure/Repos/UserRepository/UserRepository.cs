@@ -1,4 +1,4 @@
-﻿using Application.Abstractions;
+using Application.Abstractions;
 using Domain.Entities;
 using Domain.Entities.UserEntity;
 using System;
@@ -23,6 +23,11 @@ namespace Infrastructure.Repos
         public Task<User?> GetByIdAsync(int id, CancellationToken ct)
         {
             return _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+        }
+
+        public Task<User?> GetByEmailAsync(string email, CancellationToken ct)
+        {
+            return _db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
         }
 
         public Task<List<User>> GetAllAsync(CancellationToken ct)

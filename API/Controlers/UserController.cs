@@ -1,9 +1,10 @@
-﻿using Application.User.Create_User;
+using Application.User.Create_User;
 using Application.User.DeleteUser;
 using Application.User.GetUserByID;
 using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
+using Application.User.LoginUser;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -12,7 +13,17 @@ namespace API.Controllers;
 [Route("api/users")]
 public class UsersController : ControllerBase
 {
-    [HttpPost]
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(
+        [FromServices] LoginUserHandler handler,
+        [FromBody] LoginUserRequest request,
+        CancellationToken ct)
+    {
+        var result = await handler.Handle(request, ct);
+        return Ok(result);
+    }
+
+    [HttpPost("create")]
     public async Task<IActionResult> Create(
         [FromServices] CreateUserHandler handler,
         [FromBody] CreateUserRequest request,
@@ -26,7 +37,7 @@ public class UsersController : ControllerBase
             result);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("getbyid/{id:int}")]
     public async Task<IActionResult> GetById(
         [FromServices] GetUserByIdHandler handler,
         int id,
@@ -40,7 +51,7 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
-    [HttpGet]
+    [HttpGet("getall")]
     public async Task<IActionResult> GetAll(
         [FromServices] GetUsersHandler handler,
         CancellationToken ct)
@@ -49,7 +60,7 @@ public class UsersController : ControllerBase
         return Ok(users);
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("update/{id:int}")]
     public async Task<IActionResult> Update(
         [FromServices] UpdateUserHandler handler,
         int id,
@@ -60,7 +71,7 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
-    [HttpPatch("{id:int}/email")]
+    [HttpPatch("updateemail/{id:int}/email")]
     public async Task<IActionResult> UpdateEmail(
         [FromServices] UpdateUserEmailHandler handler,
         int id,
@@ -71,7 +82,7 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("delete/{id:int}")]
     public async Task<IActionResult> Delete(
         [FromServices] DeleteUserHandler handler,
         int id,

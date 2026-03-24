@@ -1,4 +1,4 @@
-﻿using Application.Abstractions;
+using Application.Abstractions;
 using Application.Book.CreateBook;
 using Application.Book.DeleteBook;
 using Application.Book.GetBookById;
@@ -20,7 +20,11 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Infrastructure.Data;
 using Infrastructure.Repos;
+using Infrastructure.Security;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace API
 {
@@ -42,12 +46,14 @@ namespace API
             builder.Services.AddScoped<IAuthorProfileRepository, AuthorProfileRepository>();  
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IPasswordHasher, Infrastructure.Repos.BCryptPasswordHasher>();
+            builder.Services.AddScoped<IJwtProvider, JwtProvider>();
             builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IBookRepository, BookRepository>();
 
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
+            builder.Services.AddScoped<Application.User.LoginUser.LoginUserHandler>(); // New Login feature
             builder.Services.AddScoped<DeleteUserHandler>();
             builder.Services.AddScoped<GetUserByIdHandler>();
             builder.Services.AddScoped<GetUsersHandler>();
@@ -71,6 +77,23 @@ namespace API
             builder.Services.AddScoped<DeleteBookHandler>();
             builder.Services.AddControllers();
 
+            // ?? JWT Authentication Setup
+            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SecretKey"]!)),
+                        ValidateIssuer = true,
+                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                        ValidateAudience = true,
+                        ValidAudience = builder.Configuration["Jwt:Audience"],
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.Zero
+                    };
+                });
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -86,8 +109,8 @@ namespace API
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication(); // Must be placed exactly here before UseAuthorization!
             app.UseAuthorization();
-
 
             app.MapControllers();
             
