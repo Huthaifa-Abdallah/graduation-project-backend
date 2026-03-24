@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,6 +15,7 @@ namespace Application.Abstractions
     {
                 
         Task<DomainUser?> GetByIdAsync(int id, CancellationToken ct);
+        Task<DomainUser?> GetByEmailAsync(string email, CancellationToken ct);
 
         Task<List<DomainUser>> GetAllAsync(CancellationToken ct);
 

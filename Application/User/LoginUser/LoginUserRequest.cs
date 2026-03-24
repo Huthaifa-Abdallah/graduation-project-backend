@@ -1,0 +1,4 @@
+namespace Application.User.LoginUser
+{
+    public record LoginUserRequest(string Email, string Password);
+}
