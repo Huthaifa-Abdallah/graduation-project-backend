@@ -6,6 +6,7 @@ using Application.Book.GetBooks;
 using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.UpdateBook;
+using Application.Book.HomePage;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -30,7 +31,7 @@ namespace API
 {
     public class Program
     {
-        public static async Task Main(string[] args)
+        public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -76,7 +77,9 @@ namespace API
             builder.Services.AddScoped<UnpublishBookHandler>();
             builder.Services.AddScoped<DeleteBookHandler>();
             builder.Services.AddControllers();
+            builder.Services.AddScoped<GetHomePageHandler>();
 
+            
             // ?? JWT Authentication Setup
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -127,22 +130,16 @@ namespace API
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
-           
-                app.UseSwagger();
-                app.UseSwaggerUI();
-  
-// app.UseHttpsRedirection();
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
-app.UseAuthorization();
-app.MapControllers();
-app.MapGet("/", () => "API is running successfully");
-app.Run();
+            // app.UseHttpsRedirection();
 
             app.UseAuthentication(); // Must be placed exactly here before UseAuthorization!
             app.UseAuthorization();
 
             app.MapControllers();
-            
+            app.MapGet("/", () => "API is running successfully");
 
             app.Run();
         }
