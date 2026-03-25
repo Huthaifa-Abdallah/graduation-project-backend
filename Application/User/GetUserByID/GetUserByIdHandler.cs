@@ -1,4 +1,4 @@
-﻿using Application.Abstractions;
+using Application.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +28,9 @@ namespace Application.User.GetUserByID
                 user.Role,
                 user.Gender,
                 user.BirthDate,
-                user.CreatedAt
+                user.CreatedAt,
+                user.PasswordHash,
+                user.IsActive
             );
         }
     }

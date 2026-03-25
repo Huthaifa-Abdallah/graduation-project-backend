@@ -1,4 +1,4 @@
-﻿using Domain.Entities.UserEntity;
+using Domain.Entities.UserEntity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,10 +20,5 @@ namespace Application.User.Common
              bool IsActive
          )
     {
-        public UserResponse(int id, string firstName, string lastName,
-            string email, UserRole role, UserGender gender, DateTime birthDate, DateTime createdAt)
-            : this(id, firstName, lastName, email, role, gender, birthDate, createdAt, string.Empty, false)
-        {
-        }
     }
 }

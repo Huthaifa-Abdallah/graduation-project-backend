@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -61,6 +61,7 @@ namespace Infrastructure.Data.Configurations
                 .IsRequired();
 
             builder.Property(u => u.IsActive)
+                .HasDefaultValue(true)
                 .IsRequired();
 
             // Indexes
