@@ -21,6 +21,15 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.Otp.SendOtp;
 using Application.Otp.VerifyOtp;
+using Application.Quote.AddQuote;
+using Application.Quote.GetBookQuotes;
+using Application.Quote.GetMyQuotes;
+using Application.Quote.DeleteQuote;
+using Application.Notification.GetMyNotifications;
+using Application.Notification.MarkAllAsRead;
+using Application.PublisherRequest.SubmitRequest;
+using Application.PublisherRequest.ReviewRequest;
+using Application.PublisherRequest.GetAllRequests;
 using Infrastructure.Data;
 using Infrastructure.Repos;
 using Infrastructure.Security;
@@ -56,6 +65,9 @@ namespace API
             builder.Services.AddScoped<IBookRepository, BookRepository>();
             builder.Services.AddScoped<IOtpRepository, OtpRepository>();
             builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
+            builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+            builder.Services.AddScoped<IPublisherRequestRepository, PublisherRequestRepository>();
             
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
@@ -85,6 +97,21 @@ namespace API
             builder.Services.AddScoped<GetHomePageHandler>();
             builder.Services.AddScoped<SendOtpHandler>();
             builder.Services.AddScoped<VerifyOtpHandler>();
+
+            // 📝 Quote Handlers
+            builder.Services.AddScoped<AddQuoteHandler>();
+            builder.Services.AddScoped<GetBookQuotesHandler>();
+            builder.Services.AddScoped<GetMyQuotesHandler>();
+            builder.Services.AddScoped<DeleteQuoteHandler>();
+
+            // 🔔 Notification Handlers
+            builder.Services.AddScoped<GetMyNotificationsHandler>();
+            builder.Services.AddScoped<MarkAllNotificationsAsReadHandler>();
+
+            // 📋 PublisherRequest Handlers
+            builder.Services.AddScoped<SubmitPublisherRequestHandler>();
+            builder.Services.AddScoped<ReviewPublisherRequestHandler>();
+            builder.Services.AddScoped<GetAllPublisherRequestsHandler>();
 
             
             // ?? JWT Authentication Setup
