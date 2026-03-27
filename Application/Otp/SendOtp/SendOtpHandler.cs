@@ -1,0 +1,75 @@
+using Application.Abstractions;
+using Domain.Entities.Otp;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Application.Otp.SendOtp
+{
+    public class SendOtpHandler
+    {
+        private readonly IOtpRepository _otpRepository;
+        private readonly IEmailService _emailService;
+
+        public SendOtpHandler(IOtpRepository otpRepository, IEmailService emailService)
+        {
+            _otpRepository = otpRepository;
+            _emailService = emailService;
+        }
+
+        public async Task<SendOtpResponse> Handle(SendOtpRequest request, CancellationToken ct)
+        {
+            if (request == null)
+                return new SendOtpResponse(false, "Invalid request.");
+
+            // 1. Generate a 4-digit code
+            var random = new Random();
+            string code = random.Next(1000, 9999).ToString();
+
+            // 2. Determine target email (use NewEmail if provided and not empty, else use original Email)
+            string targetEmail = !string.IsNullOrWhiteSpace(request.NewEmail) 
+                ? request.NewEmail 
+                : request.Email;
+
+            if (string.IsNullOrWhiteSpace(targetEmail))
+                return new SendOtpResponse(false, "Email is required.");
+
+            // 3. Create and add OTP to DB
+            var otpCode = new OtpCode(targetEmail, code, request.Purpose, request.NewEmail);
+            await _otpRepository.AddAsync(otpCode, ct);
+            await _otpRepository.SaveChangesAsync(ct);
+
+            // 4. Send Email
+            string subject = request.Purpose switch
+            {
+                OtpPurpose.EmailVerification => "Readora - Verify Your Email",
+                OtpPurpose.ForgotPassword   => "Readora - Password Reset Code",
+                OtpPurpose.ChangeEmail     => "Readora - Confirm New Email",
+                _ => "Readora - Verification Code"
+            };
+
+            string body = $@"
+                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd;'>
+                    <h2 style='color: #4CAF50;'>Verification Code</h2>
+                    <p>Hello,</p>
+                    <p>Your verification code for <strong>{request.Purpose}</strong> is:</p>
+                    <div style='background-color: #f9f9f9; padding: 15px; font-size: 24px; font-weight: bold; text-align: center; border-radius: 5px;'>
+                        {code}
+                    </div>
+                    <p>This code will expire in 1 minute.</p>
+                    <p>If you did not request this code, please ignore this email.</p>
+                    <hr />
+                    <p style='font-size: 12px; color: #777;'>Sent by Readora Platform</p>
+                </div>";
+
+            bool emailSent = await _emailService.SendSmtpEmailAsync(targetEmail, subject, body, ct);
+
+            if (!emailSent)
+            {
+                return new SendOtpResponse(false, "Failed to send the verification email.");
+            }
+
+            return new SendOtpResponse(true, "Verification code sent successfully.");
+        }
+    }
+}

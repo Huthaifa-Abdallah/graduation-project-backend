@@ -1,11 +1,13 @@
-﻿using Domain.Entities.UserEntity;
+using Domain.Entities.UserEntity;
 using Domain.Entities.ReaderProfile;
 using Domain.Entities.AuthorProfile;
+using Application.Abstractions;
+using Application.Otp.SendOtp;
+using BCrypt.Net;
+using Domain.Entities.Otp;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Application.Abstractions;
-using BCrypt.Net;
 
 namespace Application.User.Create_User
 {
@@ -14,15 +16,18 @@ namespace Application.User.Create_User
         private readonly IUserRepository _userRepo;
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IAuthorProfileRepository _authorRepo;
+        private readonly SendOtpHandler _sendOtpHandler;
 
         public CreateUserHandler(
             IUserRepository userRepo,
             IReaderProfileRepository readerRepo,
-            IAuthorProfileRepository authorRepo)
+            IAuthorProfileRepository authorRepo,
+            SendOtpHandler sendOtpHandler)
         {
             _userRepo = userRepo;
             _readerRepo = readerRepo;
             _authorRepo = authorRepo;
+            _sendOtpHandler = sendOtpHandler;
         }
 
         public async Task<CreateUserResponse> Handle(CreateUserRequest req, CancellationToken ct)
@@ -79,6 +84,9 @@ namespace Application.User.Create_User
             //    await _authorRepo.SaveChangesAsync(ct);
             //}
             //// Admin doesn't need a profile
+
+            // 🆕 Send OTP for Email Verification
+            await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);
 
             return new CreateUserResponse(user.Id);
         }

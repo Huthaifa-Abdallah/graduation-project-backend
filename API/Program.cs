@@ -6,6 +6,7 @@ using Application.Book.GetBooks;
 using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.UpdateBook;
+using Application.Book.HomePage;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -18,9 +19,12 @@ using Application.User.GetUserByID;
 using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
+using Application.Otp.SendOtp;
+using Application.Otp.VerifyOtp;
 using Infrastructure.Data;
 using Infrastructure.Repos;
 using Infrastructure.Security;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -30,7 +34,7 @@ namespace API
 {
     public class Program
     {
-        public static async Task Main(string[] args)
+        public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -50,7 +54,9 @@ namespace API
             builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IBookRepository, BookRepository>();
-
+            builder.Services.AddScoped<IOtpRepository, OtpRepository>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
             builder.Services.AddScoped<Application.User.LoginUser.LoginUserHandler>(); // New Login feature
@@ -76,7 +82,11 @@ namespace API
             builder.Services.AddScoped<UnpublishBookHandler>();
             builder.Services.AddScoped<DeleteBookHandler>();
             builder.Services.AddControllers();
+            builder.Services.AddScoped<GetHomePageHandler>();
+            builder.Services.AddScoped<SendOtpHandler>();
+            builder.Services.AddScoped<VerifyOtpHandler>();
 
+            
             // ?? JWT Authentication Setup
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -127,22 +137,16 @@ namespace API
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
-           
-                app.UseSwagger();
-                app.UseSwaggerUI();
-  
-// app.UseHttpsRedirection();
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
-app.UseAuthorization();
-app.MapControllers();
-app.MapGet("/", () => "API is running successfully");
-app.Run();
+            // app.UseHttpsRedirection();
 
             app.UseAuthentication(); // Must be placed exactly here before UseAuthorization!
             app.UseAuthorization();
 
             app.MapControllers();
-            
+            app.MapGet("/", () => "API is running successfully");
 
             app.Run();
         }

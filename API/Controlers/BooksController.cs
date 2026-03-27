@@ -1,10 +1,11 @@
-﻿using Application.Book.CreateBook;
+using Application.Book.CreateBook;
 using Application.Book.GetBooks;
 using Application.Book.GetBookById;
 using Application.Book.UpdateBook;
 using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.DeleteBook;
+using Application.Book.HomePage;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -85,6 +86,13 @@ namespace API.Controllers
         {
             await handler.Handle(id, ct);
             return NoContent();
+        }
+
+        [HttpGet("home")]
+        public async Task<IActionResult> GetHomePage([FromServices] GetHomePageHandler handler, CancellationToken ct)
+        {
+            var result = await handler.Handle(ct);
+            return Ok(result);
         }
     }
 }

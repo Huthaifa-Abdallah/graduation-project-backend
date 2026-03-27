@@ -25,5 +25,8 @@ namespace Application.Abstractions
         void Remove(BookEntity book);
         Task<bool> TitleExistsAsync(string title, int? excludeBookId, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
+        Task<List<BookEntity>> GetTrendingBooksAsync(int count, CancellationToken ct);
+        Task<List<BookEntity>> GetNewlyAddedBooksAsync(int days, int count, CancellationToken ct);
+        Task<List<BookEntity>> GetRecommendedBooksAsync(int count, CancellationToken ct);
     }
 }

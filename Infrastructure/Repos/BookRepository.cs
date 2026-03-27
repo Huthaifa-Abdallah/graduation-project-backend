@@ -131,5 +131,46 @@ namespace Infrastructure.Repos
         {
             return _db.SaveChangesAsync(ct);
         }
+        public Task<List<BookEntity>> GetTrendingBooksAsync(int count, CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished)
+                .OrderByDescending(b => b.ViewCount) // ترتيب تنازلي حسب المشاهدات
+                .Take(count)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> GetNewlyAddedBooksAsync(int days, int count, CancellationToken ct)
+        {
+            var dateThreshold = DateTime.UtcNow.AddDays(-days);
+
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished && b.PublishedAt >= dateThreshold)
+                .OrderByDescending(b => b.PublishedAt)
+                .Take(count)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public Task<List<BookEntity>> GetRecommendedBooksAsync(int count, CancellationToken ct)
+        {
+           
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished)
+                .OrderBy(b => Guid.NewGuid()) // ترتيب عشوائي سريع
+                .Take(count)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
     }
 }
