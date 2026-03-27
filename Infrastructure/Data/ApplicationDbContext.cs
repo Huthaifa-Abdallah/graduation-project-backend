@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -38,6 +38,7 @@ namespace Infrastructure.Data
         public DbSet<Quote> Quotes => Set<Quote>();
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<PublisherRequest> PublisherRequests => Set<PublisherRequest>();
+        public DbSet<Domain.Entities.Otp.OtpCode> OtpCodes => Set<Domain.Entities.Otp.OtpCode>();
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }

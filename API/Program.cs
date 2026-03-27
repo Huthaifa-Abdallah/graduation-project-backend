@@ -19,9 +19,12 @@ using Application.User.GetUserByID;
 using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
+using Application.Otp.SendOtp;
+using Application.Otp.VerifyOtp;
 using Infrastructure.Data;
 using Infrastructure.Repos;
 using Infrastructure.Security;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -51,7 +54,9 @@ namespace API
             builder.Services.AddScoped<IReaderProfileRepository, ReaderProfileRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IBookRepository, BookRepository>();
-
+            builder.Services.AddScoped<IOtpRepository, OtpRepository>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
             builder.Services.AddScoped<Application.User.LoginUser.LoginUserHandler>(); // New Login feature
@@ -78,6 +83,8 @@ namespace API
             builder.Services.AddScoped<DeleteBookHandler>();
             builder.Services.AddControllers();
             builder.Services.AddScoped<GetHomePageHandler>();
+            builder.Services.AddScoped<SendOtpHandler>();
+            builder.Services.AddScoped<VerifyOtpHandler>();
 
             
             // ?? JWT Authentication Setup

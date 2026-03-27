@@ -20,6 +20,7 @@ namespace Domain.Entities.UserEntity
         public DateTime CreatedAt { get; private set; }
         public string PasswordHash { get; private set; } = default!;
         public bool IsActive { get; private set; } = true;
+        public bool IsEmailVerified { get; private set; } = false;
         // Constructor for EF
         private User() { }
 
@@ -71,6 +72,11 @@ namespace Domain.Entities.UserEntity
                 throw new ArgumentException("Password hash is required", nameof(passwordHash));
 
             PasswordHash = passwordHash;
+        }
+
+        public void VerifyEmail()
+        {
+            IsEmailVerified = true;
         }
 
     }
