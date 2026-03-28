@@ -7,5 +7,4 @@ using System.Threading.Tasks;
 namespace Application.User.Create_User
 {
     public record CreateUserResponse(int Id);
-
 }

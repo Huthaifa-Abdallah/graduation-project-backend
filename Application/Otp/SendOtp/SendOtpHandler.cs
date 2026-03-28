@@ -27,7 +27,7 @@ namespace Application.Otp.SendOtp
             string code = random.Next(1000, 9999).ToString();
 
             // 2. Determine target email (use NewEmail if provided and not empty, else use original Email)
-            string targetEmail = !string.IsNullOrWhiteSpace(request.NewEmail) 
+            string?targetEmail = !string.IsNullOrWhiteSpace(request.NewEmail) 
                 ? request.NewEmail 
                 : request.Email;
 
