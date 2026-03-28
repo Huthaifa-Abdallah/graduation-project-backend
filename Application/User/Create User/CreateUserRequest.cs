@@ -1,4 +1,4 @@
-﻿using Domain.Entities.UserEntity;
+using Domain.Entities.UserEntity;
 using System;
 
 namespace Application.User.Create_User
@@ -11,6 +11,8 @@ namespace Application.User.Create_User
         string ConfirmPassword,
         UserRole Role,
         UserGender Gender,
-        DateTime BirthDate
+        DateTime BirthDate,
+        string? AuthorBio = null,
+        string? AuthorWebsite = null
     );
 }

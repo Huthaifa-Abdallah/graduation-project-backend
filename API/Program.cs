@@ -30,6 +30,13 @@ using Application.Notification.MarkAllAsRead;
 using Application.PublisherRequest.SubmitRequest;
 using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.GetAllRequests;
+using Application.Library.AddToLibrary;
+using Application.Library.GetMyLibrary;
+using Application.Library.RemoveFromLibrary;
+using Application.ReadingSession.StartSession;
+using Application.ReadingSession.UpdateProgress;
+using Application.ReadingSession.GetSessionByBook;
+using Application.ReadingSession.GetMySessions;
 using Infrastructure.Data;
 using Infrastructure.Repos;
 using Infrastructure.Security;
@@ -68,6 +75,8 @@ namespace API
             builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
             builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
             builder.Services.AddScoped<IPublisherRequestRepository, PublisherRequestRepository>();
+            builder.Services.AddScoped<IUserFavoriteBookRepository, UserFavoriteBookRepository>();
+            builder.Services.AddScoped<IReadingSessionRepository, ReadingSessionRepository>();
             
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
@@ -112,6 +121,17 @@ namespace API
             builder.Services.AddScoped<SubmitPublisherRequestHandler>();
             builder.Services.AddScoped<ReviewPublisherRequestHandler>();
             builder.Services.AddScoped<GetAllPublisherRequestsHandler>();
+
+            // 📚 Library (Favorites) Handlers
+            builder.Services.AddScoped<AddToLibraryHandler>();
+            builder.Services.AddScoped<GetMyLibraryHandler>();
+            builder.Services.AddScoped<RemoveFromLibraryHandler>();
+
+            // 📖 ReadingSession Handlers
+            builder.Services.AddScoped<StartReadingSessionHandler>();
+            builder.Services.AddScoped<UpdateProgressHandler>();
+            builder.Services.AddScoped<GetSessionByBookHandler>();
+            builder.Services.AddScoped<GetMySessionsHandler>();
 
             
             // ?? JWT Authentication Setup
