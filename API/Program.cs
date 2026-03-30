@@ -184,6 +184,8 @@ namespace API
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
+            app.UseMiddleware<API.Middleware.ExceptionHandlingMiddleware>();
+            
             app.UseSwagger();
             app.UseSwaggerUI();
 
