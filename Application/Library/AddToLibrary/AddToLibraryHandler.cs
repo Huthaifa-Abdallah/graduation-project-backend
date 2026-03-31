@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Application.Exceptions;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,17 +29,17 @@ namespace Application.Library.AddToLibrary
             // 1. Find the reader profile for this user
             var reader = await _readerRepo.GetByUserIdAsync(request.UserId, ct);
             if (reader is null)
-                throw new InvalidOperationException("Reader profile not found.");
+                throw new NotFoundException("Reader profile not found.");
 
             // 2. Verify book exists and is published
             var book = await _bookRepo.GetByIdAsync(request.BookId, ct);
             if (book is null || !book.IsPublished)
-                throw new InvalidOperationException("Book not found or not published.");
+                throw new NotFoundException("Book not found or not published.");
 
             // 3. Prevent duplicate
             var exists = await _favRepo.ExistsAsync(reader.Id, request.BookId, ct);
             if (exists)
-                throw new InvalidOperationException("Book is already in your library.");
+                throw new ConflictException("Book is already in your library.");
 
             // 4. Add to library
             var favorite = new FavoriteEntity(reader.Id, request.BookId);

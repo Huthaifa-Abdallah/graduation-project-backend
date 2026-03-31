@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Application.Exceptions;
 using Application.Quote.Common;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,19 +12,26 @@ namespace Application.Quote.AddQuote
     {
         private readonly IQuoteRepository _repo;
         private readonly IBookRepository _bookRepo;
+        private readonly IReaderProfileRepository _readerRepo;
 
-        public AddQuoteHandler(IQuoteRepository repo, IBookRepository bookRepo)
+        public AddQuoteHandler(IQuoteRepository repo, IBookRepository bookRepo, IReaderProfileRepository readerRepo)
         {
             _repo = repo;
             _bookRepo = bookRepo;
+            _readerRepo = readerRepo;
         }
 
         public async Task<QuoteResponse> Handle(AddQuoteRequest request, CancellationToken ct)
         {
+            // Validate reader exists
+            var reader = await _readerRepo.GetByIdAsync(request.ReaderProfileId, ct);
+            if (reader is null)
+                throw new NotFoundException("Reader profile not found.");
+
             // Validate book exists and is published
             var book = await _bookRepo.GetByIdAsync(request.BookId, ct);
             if (book is null || !book.IsPublished)
-                throw new System.InvalidOperationException("Book not found or not published.");
+                throw new NotFoundException("Book not found or not published.");
 
             var quote = new QuoteEntity(
                 request.ReaderProfileId,

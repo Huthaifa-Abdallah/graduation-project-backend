@@ -77,6 +77,7 @@ namespace API
             builder.Services.AddScoped<IPublisherRequestRepository, PublisherRequestRepository>();
             builder.Services.AddScoped<IUserFavoriteBookRepository, UserFavoriteBookRepository>();
             builder.Services.AddScoped<IReadingSessionRepository, ReadingSessionRepository>();
+            builder.Services.AddScoped<IBookReviewRepository, BookReviewRepository>();
             
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
@@ -132,6 +133,12 @@ namespace API
             builder.Services.AddScoped<UpdateProgressHandler>();
             builder.Services.AddScoped<GetSessionByBookHandler>();
             builder.Services.AddScoped<GetMySessionsHandler>();
+
+            // ⭐ Book Review Handlers
+            builder.Services.AddScoped<Application.Review.UpsertReview.UpsertBookReviewHandler>();
+            builder.Services.AddScoped<Application.Review.GetBookReviews.GetBookReviewsHandler>();
+            builder.Services.AddScoped<Application.Review.GetMyBookReview.GetMyBookReviewHandler>();
+            builder.Services.AddScoped<Application.Review.DeleteBookReview.DeleteBookReviewHandler>();
 
             
             // ?? JWT Authentication Setup

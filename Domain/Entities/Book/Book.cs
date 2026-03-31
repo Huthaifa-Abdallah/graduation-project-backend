@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Domain.Entities.Book
@@ -26,6 +26,8 @@ namespace Domain.Entities.Book
         // Stats
         public int ViewCount { get; private set; }
         public int ReadCount { get; private set; }
+        public decimal AverageRating { get; private set; }
+        public int RatingsCount { get; private set; }
 
         // 🔧 Navigation Properties
         public AuthorProfile.AuthorProfile Author { get; private set; } = default!;
@@ -65,6 +67,8 @@ namespace Domain.Entities.Book
             IsPublished = false;
             ViewCount = 0;
             ReadCount = 0;
+            AverageRating = 0;
+            RatingsCount = 0;
             CreatedAt = DateTime.UtcNow;
         }
 
@@ -113,6 +117,38 @@ namespace Domain.Entities.Book
         public void IncrementReadCount()
         {
             ReadCount++;
+        }
+
+        // ⭐ Rating Management
+        public void AddRating(decimal newRating)
+        {
+            var totalScore = AverageRating * RatingsCount;
+            totalScore += newRating;
+            RatingsCount++;
+            AverageRating = totalScore / RatingsCount;
+        }
+
+        public void UpdateRating(decimal oldRating, decimal newRating)
+        {
+            if (RatingsCount == 0) return;
+            var totalScore = AverageRating * RatingsCount;
+            totalScore -= oldRating;
+            totalScore += newRating;
+            AverageRating = totalScore / RatingsCount;
+        }
+
+        public void RemoveRating(decimal oldRating)
+        {
+            if (RatingsCount <= 1)
+            {
+                AverageRating = 0;
+                RatingsCount = 0;
+                return;
+            }
+            var totalScore = AverageRating * RatingsCount;
+            totalScore -= oldRating;
+            RatingsCount--;
+            AverageRating = totalScore / RatingsCount;
         }
     }
 }

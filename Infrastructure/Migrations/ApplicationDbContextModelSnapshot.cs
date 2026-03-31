@@ -83,6 +83,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("AuthorId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("AverageRating")
+                        .HasColumnType("decimal(3,2)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -108,6 +111,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("RatingsCount")
+                        .HasColumnType("int");
+
                     b.Property<int>("ReadCount")
                         .HasColumnType("int");
 
@@ -126,6 +132,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("AuthorId");
 
+                    b.HasIndex("AverageRating");
+
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("IsPublished");
@@ -137,6 +145,43 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ViewCount");
 
                     b.ToTable("Books");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("decimal(2,1)");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewText")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("ReaderProfileId", "BookId")
+                        .IsUnique();
+
+                    b.ToTable("BookReviews");
                 });
 
             modelBuilder.Entity("Domain.Entities.Category.Category", b =>
@@ -558,6 +603,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Author");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
+                {
+                    b.HasOne("Domain.Entities.Book.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany()
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("ReaderProfile");
                 });
 
             modelBuilder.Entity("Domain.Entities.Notification.Notification", b =>

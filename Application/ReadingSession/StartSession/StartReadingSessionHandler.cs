@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Application.Exceptions;
 using Application.ReadingSession.Common;
 using System;
 using System.Threading;
@@ -29,12 +30,12 @@ namespace Application.ReadingSession.StartSession
             // 1. Find reader profile
             var reader = await _readerRepo.GetByUserIdAsync(userId, ct);
             if (reader is null)
-                throw new InvalidOperationException("Reader profile not found.");
+                throw new NotFoundException("Reader profile not found.");
 
             // 2. Validate book exists and is published
             var book = await _bookRepo.GetByIdWithDetailsAsync(bookId, ct);
             if (book is null || !book.IsPublished)
-                throw new InvalidOperationException("Book not found or not published.");
+                throw new NotFoundException("Book not found or not published.");
 
             // 3. Check if a session already exists → return it (resume)
             var existingSession = await _sessionRepo.GetByReaderProfileAndBookAsync(reader.Id, bookId, ct);
