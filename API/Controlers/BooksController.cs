@@ -28,22 +28,23 @@ namespace API.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetBooks(
-            [FromQuery] bool includeUnpublished,
+            [FromQuery] GetBooksRequest request,
             [FromServices] GetBooksHandler handler,
             CancellationToken ct)
         {
-            var books = await handler.Handle(includeUnpublished, ct);
-            return Ok(books);
+            var result = await handler.Handle(request, ct);
+            return Ok(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBookById(
             int id,
             [FromQuery] bool incrementViewCount,
+            [FromQuery] bool includeUnpublished,
             [FromServices] GetBookByIdHandler handler,
             CancellationToken ct)
         {
-            var book = await handler.Handle(id, incrementViewCount, ct);
+            var book = await handler.Handle(id, incrementViewCount, includeUnpublished, ct);
             return Ok(book);
         }
 

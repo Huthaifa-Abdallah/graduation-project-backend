@@ -68,22 +68,22 @@ namespace Application.User.Create_User
             await _userRepo.AddAsync(user, ct);
             await _userRepo.SaveChangesAsync(ct);
 
-            //// 🆕 Create Profile based on Role
-            //if (req.Role == UserRole.Reader)
-            //{
-            //    var readerProfile = new ReaderProfile(user.Id);
-            //    await _readerRepo.AddAsync(readerProfile, ct);
-            //    await _readerRepo.SaveChangesAsync(ct);
-            //}
-            //else if (req.Role == UserRole.Author)
-            //{
-            //    // For Author, we need Bio from request
-            //    var bio = req.AuthorBio ?? "No bio provided";
-            //    var authorProfile = new AuthorProfile(user.Id, bio, req.AuthorWebsite);
-            //    await _authorRepo.AddAsync(authorProfile, ct);
-            //    await _authorRepo.SaveChangesAsync(ct);
-            //}
-            //// Admin doesn't need a profile
+            // 🆕 Create Profile based on Role
+            if (req.Role == UserRole.Reader)
+            {
+                var readerProfile = new ReaderProfile(user.Id);
+                await _readerRepo.AddAsync(readerProfile, ct);
+                await _readerRepo.SaveChangesAsync(ct);
+            }
+            else if (req.Role == UserRole.Author)
+            {
+                // For Author, we need Bio from request
+                var bio = req.AuthorBio ?? "No bio provided";
+                var authorProfile = new AuthorProfile(user.Id, bio, req.AuthorWebsite);
+                await _authorRepo.AddAsync(authorProfile, ct);
+                await _authorRepo.SaveChangesAsync(ct);
+            }
+            // Admin doesn't need a profile
 
             // 🆕 Send OTP for Email Verification
             await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);

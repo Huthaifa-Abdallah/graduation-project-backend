@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,11 +22,15 @@ namespace Application.Book.GetBooks
             _repo = repo;
         }
 
-        public async Task<List<BookListResponse>> Handle(bool includeUnpublished, CancellationToken ct)
+        public async Task<PagedResponse<BookListResponse>> Handle(GetBooksRequest request, CancellationToken ct)
         {
-            var books = await _repo.GetAllAsync(includeUnpublished, ct);
+            var pageNumber = request.PageNumber > 0 ? request.PageNumber : 1;
+            var pageSize = request.PageSize > 0 ? request.PageSize : 10;
+            if (pageSize > 100) pageSize = 100; // الحد الأقصى
 
-            return books.Select(b => new BookListResponse(
+            var (items, totalCount) = await _repo.GetPagedBooksAsync(request.CategoryId, request.IncludeUnpublished, pageNumber, pageSize, ct);
+
+            var bookResponses = items.Select(b => new BookListResponse(
                 b.Id,
                 b.Title,
                 $"{b.Author.User.FirstName} {b.Author.User.LastName}",
@@ -36,6 +40,8 @@ namespace Application.Book.GetBooks
                 b.IsPublished,
                 b.ViewCount
             )).ToList();
+
+            return new PagedResponse<BookListResponse>(bookResponses, totalCount, pageNumber, pageSize);
         }
     }
 }

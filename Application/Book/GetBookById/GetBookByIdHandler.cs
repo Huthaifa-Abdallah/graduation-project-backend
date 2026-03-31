@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,12 +20,15 @@ namespace Application.Book.GetBookById
             _repo = repo;
         }
 
-        public async Task<BookResponse> Handle(int bookId, bool incrementViewCount, CancellationToken ct)
+        public async Task<BookResponse> Handle(int bookId, bool incrementViewCount, bool includeUnpublished, CancellationToken ct)
         {
             var book = await _repo.GetByIdWithDetailsAsync(bookId, ct);
 
             if (book is null)
                 throw new InvalidOperationException("Book not found.");
+
+            if (!book.IsPublished && !includeUnpublished)
+                throw new InvalidOperationException("Book is not published.");
 
             // Increment view count if requested
             if (incrementViewCount)
