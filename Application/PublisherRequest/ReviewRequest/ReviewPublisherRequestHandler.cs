@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Application.Exceptions;
 using Domain.Entities.Notification;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,7 +30,7 @@ namespace Application.PublisherRequest.ReviewRequest
             var publisherRequest = await _repo.GetByIdAsync(requestId, ct);
 
             if (publisherRequest is null)
-                throw new System.InvalidOperationException("Publisher request not found.");
+                throw new NotFoundException("Publisher request", requestId);
 
             // Apply approve or reject via domain method
             if (request.IsApproved)

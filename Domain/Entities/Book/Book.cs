@@ -29,6 +29,8 @@ namespace Domain.Entities.Book
         public decimal AverageRating { get; private set; }
         public int RatingsCount { get; private set; }
 
+        public decimal TotalRatingScore { get; private set; }
+        
         // 🔧 Navigation Properties
         public AuthorProfile.AuthorProfile Author { get; private set; } = default!;
         public Category.Category Category { get; private set; } = default!;
@@ -69,6 +71,7 @@ namespace Domain.Entities.Book
             ReadCount = 0;
             AverageRating = 0;
             RatingsCount = 0;
+            TotalRatingScore = 0;
             CreatedAt = DateTime.UtcNow;
         }
 
@@ -122,33 +125,23 @@ namespace Domain.Entities.Book
         // ⭐ Rating Management
         public void AddRating(decimal newRating)
         {
-            var totalScore = AverageRating * RatingsCount;
-            totalScore += newRating;
+            TotalRatingScore += newRating;
             RatingsCount++;
-            AverageRating = totalScore / RatingsCount;
+            AverageRating = TotalRatingScore / RatingsCount;
         }
 
         public void UpdateRating(decimal oldRating, decimal newRating)
         {
             if (RatingsCount == 0) return;
-            var totalScore = AverageRating * RatingsCount;
-            totalScore -= oldRating;
-            totalScore += newRating;
-            AverageRating = totalScore / RatingsCount;
+            TotalRatingScore = TotalRatingScore - oldRating + newRating;
+            AverageRating = TotalRatingScore / RatingsCount;
         }
 
         public void RemoveRating(decimal oldRating)
         {
-            if (RatingsCount <= 1)
-            {
-                AverageRating = 0;
-                RatingsCount = 0;
-                return;
-            }
-            var totalScore = AverageRating * RatingsCount;
-            totalScore -= oldRating;
+            TotalRatingScore -= oldRating;
             RatingsCount--;
-            AverageRating = totalScore / RatingsCount;
+            AverageRating = RatingsCount == 0 ? 0 : TotalRatingScore / RatingsCount;
         }
     }
 }

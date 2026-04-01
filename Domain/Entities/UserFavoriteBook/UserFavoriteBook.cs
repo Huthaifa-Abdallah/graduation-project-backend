@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Domain.Entities.UserFavoriteBook
 {
@@ -7,6 +7,7 @@ namespace Domain.Entities.UserFavoriteBook
         public int ReaderProfileId { get; private set; }
         public int BookId { get; private set; }
         public DateTime AddedAt { get; private set; }
+        public ReadingStatus Status { get; private set; }
 
         // 🔧 Navigation Properties
         public ReaderProfile.ReaderProfile ReaderProfile { get; private set; } = default!;
@@ -15,11 +16,17 @@ namespace Domain.Entities.UserFavoriteBook
         // EF Constructor
         private UserFavoriteBook() { }
 
-        public UserFavoriteBook(int readerProfileId, int bookId)
+        public UserFavoriteBook(int readerProfileId, int bookId, ReadingStatus status = ReadingStatus.WantToRead)
         {
             ReaderProfileId = readerProfileId;
             BookId = bookId;
             AddedAt = DateTime.UtcNow;
+            Status = status;
+        }
+
+        public void UpdateStatus(ReadingStatus newStatus)
+        {
+            Status = newStatus;
         }
     }
 }

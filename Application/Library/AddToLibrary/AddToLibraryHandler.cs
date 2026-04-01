@@ -36,14 +36,19 @@ namespace Application.Library.AddToLibrary
             if (book is null || !book.IsPublished)
                 throw new NotFoundException("Book not found or not published.");
 
-            // 3. Prevent duplicate
-            var exists = await _favRepo.ExistsAsync(reader.Id, request.BookId, ct);
-            if (exists)
-                throw new ConflictException("Book is already in your library.");
+            // 3. Update or Create
+            var existing = await _favRepo.GetAsync(reader.Id, request.BookId, ct);
+            if (existing is not null)
+            {
+                existing.UpdateStatus(request.Status);
+                // The entity is tracked by EF, so changes will be saved
+            }
+            else
+            {
+                var favorite = new FavoriteEntity(reader.Id, request.BookId, request.Status);
+                await _favRepo.AddAsync(favorite, ct);
+            }
 
-            // 4. Add to library
-            var favorite = new FavoriteEntity(reader.Id, request.BookId);
-            await _favRepo.AddAsync(favorite, ct);
             await _favRepo.SaveChangesAsync(ct);
         }
     }

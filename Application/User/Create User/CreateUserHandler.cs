@@ -2,10 +2,9 @@ using Domain.Entities.UserEntity;
 using Domain.Entities.ReaderProfile;
 using Domain.Entities.AuthorProfile;
 using Application.Abstractions;
+using Application.Exceptions;
 using Application.Otp.SendOtp;
-using BCrypt.Net;
 using Domain.Entities.Otp;
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -34,22 +33,22 @@ namespace Application.User.Create_User
         {
             // Validation
             if (string.IsNullOrWhiteSpace(req.FirstName))
-                throw new ArgumentException("FirstName is required.");
+                throw new ValidationException("FirstName is required.");
             if (string.IsNullOrWhiteSpace(req.LastName))
-                throw new ArgumentException("LastName is required.");
+                throw new ValidationException("LastName is required.");
             if (string.IsNullOrWhiteSpace(req.Email))
-                throw new ArgumentException("Email is required.");
+                throw new ValidationException("Email is required.");
             if (string.IsNullOrWhiteSpace(req.Password))
-                throw new ArgumentException("Password is required.");
+                throw new ValidationException("Password is required.");
             if (string.IsNullOrWhiteSpace(req.ConfirmPassword))
-                throw new ArgumentException("ConfirmPassword is required.");
+                throw new ValidationException("ConfirmPassword is required.");
             if (req.Password != req.ConfirmPassword)
-                throw new ArgumentException("Password and ConfirmPassword do not match.");
+                throw new ValidationException("Password and ConfirmPassword do not match.");
 
             var email = req.Email.Trim().ToLowerInvariant();
             var exists = await _userRepo.EmailExistsAsync(email, excludeUserId: null, ct);
             if (exists)
-                throw new InvalidOperationException("Email already exists.");
+                throw new ConflictException("Email already exists.");
 
             // Hash password
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(req.Password);

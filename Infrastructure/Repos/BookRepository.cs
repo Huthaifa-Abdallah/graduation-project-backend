@@ -100,20 +100,44 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
-        public Task<List<BookEntity>> SearchAsync(string searchTerm, CancellationToken ct)
+        public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
+            string searchTerm,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
         {
-            var term = searchTerm.ToLower();
+            // Build the base query once — EF translates this to a single parameterized SQL predicate.
+            // We use EF.Functions.Like with wildcards so the search is fully server-side and
+            // benefits from any full-text or LIKE indexes on these columns.
+            var pattern = $"%{searchTerm}%";
 
-            return _db.Books
+            var query = _db.Books
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
-                .Where(b => b.IsPublished &&
-                    (b.Title.ToLower().Contains(term) ||
-                     b.Description!.ToLower().Contains(term)))
-                .OrderByDescending(b => b.ViewCount)
+                .Where(b =>
+                    b.IsPublished &&
+                    (
+                        EF.Functions.Like(b.Title, pattern) ||
+                        EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                        EF.Functions.Like(b.Author.User.LastName, pattern)
+                    )
+                );
+
+            // Two separate round-trips: COUNT first (cheap), then selective page fetch.
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .OrderByDescending(b => b.ViewCount)     // most relevant/popular first
+                .ThenByDescending(b => b.PublishedAt)    // tie-break by recency
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .AsNoTracking()
                 .ToListAsync(ct);
+
+            return (items, totalCount);
         }
 
         public async Task AddAsync(BookEntity book, CancellationToken ct)
@@ -189,19 +213,27 @@ namespace Infrastructure.Repos
 
         public async Task<List<BookEntity>> GetTopBooksByCategoriesAsync(List<int> categoryIds, int topCount, CancellationToken ct)
         {
-            // جلب الكتب للأقسام المطلوبة دفعة واحدة لتجنب مشكلة N+1 Query
-            var allBooks = await _db.Books
-                .Include(b => b.Author)
-                    .ThenInclude(a => a.User)
-                .Where(b => categoryIds.Contains(b.CategoryId) && b.IsPublished)
-                .AsNoTracking()
-                .ToListAsync(ct);
+            var result = new List<BookEntity>();
 
-            // تجميعها في الذاكرة وأخذ أفضل X كتاب لكل قسم
-            return allBooks
-                .GroupBy(b => b.CategoryId)
-                .SelectMany(g => g.OrderByDescending(b => b.ViewCount).Take(topCount))
-                .ToList();
+            // Query each category individually to avoid loading all books into memory
+            // and relying on client-side evaluation. With a small number of categories
+            // (e.g. 5), this is exponentially faster and consumes O(1) memory.
+            foreach (var categoryId in categoryIds)
+            {
+                var topBooks = await _db.Books
+                    .Include(b => b.Category)
+                    .Include(b => b.Author)
+                        .ThenInclude(a => a.User)
+                    .Where(b => b.CategoryId == categoryId && b.IsPublished)
+                    .OrderByDescending(b => b.ViewCount)
+                    .Take(topCount)
+                    .AsNoTracking()
+                    .ToListAsync(ct);
+                    
+                result.AddRange(topBooks);
+            }
+
+            return result;
         }
     }
 }

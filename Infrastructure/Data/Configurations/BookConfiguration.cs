@@ -68,6 +68,10 @@ namespace Infrastructure.Data.Configurations
 
             builder.Property(b => b.RatingsCount)
                 .IsRequired();
+                
+            builder.Property(b => b.TotalRatingScore)
+                .HasColumnType("decimal(18,2)")
+                .IsRequired();
 
             // Indexes
             builder.HasIndex(b => b.Title);

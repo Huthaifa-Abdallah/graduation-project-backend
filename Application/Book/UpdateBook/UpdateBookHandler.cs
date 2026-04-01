@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Application.Abstractions;
-using System;
+using Application.Exceptions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -26,26 +21,26 @@ namespace Application.Book.UpdateBook
         public async Task Handle(int bookId, UpdateBookRequest req, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(req.Title))
-                throw new ArgumentException("Book title is required.");
+                throw new ValidationException("Book title is required.");
 
             if (req.TotalPages <= 0)
-                throw new ArgumentException("Total pages must be positive.");
+                throw new ValidationException("Total pages must be positive.");
 
             var book = await _bookRepo.GetByIdAsync(bookId, ct);
             if (book is null)
-                throw new InvalidOperationException("Book not found.");
+                throw new NotFoundException(nameof(book), bookId);
 
             // Check if category exists
             var category = await _categoryRepo.GetByIdAsync(req.CategoryId, ct);
             if (category is null)
-                throw new InvalidOperationException("Category not found.");
+                throw new NotFoundException(nameof(category), req.CategoryId);
 
             var title = req.Title.Trim();
 
             // Check duplicate title
             var exists = await _bookRepo.TitleExistsAsync(title, excludeBookId: bookId, ct);
             if (exists)
-                throw new InvalidOperationException("Book title already exists.");
+                throw new ConflictException("Book title already exists.");
 
             book.UpdateInfo(
                 title: title,

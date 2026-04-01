@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Application.Exceptions;
 using Application.PublisherRequest.Common;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,7 +22,7 @@ namespace Application.PublisherRequest.SubmitRequest
             // Prevent duplicate pending requests
             var existing = await _repo.GetPendingByAuthorProfileIdAsync(request.AuthorProfileId, ct);
             if (existing is not null)
-                throw new System.InvalidOperationException("You already have a pending publisher request.");
+                throw new ConflictException("You already have a pending publisher request.");
 
             var entity = new PublisherRequestEntity(request.AuthorProfileId, request.RequestMessage);
 

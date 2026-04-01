@@ -1,7 +1,7 @@
 using Application.Abstractions;
 using Application.Book.Common;
 using Application.Library.Common;
-using System;
+using Application.Exceptions;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,7 +26,7 @@ namespace Application.Library.GetMyLibrary
             // 1. Find the reader profile
             var reader = await _readerRepo.GetByUserIdAsync(request.UserId, ct);
             if (reader is null)
-                throw new InvalidOperationException("Reader profile not found.");
+                throw new NotFoundException("Reader profile not found.");
 
             // 2. Pagination defaults
             var pageNumber = request.PageNumber > 0 ? request.PageNumber : 1;
@@ -34,7 +34,7 @@ namespace Application.Library.GetMyLibrary
             if (pageSize > 100) pageSize = 100;
 
             // 3. Get paged favorites
-            var (items, totalCount) = await _favRepo.GetLibraryAsync(reader.Id, pageNumber, pageSize, ct);
+            var (items, totalCount) = await _favRepo.GetLibraryAsync(reader.Id, request.Status, pageNumber, pageSize, ct);
 
             var responses = items.Select(f => new LibraryBookResponse(
                 BookId: f.BookId,
@@ -44,7 +44,8 @@ namespace Application.Library.GetMyLibrary
                 TotalPages: f.Book.TotalPages,
                 CoverImageUrl: f.Book.CoverImageUrl,
                 ViewCount: f.Book.ViewCount,
-                AddedAt: f.AddedAt
+                AddedAt: f.AddedAt,
+                Status: f.Status
             )).ToList();
 
             return new PagedResponse<LibraryBookResponse>(responses, totalCount, pageNumber, pageSize);

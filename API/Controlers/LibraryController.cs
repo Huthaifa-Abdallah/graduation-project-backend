@@ -30,25 +30,27 @@ namespace API.Controllers
         [HttpPost("{bookId}")]
         public async Task<IActionResult> AddToLibrary(
             int bookId,
+            [FromQuery] Domain.Entities.UserFavoriteBook.ReadingStatus status,
             [FromServices] AddToLibraryHandler handler,
             CancellationToken ct)
         {
             var userId = GetCurrentUserId();
-            var request = new AddToLibraryRequest(userId, bookId);
+            var request = new AddToLibraryRequest(userId, bookId, status);
             await handler.Handle(request, ct);
-            return CreatedAtAction(nameof(GetMyLibrary), null, new { bookId });
+            return Ok();
         }
 
-        // GET api/library?pageNumber=1&pageSize=10
+        // GET api/library?status=0&pageNumber=1&pageSize=10
         [HttpGet]
         public async Task<IActionResult> GetMyLibrary(
+            [FromQuery] Domain.Entities.UserFavoriteBook.ReadingStatus? status,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 10,
             [FromServices] GetMyLibraryHandler handler = null!,
             CancellationToken ct = default)
         {
             var userId = GetCurrentUserId();
-            var request = new GetMyLibraryRequest(userId, pageNumber, pageSize);
+            var request = new GetMyLibraryRequest(userId, status, pageNumber, pageSize);
             var result = await handler.Handle(request, ct);
             return Ok(result);
         }

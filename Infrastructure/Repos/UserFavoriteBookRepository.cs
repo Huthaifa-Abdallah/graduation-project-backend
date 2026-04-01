@@ -25,6 +25,12 @@ namespace Infrastructure.Repos
                 .AnyAsync(f => f.ReaderProfileId == readerProfileId && f.BookId == bookId, ct);
         }
 
+        public Task<FavoriteEntity?> GetAsync(int readerProfileId, int bookId, CancellationToken ct)
+        {
+            return _db.UserFavoriteBooks
+                .FirstOrDefaultAsync(f => f.ReaderProfileId == readerProfileId && f.BookId == bookId, ct);
+        }
+
         public async Task AddAsync(FavoriteEntity favorite, CancellationToken ct)
         {
             await _db.UserFavoriteBooks.AddAsync(favorite, ct);
@@ -32,8 +38,7 @@ namespace Infrastructure.Repos
 
         public async Task RemoveAsync(int readerProfileId, int bookId, CancellationToken ct)
         {
-            var favorite = await _db.UserFavoriteBooks
-                .FirstOrDefaultAsync(f => f.ReaderProfileId == readerProfileId && f.BookId == bookId, ct);
+            var favorite = await GetAsync(readerProfileId, bookId, ct);
 
             if (favorite is not null)
             {
@@ -42,10 +47,17 @@ namespace Infrastructure.Repos
         }
 
         public async Task<(List<FavoriteEntity> Items, int TotalCount)> GetLibraryAsync(
-            int readerProfileId, int pageNumber, int pageSize, CancellationToken ct)
+            int readerProfileId, Domain.Entities.UserFavoriteBook.ReadingStatus? status, int pageNumber, int pageSize, CancellationToken ct)
         {
             var query = _db.UserFavoriteBooks
-                .Where(f => f.ReaderProfileId == readerProfileId)
+                .Where(f => f.ReaderProfileId == readerProfileId);
+
+            if (status.HasValue)
+            {
+                query = query.Where(f => f.Status == status.Value);
+            }
+
+            query = query
                 .Include(f => f.Book)
                     .ThenInclude(b => b.Author)
                         .ThenInclude(a => a.User)
