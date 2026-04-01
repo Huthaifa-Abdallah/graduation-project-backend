@@ -189,19 +189,27 @@ namespace Infrastructure.Repos
 
         public async Task<List<BookEntity>> GetTopBooksByCategoriesAsync(List<int> categoryIds, int topCount, CancellationToken ct)
         {
-            // جلب الكتب للأقسام المطلوبة دفعة واحدة لتجنب مشكلة N+1 Query
-            var allBooks = await _db.Books
-                .Include(b => b.Author)
-                    .ThenInclude(a => a.User)
-                .Where(b => categoryIds.Contains(b.CategoryId) && b.IsPublished)
-                .AsNoTracking()
-                .ToListAsync(ct);
+            var result = new List<BookEntity>();
 
-            // تجميعها في الذاكرة وأخذ أفضل X كتاب لكل قسم
-            return allBooks
-                .GroupBy(b => b.CategoryId)
-                .SelectMany(g => g.OrderByDescending(b => b.ViewCount).Take(topCount))
-                .ToList();
+            // Query each category individually to avoid loading all books into memory
+            // and relying on client-side evaluation. With a small number of categories
+            // (e.g. 5), this is exponentially faster and consumes O(1) memory.
+            foreach (var categoryId in categoryIds)
+            {
+                var topBooks = await _db.Books
+                    .Include(b => b.Category)
+                    .Include(b => b.Author)
+                        .ThenInclude(a => a.User)
+                    .Where(b => b.CategoryId == categoryId && b.IsPublished)
+                    .OrderByDescending(b => b.ViewCount)
+                    .Take(topCount)
+                    .AsNoTracking()
+                    .ToListAsync(ct);
+                    
+                result.AddRange(topBooks);
+            }
+
+            return result;
         }
     }
 }
