@@ -10,6 +10,7 @@ namespace Application.Library.Common
         int TotalPages,
         string? CoverImageUrl,
         int ViewCount,
-        DateTime AddedAt
+        DateTime AddedAt,
+        Domain.Entities.UserFavoriteBook.ReadingStatus Status
     );
 }

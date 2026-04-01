@@ -125,6 +125,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("TotalPages")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("TotalRatingScore")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("ViewCount")
                         .HasColumnType("int");
 
@@ -557,6 +560,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("AddedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
                     b.HasKey("ReaderProfileId", "BookId");
 
                     b.HasIndex("AddedAt");
@@ -564,6 +570,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("BookId");
 
                     b.HasIndex("ReaderProfileId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("UserFavoriteBooks");
                 });

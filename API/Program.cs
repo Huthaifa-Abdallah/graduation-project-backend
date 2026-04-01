@@ -7,6 +7,7 @@ using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.UpdateBook;
 using Application.Book.HomePage;
+using Application.Book.SearchBooks;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -86,6 +87,7 @@ namespace API
             builder.Services.AddScoped<GetUserByIdHandler>();
             builder.Services.AddScoped<GetUsersHandler>();
             builder.Services.AddScoped<UpdateUserEmailHandler>();
+            builder.Services.AddScoped<Application.User.GetMe.GetMyProfileHandler>();
             builder.Services.AddScoped<UpdateUserHandler>();
 
             // ?? Category Handlers
@@ -98,6 +100,7 @@ namespace API
             // Book Handlers 🆕
             builder.Services.AddScoped<CreateBookHandler>();
             builder.Services.AddScoped<GetBooksHandler>();
+            builder.Services.AddScoped<SearchBooksHandler>();
             builder.Services.AddScoped<GetBookByIdHandler>();
             builder.Services.AddScoped<UpdateBookHandler>();
             builder.Services.AddScoped<PublishBookHandler>();

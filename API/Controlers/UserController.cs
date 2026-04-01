@@ -5,7 +5,9 @@ using Application.User.GetUsers;
 using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.User.LoginUser;
+using Application.User.GetMe;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -24,6 +26,20 @@ public class UsersController : ControllerBase
     {
         var result = await handler.Handle(request, ct);
         return Ok(result);
+    }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMe(
+        [FromServices] GetMyProfileHandler handler,
+        CancellationToken ct)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+        
+        if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+            return Unauthorized("Valid user identifier not found in token.");
+
+        var profile = await handler.Handle(userId, ct);
+        return Ok(profile);
     }
 
     [AllowAnonymous]

@@ -25,6 +25,14 @@ namespace Infrastructure.Repos
             return _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
         }
 
+        public Task<User?> GetByIdWithProfilesAsync(int id, CancellationToken ct)
+        {
+            return _db.Users
+                .Include(u => u.ReaderProfile)
+                .Include(u => u.AuthorProfile)
+                .FirstOrDefaultAsync(u => u.Id == id, ct);
+        }
+
         public Task<User?> GetByEmailAsync(string email, CancellationToken ct)
         {
             return _db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);

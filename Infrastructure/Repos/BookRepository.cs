@@ -100,20 +100,44 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
-        public Task<List<BookEntity>> SearchAsync(string searchTerm, CancellationToken ct)
+        public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
+            string searchTerm,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
         {
-            var term = searchTerm.ToLower();
+            // Build the base query once — EF translates this to a single parameterized SQL predicate.
+            // We use EF.Functions.Like with wildcards so the search is fully server-side and
+            // benefits from any full-text or LIKE indexes on these columns.
+            var pattern = $"%{searchTerm}%";
 
-            return _db.Books
+            var query = _db.Books
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
-                .Where(b => b.IsPublished &&
-                    (b.Title.ToLower().Contains(term) ||
-                     b.Description!.ToLower().Contains(term)))
-                .OrderByDescending(b => b.ViewCount)
+                .Where(b =>
+                    b.IsPublished &&
+                    (
+                        EF.Functions.Like(b.Title, pattern) ||
+                        EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                        EF.Functions.Like(b.Author.User.LastName, pattern)
+                    )
+                );
+
+            // Two separate round-trips: COUNT first (cheap), then selective page fetch.
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .OrderByDescending(b => b.ViewCount)     // most relevant/popular first
+                .ThenByDescending(b => b.PublishedAt)    // tie-break by recency
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .AsNoTracking()
                 .ToListAsync(ct);
+
+            return (items, totalCount);
         }
 
         public async Task AddAsync(BookEntity book, CancellationToken ct)
