@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Application.Abstractions;
 using Application.Book.Common;
-using System;
+using Application.Exceptions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -25,10 +20,10 @@ namespace Application.Book.GetBookById
             var book = await _repo.GetByIdWithDetailsAsync(bookId, ct);
 
             if (book is null)
-                throw new InvalidOperationException("Book not found.");
+                throw new NotFoundException(nameof(book), bookId);
 
             if (!book.IsPublished && !includeUnpublished)
-                throw new InvalidOperationException("Book is not published.");
+                throw new NotFoundException("Book is not published.");
 
             // Increment view count if requested
             if (incrementViewCount)

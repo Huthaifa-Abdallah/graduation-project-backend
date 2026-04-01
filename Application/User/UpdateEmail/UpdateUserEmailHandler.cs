@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using Application.Abstractions;
+using Application.Exceptions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Application.User.UpdateEmail
 {
@@ -21,17 +18,17 @@ namespace Application.User.UpdateEmail
         public async Task Handle(int id, UpdateUserEmailRequest req, CancellationToken ct)
         {
             var user = await _repo.GetByIdAsync(id, ct);
-            if (user is null) throw new KeyNotFoundException("User not found.");
+            if (user is null) throw new NotFoundException("User", id);
 
             if (string.IsNullOrWhiteSpace(req.Email))
-                throw new ArgumentException("Email is required.");
+                throw new ValidationException("Email is required.");
 
             var email = req.Email.Trim().ToLowerInvariant();
 
             // Unique check excluding current user
             var exists = await _repo.EmailExistsAsync(email, excludeUserId: id, ct);
             if (exists)
-                throw new InvalidOperationException("Email already exists.");
+                throw new ConflictException("Email already exists.");
 
             user.UpdateUserEmail(email);
 

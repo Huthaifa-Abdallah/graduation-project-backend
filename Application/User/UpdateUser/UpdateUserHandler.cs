@@ -1,8 +1,6 @@
-﻿using Application.Abstractions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using Application.Abstractions;
+using Application.Exceptions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Application.User.UpdateUser
@@ -19,13 +17,13 @@ namespace Application.User.UpdateUser
         public async Task Handle(int id, UpdateUserRequest req, CancellationToken ct)
         {
             var user = await _repo.GetByIdAsync(id, ct);
-            if (user is null) throw new KeyNotFoundException("User not found.");
+            if (user is null) throw new NotFoundException("User", id);
 
             if (string.IsNullOrWhiteSpace(req.FirstName))
-                throw new ArgumentException("FirstName is required.");
+                throw new ValidationException("FirstName is required.");
 
             if (string.IsNullOrWhiteSpace(req.LastName))
-                throw new ArgumentException("LastName is required.");
+                throw new ValidationException("LastName is required.");
 
             user.UpdateUserPersonalInfo(
                 firstName: req.FirstName.Trim(),
