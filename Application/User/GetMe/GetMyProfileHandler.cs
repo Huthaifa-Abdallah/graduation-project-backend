@@ -55,6 +55,8 @@ namespace Application.User.GetMe
                 Email: user.Email,
                 Role: user.Role,
                 IsEmailVerified: user.IsEmailVerified,
+                IsPrivateProfile: user.IsPrivateProfile,
+                ProfilePictureUrl: user.ProfilePictureUrl,
                 CreatedAt: user.CreatedAt,
                 ReaderStats: readerStats,
                 AuthorStats: authorStats

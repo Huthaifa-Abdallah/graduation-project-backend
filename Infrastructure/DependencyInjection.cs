@@ -40,6 +40,9 @@ namespace Infrastructure
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IEmailService, EmailService>();
 
+            // Background Jobs
+            services.AddHostedService<Infrastructure.BackgroundJobs.StreakMonitorService>();
+
             return services;
         }
     }

@@ -21,6 +21,8 @@ namespace Domain.Entities.UserEntity
         public string PasswordHash { get; private set; } = default!;
         public bool IsActive { get; private set; } = true;
         public bool IsEmailVerified { get; private set; } = false;
+        public bool IsPrivateProfile { get; private set; } = false;
+        public string? ProfilePictureUrl { get; private set; }
         // Constructor for EF
         private User() { }
 
@@ -57,6 +59,28 @@ namespace Domain.Entities.UserEntity
             LastName = lastName;
             Gender = gender;
             BirthDate = birthDate;
+        }
+
+        public void UpdateProfile(
+            string firstName,
+            string lastName,
+            UserGender gender,
+            DateTime birthDate,
+            bool isPrivateProfile,
+            string? profilePictureUrl)
+        {
+            if (string.IsNullOrWhiteSpace(firstName))
+                throw new ArgumentException("First name is required", nameof(firstName));
+
+            if (string.IsNullOrWhiteSpace(lastName))
+                throw new ArgumentException("Last name is required", nameof(lastName));
+
+            FirstName = firstName;
+            LastName = lastName;
+            Gender = gender;
+            BirthDate = birthDate;
+            IsPrivateProfile = isPrivateProfile;
+            ProfilePictureUrl = profilePictureUrl;
         }
         public ReaderProfile.ReaderProfile? ReaderProfile { get; private set; }
         public AuthorProfile.AuthorProfile? AuthorProfile { get; private set; }

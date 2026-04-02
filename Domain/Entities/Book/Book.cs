@@ -17,6 +17,7 @@ namespace Domain.Entities.Book
         public int TotalPages { get; private set; }
         public string? CoverImageUrl { get; private set; }
         public string EpubFileUrl { get; private set; } = default!;
+        public string Language { get; private set; } = "Arabic";
 
         // Publishing Info
         public DateTime? PublishedAt { get; private set; }
@@ -48,7 +49,8 @@ namespace Domain.Entities.Book
             int totalPages,
             string epubFileUrl,
             string? description = null,
-            string? coverImageUrl = null)
+            string? coverImageUrl = null,
+            string language = "Arabic")
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -66,6 +68,7 @@ namespace Domain.Entities.Book
             EpubFileUrl = epubFileUrl;
             Description = description;
             CoverImageUrl = coverImageUrl;
+            Language = string.IsNullOrWhiteSpace(language) ? "Arabic" : language;
             IsPublished = false;
             ViewCount = 0;
             ReadCount = 0;
@@ -81,7 +84,8 @@ namespace Domain.Entities.Book
             string? description,
             int categoryId,
             int totalPages,
-            string? coverImageUrl)
+            string? coverImageUrl,
+            string language)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -94,6 +98,7 @@ namespace Domain.Entities.Book
             CategoryId = categoryId;
             TotalPages = totalPages;
             CoverImageUrl = coverImageUrl;
+            Language = string.IsNullOrWhiteSpace(language) ? "Arabic" : language;
         }
 
         // 📚 Publishing

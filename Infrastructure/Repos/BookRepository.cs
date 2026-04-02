@@ -102,6 +102,9 @@ namespace Infrastructure.Repos
 
         public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
             string searchTerm,
+            int? categoryId,
+            string? language,
+            decimal? minimumRating,
             int pageNumber,
             int pageSize,
             CancellationToken ct)
@@ -115,16 +118,27 @@ namespace Infrastructure.Repos
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
-                .Where(b =>
-                    b.IsPublished &&
-                    (
-                        EF.Functions.Like(b.Title, pattern) ||
-                        EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
-                        EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
-                        EF.Functions.Like(b.Author.User.FirstName, pattern) ||
-                        EF.Functions.Like(b.Author.User.LastName, pattern)
-                    )
+                .Where(b => b.IsPublished);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(b =>
+                    EF.Functions.Like(b.Title, pattern) ||
+                    EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
+                    EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                    EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                    EF.Functions.Like(b.Author.User.LastName, pattern)
                 );
+            }
+
+            if (categoryId.HasValue)
+                query = query.Where(b => b.CategoryId == categoryId.Value);
+
+            if (!string.IsNullOrWhiteSpace(language))
+                query = query.Where(b => b.Language == language);
+
+            if (minimumRating.HasValue)
+                query = query.Where(b => b.AverageRating >= minimumRating.Value);
 
             // Two separate round-trips: COUNT first (cheap), then selective page fetch.
             var totalCount = await query.CountAsync(ct);
