@@ -9,9 +9,12 @@ namespace Application.Book.GetBookById
     public class GetBookByIdHandler
     {
         private readonly IBookRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GetBookByIdHandler(IBookRepository repo)
+        public GetBookByIdHandler(IBookRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -30,7 +33,7 @@ namespace Application.Book.GetBookById
             {
                 book.IncrementViewCount();
                 _repo.Update(book);
-                await _repo.SaveChangesAsync(ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             }
 
             return new BookResponse(

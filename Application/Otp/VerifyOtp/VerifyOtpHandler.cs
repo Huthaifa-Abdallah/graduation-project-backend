@@ -8,9 +8,12 @@ namespace Application.Otp.VerifyOtp
     public class VerifyOtpHandler
     {
         private readonly IOtpRepository _otpRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public VerifyOtpHandler(IOtpRepository otpRepository)
+        public VerifyOtpHandler(IOtpRepository otpRepository,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _otpRepository = otpRepository;
         }
 
@@ -32,7 +35,7 @@ namespace Application.Otp.VerifyOtp
 
             // 3. Mark it as used
             otpCode.MarkAsUsed();
-            await _otpRepository.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             // 4. Return success
             return new VerifyOtpResponse(true, "Code verified successfully! You may proceed.");

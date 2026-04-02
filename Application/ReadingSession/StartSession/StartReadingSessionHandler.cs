@@ -12,14 +12,17 @@ namespace Application.ReadingSession.StartSession
     public class StartReadingSessionHandler
     {
         private readonly IReadingSessionRepository _sessionRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
 
         public StartReadingSessionHandler(
             IReadingSessionRepository sessionRepo,
             IBookRepository bookRepo,
-            IReaderProfileRepository readerRepo)
+            IReaderProfileRepository readerRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _sessionRepo = sessionRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
@@ -51,7 +54,7 @@ namespace Application.ReadingSession.StartSession
             // 5. Increment book read count
             book.IncrementReadCount();
 
-            await _sessionRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return MapToResponse(session, book);
         }

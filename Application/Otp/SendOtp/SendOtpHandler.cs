@@ -10,10 +10,13 @@ namespace Application.Otp.SendOtp
     public class SendOtpHandler
     {
         private readonly IOtpRepository _otpRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IServiceScopeFactory _scopeFactory;
 
-        public SendOtpHandler(IOtpRepository otpRepository, IServiceScopeFactory scopeFactory)
+        public SendOtpHandler(IOtpRepository otpRepository, IServiceScopeFactory scopeFactory,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _otpRepository = otpRepository;
             _scopeFactory = scopeFactory;
         }
@@ -38,7 +41,7 @@ namespace Application.Otp.SendOtp
             // 3. Create and add OTP to DB
             var otpCode = new OtpCode(targetEmail, code, request.Purpose, request.NewEmail);
             await _otpRepository.AddAsync(otpCode, ct);
-            await _otpRepository.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             // 4. Send Email
             string subject = request.Purpose switch

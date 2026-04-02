@@ -11,6 +11,7 @@ namespace Application.Review.UpsertReview
     public class UpsertBookReviewHandler
     {
         private readonly IBookReviewRepository _reviewRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IReadingSessionRepository _sessionRepo;
@@ -19,8 +20,10 @@ namespace Application.Review.UpsertReview
             IBookReviewRepository reviewRepo,
             IBookRepository bookRepo,
             IReaderProfileRepository readerRepo,
-            IReadingSessionRepository sessionRepo)
+            IReadingSessionRepository sessionRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _reviewRepo = reviewRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
@@ -71,7 +74,7 @@ namespace Application.Review.UpsertReview
             }
 
             // Save all changes (updates book and review via shared DbContext)
-            await _reviewRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             var readerName = reader.User != null ? $"{reader.User.FirstName} {reader.User.LastName}" : "Unknown Reader";
             return new ReviewResponse(

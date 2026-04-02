@@ -14,14 +14,17 @@ namespace Application.Book.CreateBook
     public class CreateBookHandler
     {
         private readonly IBookRepository _bookRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IAuthorProfileRepository _authorRepo;
         private readonly ICategoryRepository _categoryRepo;
 
         public CreateBookHandler(
             IBookRepository bookRepo,
             IAuthorProfileRepository authorRepo,
-            ICategoryRepository categoryRepo)
+            ICategoryRepository categoryRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _authorRepo = authorRepo;
             _categoryRepo = categoryRepo;
@@ -73,7 +76,7 @@ namespace Application.Book.CreateBook
             author.IncrementBooksSubmitted();
 
             // Single save changes for atomicity
-            await _bookRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return new CreateBookResponse(book.Id);
         }

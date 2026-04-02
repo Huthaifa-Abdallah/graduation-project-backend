@@ -11,9 +11,12 @@ namespace Application.PublisherRequest.SubmitRequest
     public class SubmitPublisherRequestHandler
     {
         private readonly IPublisherRequestRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SubmitPublisherRequestHandler(IPublisherRequestRepository repo)
+        public SubmitPublisherRequestHandler(IPublisherRequestRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -27,7 +30,7 @@ namespace Application.PublisherRequest.SubmitRequest
             var entity = new PublisherRequestEntity(request.AuthorProfileId, request.RequestMessage);
 
             await _repo.AddAsync(entity, ct);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return new PublisherRequestResponse(
                 entity.Id,

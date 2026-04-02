@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,9 +12,12 @@ namespace Application.Category.UpdateCategory
     public class UpdateCategoryHandler
     {
         private readonly ICategoryRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public UpdateCategoryHandler(ICategoryRepository repo)
+        public UpdateCategoryHandler(ICategoryRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -40,7 +43,7 @@ namespace Application.Category.UpdateCategory
             );
 
             _repo.Update(category);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

@@ -1,0 +1,116 @@
+using Microsoft.Extensions.DependencyInjection;
+using Application.Book.CreateBook;
+using Application.Book.GetBooks;
+using Application.Book.GetBookById;
+using Application.Book.UpdateBook;
+using Application.Book.PublishBook;
+using Application.Book.UnpublishBook;
+using Application.Book.DeleteBook;
+using Application.Book.HomePage;
+using Application.Book.SearchBooks;
+using Application.Category.CreateCategory;
+using Application.Category.DeleteCategory;
+using Application.Category.GetCategories;
+using Application.Category.GetCategoryById;
+using Application.Category.UpdateCategory;
+using Application.User.Create_User;
+using Application.User.DeleteUser;
+using Application.User.GetUserByID;
+using Application.User.GetUsers;
+using Application.User.UpdateEmail;
+using Application.User.UpdateUser;
+using Application.User.LoginUser;
+using Application.User.GetMe;
+using Application.Otp.SendOtp;
+using Application.Otp.VerifyOtp;
+using Application.Quote.AddQuote;
+using Application.Quote.GetBookQuotes;
+using Application.Quote.GetMyQuotes;
+using Application.Quote.DeleteQuote;
+using Application.Notification.GetMyNotifications;
+using Application.Notification.MarkAllAsRead;
+using Application.PublisherRequest.SubmitRequest;
+using Application.PublisherRequest.ReviewRequest;
+using Application.PublisherRequest.GetAllRequests;
+using Application.Library.AddToLibrary;
+using Application.Library.GetMyLibrary;
+using Application.Library.RemoveFromLibrary;
+using Application.ReadingSession.StartSession;
+using Application.ReadingSession.UpdateProgress;
+using Application.ReadingSession.GetSessionByBook;
+using Application.ReadingSession.GetMySessions;
+
+namespace Application
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+        {
+            // User Handlers
+            services.AddScoped<CreateUserHandler>();
+            services.AddScoped<DeleteUserHandler>();
+            services.AddScoped<GetUserByIdHandler>();
+            services.AddScoped<GetUsersHandler>();
+            services.AddScoped<UpdateUserEmailHandler>();
+            services.AddScoped<GetMyProfileHandler>();
+            services.AddScoped<UpdateUserHandler>();
+            services.AddScoped<LoginUserHandler>();
+
+            // Category Handlers
+            services.AddScoped<CreateCategoryHandler>();
+            services.AddScoped<DeleteCategoryHandler>();
+            services.AddScoped<GetCategoriesHandler>();
+            services.AddScoped<GetCategoryByIdHandler>();
+            services.AddScoped<UpdateCategoryHandler>();
+
+            // Book Handlers
+            services.AddScoped<CreateBookHandler>();
+            services.AddScoped<GetBooksHandler>();
+            services.AddScoped<SearchBooksHandler>();
+            services.AddScoped<GetBookByIdHandler>();
+            services.AddScoped<UpdateBookHandler>();
+            services.AddScoped<PublishBookHandler>();
+            services.AddScoped<UnpublishBookHandler>();
+            services.AddScoped<DeleteBookHandler>();
+            services.AddScoped<GetHomePageHandler>();
+
+            // OTP Handlers
+            services.AddScoped<SendOtpHandler>();
+            services.AddScoped<VerifyOtpHandler>();
+
+            // Quote Handlers
+            services.AddScoped<AddQuoteHandler>();
+            services.AddScoped<GetBookQuotesHandler>();
+            services.AddScoped<GetMyQuotesHandler>();
+            services.AddScoped<DeleteQuoteHandler>();
+
+            // Notification Handlers
+            services.AddScoped<GetMyNotificationsHandler>();
+            services.AddScoped<MarkAllNotificationsAsReadHandler>();
+
+            // PublisherRequest Handlers
+            services.AddScoped<SubmitPublisherRequestHandler>();
+            services.AddScoped<ReviewPublisherRequestHandler>();
+            services.AddScoped<GetAllPublisherRequestsHandler>();
+
+            // Library (Favorites) Handlers
+            services.AddScoped<AddToLibraryHandler>();
+            services.AddScoped<GetMyLibraryHandler>();
+            services.AddScoped<RemoveFromLibraryHandler>();
+
+            // ReadingSession Handlers
+            services.AddScoped<StartReadingSessionHandler>();
+            services.AddScoped<UpdateProgressHandler>();
+            services.AddScoped<GetSessionByBookHandler>();
+            services.AddScoped<GetMySessionsHandler>();
+
+            // Book Review Handlers
+            services.AddScoped<Application.Review.UpsertReview.UpsertBookReviewHandler>();
+            services.AddScoped<Application.Review.GetBookReviews.GetBookReviewsHandler>();
+            services.AddScoped<Application.Review.GetMyBookReview.GetMyBookReviewHandler>();
+            services.AddScoped<Application.Review.DeleteBookReview.DeleteBookReviewHandler>();
+
+            return services;
+        }
+    }
+}

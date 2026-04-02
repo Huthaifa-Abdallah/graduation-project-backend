@@ -8,12 +8,15 @@ namespace Application.Book.PublishBook
     public class PublishBookHandler
     {
         private readonly IBookRepository _bookRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IAuthorProfileRepository _authorRepo;
 
         public PublishBookHandler(
             IBookRepository bookRepo,
-            IAuthorProfileRepository authorRepo)
+            IAuthorProfileRepository authorRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _authorRepo = authorRepo;
         }
@@ -35,7 +38,7 @@ namespace Application.Book.PublishBook
             }
 
             // Single atomic save
-            await _bookRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

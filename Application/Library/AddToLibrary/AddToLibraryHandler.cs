@@ -11,14 +11,17 @@ namespace Application.Library.AddToLibrary
     public class AddToLibraryHandler
     {
         private readonly IUserFavoriteBookRepository _favRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
 
         public AddToLibraryHandler(
             IUserFavoriteBookRepository favRepo,
             IBookRepository bookRepo,
-            IReaderProfileRepository readerRepo)
+            IReaderProfileRepository readerRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _favRepo = favRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
@@ -49,7 +52,7 @@ namespace Application.Library.AddToLibrary
                 await _favRepo.AddAsync(favorite, ct);
             }
 
-            await _favRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

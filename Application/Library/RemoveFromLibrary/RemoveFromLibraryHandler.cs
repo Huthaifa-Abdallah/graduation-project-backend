@@ -8,12 +8,15 @@ namespace Application.Library.RemoveFromLibrary
     public class RemoveFromLibraryHandler
     {
         private readonly IUserFavoriteBookRepository _favRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IReaderProfileRepository _readerRepo;
 
         public RemoveFromLibraryHandler(
             IUserFavoriteBookRepository favRepo,
-            IReaderProfileRepository readerRepo)
+            IReaderProfileRepository readerRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _favRepo = favRepo;
             _readerRepo = readerRepo;
         }
@@ -32,7 +35,7 @@ namespace Application.Library.RemoveFromLibrary
 
             // 3. Remove
             await _favRepo.RemoveAsync(reader.Id, bookId, ct);
-            await _favRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

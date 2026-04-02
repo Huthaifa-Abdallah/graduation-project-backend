@@ -9,14 +9,17 @@ namespace Application.ReadingSession.UpdateProgress
     public class UpdateProgressHandler
     {
         private readonly IReadingSessionRepository _sessionRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IBookRepository _bookRepo;
 
         public UpdateProgressHandler(
             IReadingSessionRepository sessionRepo,
             IReaderProfileRepository readerRepo,
-            IBookRepository bookRepo)
+            IBookRepository bookRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _sessionRepo = sessionRepo;
             _readerRepo = readerRepo;
             _bookRepo = bookRepo;
@@ -59,7 +62,7 @@ namespace Application.ReadingSession.UpdateProgress
             var book = await _bookRepo.GetByIdWithDetailsAsync(bookId, ct);
 
             // 8. Save all changes in one transaction
-            await _sessionRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return new ReadingSessionResponse(
                 Id: session.Id,
