@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,9 +11,12 @@ namespace Application.User.DeleteUser
     public class DeleteUserHandler
     {
         private readonly IUserRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteUserHandler(IUserRepository repo)
+        public DeleteUserHandler(IUserRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -23,7 +26,7 @@ namespace Application.User.DeleteUser
             if (user is null) return;
 
             _repo.Remove(user);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

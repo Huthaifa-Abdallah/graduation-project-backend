@@ -8,12 +8,15 @@ namespace Application.Book.UpdateBook
     public class UpdateBookHandler
     {
         private readonly IBookRepository _bookRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryRepository _categoryRepo;
 
         public UpdateBookHandler(
             IBookRepository bookRepo,
-            ICategoryRepository categoryRepo)
+            ICategoryRepository categoryRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _categoryRepo = categoryRepo;
         }
@@ -51,7 +54,7 @@ namespace Application.Book.UpdateBook
             );
 
             _bookRepo.Update(book);
-            await _bookRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

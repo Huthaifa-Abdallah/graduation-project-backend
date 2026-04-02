@@ -8,9 +8,12 @@ namespace Application.User.UpdateUser
     public class UpdateUserHandler
     {
         private readonly IUserRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public UpdateUserHandler(IUserRepository repo)
+        public UpdateUserHandler(IUserRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -32,7 +35,7 @@ namespace Application.User.UpdateUser
                 birthDate: req.BirthDate
             );
 
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

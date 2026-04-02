@@ -8,9 +8,12 @@ namespace Application.Quote.DeleteQuote
     public class DeleteQuoteHandler
     {
         private readonly IQuoteRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteQuoteHandler(IQuoteRepository repo)
+        public DeleteQuoteHandler(IQuoteRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -26,7 +29,7 @@ namespace Application.Quote.DeleteQuote
                 throw new ForbiddenAccessException("You can only delete your own quotes.");
 
             _repo.Remove(quote);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

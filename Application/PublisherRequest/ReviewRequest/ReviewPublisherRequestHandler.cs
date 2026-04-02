@@ -12,14 +12,17 @@ namespace Application.PublisherRequest.ReviewRequest
     public class ReviewPublisherRequestHandler
     {
         private readonly IPublisherRequestRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IAuthorProfileRepository _authorRepo;
         private readonly INotificationRepository _notificationRepo;
 
         public ReviewPublisherRequestHandler(
             IPublisherRequestRepository repo,
             IAuthorProfileRepository authorRepo,
-            INotificationRepository notificationRepo)
+            INotificationRepository notificationRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
             _authorRepo = authorRepo;
             _notificationRepo = notificationRepo;
@@ -38,7 +41,7 @@ namespace Application.PublisherRequest.ReviewRequest
             else
                 publisherRequest.Reject(request.AdminId, request.AdminNotes);
 
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             // Send notification to the author's user account
             var authorProfile = await _authorRepo.GetByIdAsync(publisherRequest.AuthorProfileId, ct);
@@ -55,7 +58,7 @@ namespace Application.PublisherRequest.ReviewRequest
 
                 var notification = new NotificationEntity(authorProfile.UserId, notificationType, title, message);
                 await _notificationRepo.AddAsync(notification, ct);
-                await _notificationRepo.SaveChangesAsync(ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             }
         }
     }

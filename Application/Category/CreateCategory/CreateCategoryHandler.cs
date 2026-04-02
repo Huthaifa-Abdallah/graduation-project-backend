@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,9 +15,12 @@ namespace Application.Category.CreateCategory
     public class CreateCategoryHandler
     {
         private readonly ICategoryRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public CreateCategoryHandler(ICategoryRepository repo)
+        public CreateCategoryHandler(ICategoryRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -39,7 +42,7 @@ namespace Application.Category.CreateCategory
             );
 
             await _repo.AddAsync(category, ct);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return new CreateCategoryResponse(category.Id);
         }

@@ -8,9 +8,12 @@ namespace Application.Book.UnpublishBook
     public class UnpublishBookHandler
     {
         private readonly IBookRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public UnpublishBookHandler(IBookRepository repo)
+        public UnpublishBookHandler(IBookRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -25,7 +28,7 @@ namespace Application.Book.UnpublishBook
 
             book.Unpublish();
             _repo.Update(book);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

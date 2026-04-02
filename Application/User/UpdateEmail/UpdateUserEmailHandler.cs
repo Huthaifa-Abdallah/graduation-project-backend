@@ -9,9 +9,12 @@ namespace Application.User.UpdateEmail
     {
 
         private readonly IUserRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public UpdateUserEmailHandler(IUserRepository repo)
+        public UpdateUserEmailHandler(IUserRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -32,7 +35,7 @@ namespace Application.User.UpdateEmail
 
             user.UpdateUserEmail(email);
 
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

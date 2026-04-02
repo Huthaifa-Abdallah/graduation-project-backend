@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,9 +11,12 @@ namespace Application.Category.DeleteCategory
     public class DeleteCategoryHandler
     {
         private readonly ICategoryRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteCategoryHandler(ICategoryRepository repo)
+        public DeleteCategoryHandler(ICategoryRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -26,7 +29,7 @@ namespace Application.Category.DeleteCategory
             // Soft delete
             category.Deactivate();
             _repo.Update(category);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

@@ -16,17 +16,20 @@ namespace Application.User.Create_User
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IAuthorProfileRepository _authorRepo;
         private readonly SendOtpHandler _sendOtpHandler;
+        private readonly IUnitOfWork _unitOfWork;
 
         public CreateUserHandler(
             IUserRepository userRepo,
             IReaderProfileRepository readerRepo,
             IAuthorProfileRepository authorRepo,
-            SendOtpHandler sendOtpHandler)
+            SendOtpHandler sendOtpHandler,
+            IUnitOfWork unitOfWork)
         {
             _userRepo = userRepo;
             _readerRepo = readerRepo;
             _authorRepo = authorRepo;
             _sendOtpHandler = sendOtpHandler;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<CreateUserResponse> Handle(CreateUserRequest req, CancellationToken ct)
@@ -65,14 +68,12 @@ namespace Application.User.Create_User
             );
 
             await _userRepo.AddAsync(user, ct);
-            await _userRepo.SaveChangesAsync(ct);
 
             // 🆕 Create Profile based on Role
             if (req.Role == UserRole.Reader)
             {
                 var readerProfile = new ReaderProfile(user.Id);
                 await _readerRepo.AddAsync(readerProfile, ct);
-                await _readerRepo.SaveChangesAsync(ct);
             }
             else if (req.Role == UserRole.Author)
             {
@@ -80,9 +81,12 @@ namespace Application.User.Create_User
                 var bio = req.AuthorBio ?? "No bio provided";
                 var authorProfile = new AuthorProfile(user.Id, bio, req.AuthorWebsite);
                 await _authorRepo.AddAsync(authorProfile, ct);
-                await _authorRepo.SaveChangesAsync(ct);
             }
             // Admin doesn't need a profile
+
+            // Save all changes in one atomic transaction!
+            await _unitOfWork.SaveChangesAsync(ct);
+
 
             // 🆕 Send OTP for Email Verification
             await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);

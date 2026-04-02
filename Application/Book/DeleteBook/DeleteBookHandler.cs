@@ -8,9 +8,12 @@ namespace Application.Book.DeleteBook
     public class DeleteBookHandler
     {
         private readonly IBookRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteBookHandler(IBookRepository repo)
+        public DeleteBookHandler(IBookRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
@@ -21,7 +24,7 @@ namespace Application.Book.DeleteBook
                 throw new NotFoundException(nameof(book), bookId);
 
             _repo.Remove(book);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

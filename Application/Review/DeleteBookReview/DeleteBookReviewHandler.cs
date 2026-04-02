@@ -8,14 +8,17 @@ namespace Application.Review.DeleteBookReview
     public class DeleteBookReviewHandler
     {
         private readonly IBookReviewRepository _reviewRepo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
 
         public DeleteBookReviewHandler(
             IBookReviewRepository reviewRepo,
             IBookRepository bookRepo,
-            IReaderProfileRepository readerRepo)
+            IReaderProfileRepository readerRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _reviewRepo = reviewRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
@@ -38,7 +41,7 @@ namespace Application.Review.DeleteBookReview
             }
 
             await _reviewRepo.DeleteAsync(review, ct);
-            await _reviewRepo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

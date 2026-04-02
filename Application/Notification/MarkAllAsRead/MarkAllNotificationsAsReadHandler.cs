@@ -7,16 +7,19 @@ namespace Application.Notification.MarkAllAsRead
     public class MarkAllNotificationsAsReadHandler
     {
         private readonly INotificationRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public MarkAllNotificationsAsReadHandler(INotificationRepository repo)
+        public MarkAllNotificationsAsReadHandler(INotificationRepository repo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
         }
 
         public async Task Handle(int userId, CancellationToken ct)
         {
             await _repo.MarkAllAsReadAsync(userId, ct);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

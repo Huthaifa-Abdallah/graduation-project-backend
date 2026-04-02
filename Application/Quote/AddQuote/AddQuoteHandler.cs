@@ -11,11 +11,14 @@ namespace Application.Quote.AddQuote
     public class AddQuoteHandler
     {
         private readonly IQuoteRepository _repo;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
 
-        public AddQuoteHandler(IQuoteRepository repo, IBookRepository bookRepo, IReaderProfileRepository readerRepo)
+        public AddQuoteHandler(IQuoteRepository repo, IBookRepository bookRepo, IReaderProfileRepository readerRepo,
+            IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
             _repo = repo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
@@ -42,7 +45,7 @@ namespace Application.Quote.AddQuote
             );
 
             await _repo.AddAsync(quote, ct);
-            await _repo.SaveChangesAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             return new QuoteResponse(
                 quote.Id,
