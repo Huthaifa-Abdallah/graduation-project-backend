@@ -15,6 +15,13 @@ namespace Application.Abstractions
     {
                 
         Task<DomainUser?> GetByIdAsync(int id, CancellationToken ct);
+
+        /// <summary>
+        /// Returns the user with both ReaderProfile and AuthorProfile eagerly loaded.
+        /// Exactly one of the two will be populated depending on the user's role.
+        /// </summary>
+        Task<DomainUser?> GetByIdWithProfilesAsync(int id, CancellationToken ct);
+        
         Task<DomainUser?> GetByEmailAsync(string email, CancellationToken ct);
 
         Task<List<DomainUser>> GetAllAsync(CancellationToken ct);

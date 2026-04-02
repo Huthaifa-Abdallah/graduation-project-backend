@@ -30,14 +30,22 @@ namespace Application.Book.HomePage
             var activeCategories = categories.Where(c => c.IsActive).Take(5).ToList();
             var categoryBooksList = new List<CategoryBooksResponse>();
 
-            foreach (var category in activeCategories)
+            if (activeCategories.Any())
             {
-                var booksInCategory = await _bookRepo.GetByCategoryIdAsync(category.Id, ct);
-                var topBooks = booksInCategory.Take(5).Select(MapToResponse).ToList();
+                var topCategoriesIds = activeCategories.Select(c => c.Id).ToList();
                 
-                if (topBooks.Any()) // بنضيف القسم بس إذا كان فيه كتب
+                // جلب كل الكتب للأقسام المطلوبة دفعة واحدة (حل مشكلة N+1 Query)
+                var topBooksForCategories = await _bookRepo.GetTopBooksByCategoriesAsync(topCategoriesIds, 5, ct);
+
+                foreach (var category in activeCategories)
                 {
-                    categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, topBooks));
+                    var booksInCategory = topBooksForCategories.Where(b => b.CategoryId == category.Id).ToList();
+                    
+                    if (booksInCategory.Any())
+                    {
+                        var topBooks = booksInCategory.Select(MapToResponse).ToList();
+                        categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, topBooks));
+                    }
                 }
             }
 

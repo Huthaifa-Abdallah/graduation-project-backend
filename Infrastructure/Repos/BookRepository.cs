@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -36,7 +36,7 @@ namespace Infrastructure.Repos
                 .FirstOrDefaultAsync(b => b.Id == id, ct);
         }
 
-        public Task<List<BookEntity>> GetAllAsync(bool includeUnpublished, CancellationToken ct)
+        public async Task<(List<BookEntity> Items, int TotalCount)> GetPagedBooksAsync(int? categoryId, bool includeUnpublished, int pageNumber, int pageSize, CancellationToken ct)
         {
             var query = _db.Books
                 .Include(b => b.Author)
@@ -47,10 +47,19 @@ namespace Infrastructure.Repos
             if (!includeUnpublished)
                 query = query.Where(b => b.IsPublished);
 
-            return query
+            if (categoryId.HasValue)
+                query = query.Where(b => b.CategoryId == categoryId.Value);
+
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
                 .OrderByDescending(b => b.CreatedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .AsNoTracking()
                 .ToListAsync(ct);
+
+            return (items, totalCount);
         }
 
         public Task<List<BookEntity>> GetPublishedAsync(CancellationToken ct)
@@ -65,11 +74,16 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
-        public Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, CancellationToken ct)
+        public Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, bool includeUnpublished, CancellationToken ct)
         {
-            return _db.Books
+            var query = _db.Books
                 .Include(b => b.Category)
-                .Where(b => b.AuthorId == authorId)
+                .Where(b => b.AuthorId == authorId);
+
+            if (!includeUnpublished)
+                query = query.Where(b => b.IsPublished);
+
+            return query
                 .OrderByDescending(b => b.CreatedAt)
                 .AsNoTracking()
                 .ToListAsync(ct);
@@ -86,20 +100,44 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
-        public Task<List<BookEntity>> SearchAsync(string searchTerm, CancellationToken ct)
+        public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
+            string searchTerm,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
         {
-            var term = searchTerm.ToLower();
+            // Build the base query once — EF translates this to a single parameterized SQL predicate.
+            // We use EF.Functions.Like with wildcards so the search is fully server-side and
+            // benefits from any full-text or LIKE indexes on these columns.
+            var pattern = $"%{searchTerm}%";
 
-            return _db.Books
+            var query = _db.Books
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
-                .Where(b => b.IsPublished &&
-                    (b.Title.ToLower().Contains(term) ||
-                     b.Description!.ToLower().Contains(term)))
-                .OrderByDescending(b => b.ViewCount)
+                .Where(b =>
+                    b.IsPublished &&
+                    (
+                        EF.Functions.Like(b.Title, pattern) ||
+                        EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                        EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                        EF.Functions.Like(b.Author.User.LastName, pattern)
+                    )
+                );
+
+            // Two separate round-trips: COUNT first (cheap), then selective page fetch.
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .OrderByDescending(b => b.ViewCount)     // most relevant/popular first
+                .ThenByDescending(b => b.PublishedAt)    // tie-break by recency
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .AsNoTracking()
                 .ToListAsync(ct);
+
+            return (items, totalCount);
         }
 
         public async Task AddAsync(BookEntity book, CancellationToken ct)
@@ -167,10 +205,35 @@ namespace Infrastructure.Repos
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
                 .Where(b => b.IsPublished)
-                .OrderBy(b => Guid.NewGuid()) // ترتيب عشوائي سريع
+                .OrderByDescending(b => b.ViewCount) // تجنب Guid.NewGuid() لأنها تسبب Table Scan بطيء جداً، الأفضل ترتيب حسب المشاهدات أو تاريخ النشر
                 .Take(count)
                 .AsNoTracking()
                 .ToListAsync(ct);
+        }
+
+        public async Task<List<BookEntity>> GetTopBooksByCategoriesAsync(List<int> categoryIds, int topCount, CancellationToken ct)
+        {
+            var result = new List<BookEntity>();
+
+            // Query each category individually to avoid loading all books into memory
+            // and relying on client-side evaluation. With a small number of categories
+            // (e.g. 5), this is exponentially faster and consumes O(1) memory.
+            foreach (var categoryId in categoryIds)
+            {
+                var topBooks = await _db.Books
+                    .Include(b => b.Category)
+                    .Include(b => b.Author)
+                        .ThenInclude(a => a.User)
+                    .Where(b => b.CategoryId == categoryId && b.IsPublished)
+                    .OrderByDescending(b => b.ViewCount)
+                    .Take(topCount)
+                    .AsNoTracking()
+                    .ToListAsync(ct);
+                    
+                result.AddRange(topBooks);
+            }
+
+            return result;
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -31,11 +31,15 @@ namespace Infrastructure.Data.Configurations
             // Properties
             builder.Property(ufb => ufb.AddedAt)
                 .IsRequired();
+                
+            builder.Property(ufb => ufb.Status)
+                .IsRequired();
 
             // Indexes
             builder.HasIndex(ufb => ufb.ReaderProfileId);
             builder.HasIndex(ufb => ufb.BookId);
             builder.HasIndex(ufb => ufb.AddedAt);
+            builder.HasIndex(ufb => ufb.Status);
         }
     }
 }

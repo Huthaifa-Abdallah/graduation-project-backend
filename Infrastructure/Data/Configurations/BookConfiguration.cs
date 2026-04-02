@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -62,6 +62,17 @@ namespace Infrastructure.Data.Configurations
             builder.Property(b => b.ReadCount)
                 .IsRequired();
 
+            builder.Property(b => b.AverageRating)
+                .HasColumnType("decimal(3,2)") // Supports up to 9.99 (max rating is 5.00)
+                .IsRequired();
+
+            builder.Property(b => b.RatingsCount)
+                .IsRequired();
+                
+            builder.Property(b => b.TotalRatingScore)
+                .HasColumnType("decimal(18,2)")
+                .IsRequired();
+
             // Indexes
             builder.HasIndex(b => b.Title);
             builder.HasIndex(b => b.AuthorId);
@@ -69,6 +80,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(b => b.IsPublished);
             builder.HasIndex(b => b.ViewCount);
             builder.HasIndex(b => b.ReadCount);
+            builder.HasIndex(b => b.AverageRating); // Enable fast sorting by popular books
         }
     }
 }

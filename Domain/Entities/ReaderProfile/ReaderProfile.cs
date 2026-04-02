@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Domain.Entities.UserEntity;
 
@@ -52,9 +52,11 @@ namespace Domain.Entities.ReaderProfile
                 throw new ArgumentException("Reading time must be positive", nameof(minutes));
 
             TotalReadingTimeMinutes += minutes;
-            LastReadDate = DateTime.UtcNow;
-            // Update streak
+
+            // IMPORTANT: update streak BEFORE setting LastReadDate,
+            // otherwise daysDiff is always 0 and the streak never increments.
             UpdateStreak();
+            LastReadDate = DateTime.UtcNow;
         }
 
         // 🔥 Streak Methods

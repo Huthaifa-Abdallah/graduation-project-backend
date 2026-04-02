@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,11 +15,11 @@ namespace Application.Abstractions
     {
         Task<BookEntity?> GetByIdAsync(int id, CancellationToken ct);
         Task<BookEntity?> GetByIdWithDetailsAsync(int id, CancellationToken ct);
-        Task<List<BookEntity>> GetAllAsync(bool includeUnpublished, CancellationToken ct);
+        Task<(List<BookEntity> Items, int TotalCount)> GetPagedBooksAsync(int? categoryId, bool includeUnpublished, int pageNumber, int pageSize, CancellationToken ct);
         Task<List<BookEntity>> GetPublishedAsync(CancellationToken ct);
-        Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, CancellationToken ct);
+        Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, bool includeUnpublished, CancellationToken ct);
         Task<List<BookEntity>> GetByCategoryIdAsync(int categoryId, CancellationToken ct);
-        Task<List<BookEntity>> SearchAsync(string searchTerm, CancellationToken ct);
+        Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(string searchTerm, int pageNumber, int pageSize, CancellationToken ct);
         Task AddAsync(BookEntity book, CancellationToken ct);
         void Update(BookEntity book);
         void Remove(BookEntity book);
@@ -28,5 +28,6 @@ namespace Application.Abstractions
         Task<List<BookEntity>> GetTrendingBooksAsync(int count, CancellationToken ct);
         Task<List<BookEntity>> GetNewlyAddedBooksAsync(int days, int count, CancellationToken ct);
         Task<List<BookEntity>> GetRecommendedBooksAsync(int count, CancellationToken ct);
+        Task<List<BookEntity>> GetTopBooksByCategoriesAsync(List<int> categoryIds, int topCount, CancellationToken ct);
     }
 }

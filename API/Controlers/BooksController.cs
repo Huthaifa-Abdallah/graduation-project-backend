@@ -6,6 +6,7 @@ using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.DeleteBook;
 using Application.Book.HomePage;
+using Application.Book.SearchBooks;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,22 +29,23 @@ namespace API.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetBooks(
-            [FromQuery] bool includeUnpublished,
+            [FromQuery] GetBooksRequest request,
             [FromServices] GetBooksHandler handler,
             CancellationToken ct)
         {
-            var books = await handler.Handle(includeUnpublished, ct);
-            return Ok(books);
+            var result = await handler.Handle(request, ct);
+            return Ok(result);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBookById(
             int id,
             [FromQuery] bool incrementViewCount,
+            [FromQuery] bool includeUnpublished,
             [FromServices] GetBookByIdHandler handler,
             CancellationToken ct)
         {
-            var book = await handler.Handle(id, incrementViewCount, ct);
+            var book = await handler.Handle(id, incrementViewCount, includeUnpublished, ct);
             return Ok(book);
         }
 
@@ -86,6 +88,20 @@ namespace API.Controllers
         {
             await handler.Handle(id, ct);
             return NoContent();
+        }
+
+        /// <summary>
+        /// Advanced book search.
+        /// GET /api/books/search?searchTerm=clean+architecture&pageNumber=1&pageSize=10
+        /// </summary>
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchBooks(
+            [FromQuery] SearchBooksRequest request,
+            [FromServices] SearchBooksHandler handler,
+            CancellationToken ct)
+        {
+            var result = await handler.Handle(request, ct);
+            return Ok(result);
         }
 
         [HttpGet("home")]

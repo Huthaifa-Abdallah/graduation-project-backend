@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 using Application.Abstractions;
-using System;
+using Application.Exceptions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,23 +22,20 @@ namespace Application.Book.PublishBook
         {
             var book = await _bookRepo.GetByIdAsync(bookId, ct);
             if (book is null)
-                throw new InvalidOperationException("Book not found.");
+                throw new NotFoundException(nameof(book), bookId);
 
-            if (book.IsPublished)
-                throw new InvalidOperationException("Book is already published.");
-
-            // Publish the book
+            // Domain method validates IsPublished and throws if already published
             book.Publish();
-            _bookRepo.Update(book);
-            await _bookRepo.SaveChangesAsync(ct);
 
-            // Update author stats
+            // Update author stats in the same transaction
             var author = await _authorRepo.GetByIdAsync(book.AuthorId, ct);
             if (author != null)
             {
                 author.IncrementBooksPublished();
-                await _authorRepo.SaveChangesAsync(ct);
             }
+
+            // Single atomic save
+            await _bookRepo.SaveChangesAsync(ct);
         }
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Application.Abstractions;
 using Domain.Entities.Otp;
 using System;
@@ -9,12 +10,12 @@ namespace Application.Otp.SendOtp
     public class SendOtpHandler
     {
         private readonly IOtpRepository _otpRepository;
-        private readonly IEmailService _emailService;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public SendOtpHandler(IOtpRepository otpRepository, IEmailService emailService)
+        public SendOtpHandler(IOtpRepository otpRepository, IServiceScopeFactory scopeFactory)
         {
             _otpRepository = otpRepository;
-            _emailService = emailService;
+            _scopeFactory = scopeFactory;
         }
 
         public async Task<SendOtpResponse> Handle(SendOtpRequest request, CancellationToken ct)
@@ -62,12 +63,21 @@ namespace Application.Otp.SendOtp
                     <p style='font-size: 12px; color: #777;'>Sent by Readora Platform</p>
                 </div>";
 
-            bool emailSent = await _emailService.SendSmtpEmailAsync(targetEmail, subject, body, ct);
-
-            if (!emailSent)
+            // Fire and forget email sending to avoid blocking the HTTP request
+            _ = Task.Run(async () =>
             {
-                return new SendOtpResponse(false, "Failed to send the verification email.");
-            }
+                try
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+                    await emailService.SendSmtpEmailAsync(targetEmail, subject, body, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    // Log exception if needed
+                    Console.WriteLine($"Background email sending failed: {ex.Message}");
+                }
+            });
 
             return new SendOtpResponse(true, "Verification code sent successfully.");
         }

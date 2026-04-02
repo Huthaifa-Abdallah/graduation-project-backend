@@ -7,6 +7,7 @@ using Application.Book.PublishBook;
 using Application.Book.UnpublishBook;
 using Application.Book.UpdateBook;
 using Application.Book.HomePage;
+using Application.Book.SearchBooks;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -21,6 +22,22 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.Otp.SendOtp;
 using Application.Otp.VerifyOtp;
+using Application.Quote.AddQuote;
+using Application.Quote.GetBookQuotes;
+using Application.Quote.GetMyQuotes;
+using Application.Quote.DeleteQuote;
+using Application.Notification.GetMyNotifications;
+using Application.Notification.MarkAllAsRead;
+using Application.PublisherRequest.SubmitRequest;
+using Application.PublisherRequest.ReviewRequest;
+using Application.PublisherRequest.GetAllRequests;
+using Application.Library.AddToLibrary;
+using Application.Library.GetMyLibrary;
+using Application.Library.RemoveFromLibrary;
+using Application.ReadingSession.StartSession;
+using Application.ReadingSession.UpdateProgress;
+using Application.ReadingSession.GetSessionByBook;
+using Application.ReadingSession.GetMySessions;
 using Infrastructure.Data;
 using Infrastructure.Repos;
 using Infrastructure.Security;
@@ -56,6 +73,12 @@ namespace API
             builder.Services.AddScoped<IBookRepository, BookRepository>();
             builder.Services.AddScoped<IOtpRepository, OtpRepository>();
             builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
+            builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+            builder.Services.AddScoped<IPublisherRequestRepository, PublisherRequestRepository>();
+            builder.Services.AddScoped<IUserFavoriteBookRepository, UserFavoriteBookRepository>();
+            builder.Services.AddScoped<IReadingSessionRepository, ReadingSessionRepository>();
+            builder.Services.AddScoped<IBookReviewRepository, BookReviewRepository>();
             
             // ??  user Handlers
             builder.Services.AddScoped<CreateUserHandler>();
@@ -64,6 +87,7 @@ namespace API
             builder.Services.AddScoped<GetUserByIdHandler>();
             builder.Services.AddScoped<GetUsersHandler>();
             builder.Services.AddScoped<UpdateUserEmailHandler>();
+            builder.Services.AddScoped<Application.User.GetMe.GetMyProfileHandler>();
             builder.Services.AddScoped<UpdateUserHandler>();
 
             // ?? Category Handlers
@@ -76,6 +100,7 @@ namespace API
             // Book Handlers 🆕
             builder.Services.AddScoped<CreateBookHandler>();
             builder.Services.AddScoped<GetBooksHandler>();
+            builder.Services.AddScoped<SearchBooksHandler>();
             builder.Services.AddScoped<GetBookByIdHandler>();
             builder.Services.AddScoped<UpdateBookHandler>();
             builder.Services.AddScoped<PublishBookHandler>();
@@ -85,6 +110,38 @@ namespace API
             builder.Services.AddScoped<GetHomePageHandler>();
             builder.Services.AddScoped<SendOtpHandler>();
             builder.Services.AddScoped<VerifyOtpHandler>();
+
+            // 📝 Quote Handlers
+            builder.Services.AddScoped<AddQuoteHandler>();
+            builder.Services.AddScoped<GetBookQuotesHandler>();
+            builder.Services.AddScoped<GetMyQuotesHandler>();
+            builder.Services.AddScoped<DeleteQuoteHandler>();
+
+            // 🔔 Notification Handlers
+            builder.Services.AddScoped<GetMyNotificationsHandler>();
+            builder.Services.AddScoped<MarkAllNotificationsAsReadHandler>();
+
+            // 📋 PublisherRequest Handlers
+            builder.Services.AddScoped<SubmitPublisherRequestHandler>();
+            builder.Services.AddScoped<ReviewPublisherRequestHandler>();
+            builder.Services.AddScoped<GetAllPublisherRequestsHandler>();
+
+            // 📚 Library (Favorites) Handlers
+            builder.Services.AddScoped<AddToLibraryHandler>();
+            builder.Services.AddScoped<GetMyLibraryHandler>();
+            builder.Services.AddScoped<RemoveFromLibraryHandler>();
+
+            // 📖 ReadingSession Handlers
+            builder.Services.AddScoped<StartReadingSessionHandler>();
+            builder.Services.AddScoped<UpdateProgressHandler>();
+            builder.Services.AddScoped<GetSessionByBookHandler>();
+            builder.Services.AddScoped<GetMySessionsHandler>();
+
+            // ⭐ Book Review Handlers
+            builder.Services.AddScoped<Application.Review.UpsertReview.UpsertBookReviewHandler>();
+            builder.Services.AddScoped<Application.Review.GetBookReviews.GetBookReviewsHandler>();
+            builder.Services.AddScoped<Application.Review.GetMyBookReview.GetMyBookReviewHandler>();
+            builder.Services.AddScoped<Application.Review.DeleteBookReview.DeleteBookReviewHandler>();
 
             
             // ?? JWT Authentication Setup
@@ -137,6 +194,8 @@ namespace API
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
+            app.UseMiddleware<API.Middleware.ExceptionHandlingMiddleware>();
+            
             app.UseSwagger();
             app.UseSwaggerUI();
 

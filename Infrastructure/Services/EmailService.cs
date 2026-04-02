@@ -24,8 +24,11 @@ namespace Infrastructure.Services
             {
                 var emailSettings = _configuration.GetSection("Email");
                 
+                var senderName = emailSettings["SenderName"] ?? "System";
+                var senderEmail = emailSettings["Username"] ?? throw new InvalidOperationException("Email:Username configuration is missing.");
+                
                 var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(emailSettings["SenderName"], emailSettings["Username"]));
+                message.From.Add(new MailboxAddress(senderName, senderEmail));
                 message.To.Add(new MailboxAddress("", toEmail));
                 message.Subject = subject;
 
@@ -34,14 +37,18 @@ namespace Infrastructure.Services
 
                 using var client = new SmtpClient();
                 
+                var host = emailSettings["Host"] ?? throw new InvalidOperationException("Email:Host configuration is missing.");
+                var username = emailSettings["Username"] ?? throw new InvalidOperationException("Email:Username configuration is missing.");
+                var password = emailSettings["Password"] ?? throw new InvalidOperationException("Email:Password configuration is missing.");
+
                 // For Gmail/Standard SMTP, we usually use StartTls on port 587
                 await client.ConnectAsync(
-                    emailSettings["Host"], 
+                    host, 
                     int.Parse(emailSettings["Port"] ?? "587"), 
                     SecureSocketOptions.StartTls, 
                     ct);
 
-                await client.AuthenticateAsync(emailSettings["Username"], emailSettings["Password"], ct);
+                await client.AuthenticateAsync(username, password, ct);
                 await client.SendAsync(message, ct);
                 await client.DisconnectAsync(true, ct);
 
