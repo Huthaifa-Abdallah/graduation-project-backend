@@ -6,6 +6,10 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.User.LoginUser;
 using Application.User.GetMe;
+using Application.User.ForgotPassword;
+using Application.User.ResetPassword;
+using Application.User.EditProfile;
+using Application.User.GetReaderProfile;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +32,28 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(
+        [FromServices] ForgotPasswordHandler handler,
+        [FromBody] ForgotPasswordRequest request,
+        CancellationToken ct)
+    {
+        await handler.Handle(request, ct);
+        return Ok(new { Message = "OTP code has been sent to your email." });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(
+        [FromServices] ResetPasswordHandler handler,
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken ct)
+    {
+        await handler.Handle(request, ct);
+        return Ok(new { Message = "Password has been successfully changed." });
+    }
+
     [HttpGet("me")]
     public async Task<IActionResult> GetMe(
         [FromServices] GetMyProfileHandler handler,
@@ -39,6 +65,30 @@ public class UsersController : ControllerBase
             return Unauthorized("Valid user identifier not found in token.");
 
         var profile = await handler.Handle(userId, ct);
+        return Ok(profile);
+    }
+
+    [HttpPut("profile/edit")]
+    public async Task<IActionResult> EditProfile(
+        [FromServices] EditProfileHandler handler,
+        [FromBody] EditProfileRequest request,
+        CancellationToken ct)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+        if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+            return Unauthorized("Valid user identifier not found in token.");
+
+        await handler.Handle(userId, request, ct);
+        return NoContent();
+    }
+
+    [HttpGet("/api/readers/{id:int}")]
+    public async Task<IActionResult> GetReaderProfile(
+        [FromServices] GetReaderProfileHandler handler,
+        int id,
+        CancellationToken ct)
+    {
+        var profile = await handler.Handle(id, ct);
         return Ok(profile);
     }
 

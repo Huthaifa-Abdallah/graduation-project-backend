@@ -64,6 +64,14 @@ namespace Infrastructure.Data.Configurations
                 .HasDefaultValue(true)
                 .IsRequired();
 
+            builder.Property(u => u.IsPrivateProfile)
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            builder.Property(u => u.ProfilePictureUrl)
+                .HasMaxLength(500)
+                .IsRequired(false);
+
             // Indexes
             builder.HasIndex(u => u.Email)
                 .IsUnique();

@@ -50,7 +50,8 @@ namespace Application.Book.UpdateBook
                 description: req.Description?.Trim(),
                 categoryId: req.CategoryId,
                 totalPages: req.TotalPages,
-                coverImageUrl: req.CoverImageUrl?.Trim()
+                coverImageUrl: req.CoverImageUrl?.Trim(),
+                language: req.Language
             );
 
             _bookRepo.Update(book);
