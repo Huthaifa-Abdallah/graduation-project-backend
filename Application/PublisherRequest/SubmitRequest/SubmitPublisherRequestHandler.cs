@@ -3,6 +3,7 @@ using Application.Exceptions;
 using Application.PublisherRequest.Common;
 using System.Threading;
 using System.Threading.Tasks;
+using Domain.Entities.PublisherRequest;
 
 using PublisherRequestEntity = Domain.Entities.PublisherRequest.PublisherRequest;
 
@@ -27,7 +28,7 @@ namespace Application.PublisherRequest.SubmitRequest
             if (existing is not null)
                 throw new ConflictException("You already have a pending publisher request.");
 
-            var entity = new PublisherRequestEntity(request.AuthorProfileId, request.RequestMessage);
+            var entity = new PublisherRequestEntity(request.AuthorProfileId, RequestType.NewBook, request.RequestMessage);
 
             await _repo.AddAsync(entity, ct);
             await _unitOfWork.SaveChangesAsync(ct);
