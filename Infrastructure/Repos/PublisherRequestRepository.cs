@@ -30,9 +30,16 @@ namespace Infrastructure.Repos
         {
             return _db.PublisherRequests
                 .Include(r => r.AuthorProfile)
-                .OrderByDescending(r => r.CreatedAt)
+                    .ThenInclude(ap => ap.User)
+           //     .OrderByDescending(r => r.CreatedAt)
                 .AsNoTracking()
                 .ToListAsync(ct);
+        }
+
+        public Task<int> CountPendingAsync(CancellationToken ct)
+        {
+            return _db.PublisherRequests
+                .CountAsync(r => r.Status == Domain.Entities.PublisherRequest.PublisherRequestStatus.Pending, ct);
         }
 
         public Task<PublisherRequestEntity?> GetPendingByAuthorProfileIdAsync(int authorProfileId, CancellationToken ct)

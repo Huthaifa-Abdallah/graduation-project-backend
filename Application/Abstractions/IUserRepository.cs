@@ -25,6 +25,7 @@ namespace Application.Abstractions
         Task<DomainUser?> GetByEmailAsync(string email, CancellationToken ct);
 
         Task<List<DomainUser>> GetAllAsync(CancellationToken ct);
+        Task<int> CountUsersByRoleAsync(UserRole role, CancellationToken ct);
 
         Task AddAsync(DomainUser user, CancellationToken ct);
         void Remove(DomainUser user);

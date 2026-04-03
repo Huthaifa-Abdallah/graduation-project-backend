@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Domain.Entities.UserEntity;
 
 namespace Domain.Entities.PublisherRequest
@@ -10,11 +10,21 @@ namespace Domain.Entities.PublisherRequest
         Rejected = 2
     }
 
+    public enum RequestType : byte
+    {
+        NewBook = 0,
+        ModifyBook = 1,
+        RemoveBook = 2
+    }
+
     public class PublisherRequest
     {
         public int Id { get; private set; }
         public int AuthorProfileId { get; private set; }
         public int? ReviewedByAdminId { get; private set; }
+
+        public RequestType Type { get; private set; }
+        public int? TargetBookId { get; private set; }
 
         public string RequestMessage { get; private set; } = default!;
         public PublisherRequestStatus Status { get; private set; }
@@ -30,12 +40,17 @@ namespace Domain.Entities.PublisherRequest
         // EF Constructor
         private PublisherRequest() { }
 
-        public PublisherRequest(int authorProfileId, string requestMessage)
+        public PublisherRequest(int authorProfileId, RequestType type, string requestMessage, int? targetBookId = null)
         {
             if (string.IsNullOrWhiteSpace(requestMessage))
                 throw new ArgumentException("Request message is required", nameof(requestMessage));
 
+            if ((type == RequestType.ModifyBook || type == RequestType.RemoveBook) && targetBookId == null)
+                throw new ArgumentException("TargetBookId is required when modifying or removing a book", nameof(targetBookId));
+
             AuthorProfileId = authorProfileId;
+            Type = type;
+            TargetBookId = targetBookId;
             RequestMessage = requestMessage;
             Status = PublisherRequestStatus.Pending;
             CreatedAt = DateTime.UtcNow;

@@ -118,6 +118,19 @@ namespace Application
             services.AddScoped<Application.Review.GetMyBookReview.GetMyBookReviewHandler>();
             services.AddScoped<Application.Review.DeleteBookReview.DeleteBookReviewHandler>();
 
+            // Report Handlers
+            services.AddScoped<Application.Report.SubmitReport.SubmitReportHandler>();
+            services.AddScoped<Application.Report.GetReports.GetReportsHandler>();
+            services.AddScoped<Application.Report.UpdateReportStatus.UpdateReportStatusHandler>();
+
+            // Dashboard Handlers
+            services.AddScoped<Application.Admin.Dashboard.GetAdminDashboardHandler>();
+            services.AddScoped<Application.Author.Dashboard.GetAuthorDashboardHandler>();
+            
+            // New PublisherRequest Handlers
+            services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();
+            services.AddScoped<Application.PublisherRequest.SubmitRemoval.SubmitRemovalHandler>();
+
             return services;
         }
     }

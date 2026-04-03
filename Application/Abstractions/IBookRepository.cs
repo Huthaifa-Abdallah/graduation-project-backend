@@ -15,6 +15,7 @@ namespace Application.Abstractions
     {
         Task<BookEntity?> GetByIdAsync(int id, CancellationToken ct);
         Task<BookEntity?> GetByIdWithDetailsAsync(int id, CancellationToken ct);
+        Task<int> CountAsync(CancellationToken ct);
         Task<(List<BookEntity> Items, int TotalCount)> GetPagedBooksAsync(int? categoryId, bool includeUnpublished, int pageNumber, int pageSize, CancellationToken ct);
         Task<List<BookEntity>> GetPublishedAsync(CancellationToken ct);
         Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, bool includeUnpublished, CancellationToken ct);
@@ -29,5 +30,6 @@ namespace Application.Abstractions
         Task<List<BookEntity>> GetNewlyAddedBooksAsync(int days, int count, CancellationToken ct);
         Task<List<BookEntity>> GetRecommendedBooksAsync(int count, CancellationToken ct);
         Task<List<BookEntity>> GetTopBooksByCategoriesAsync(List<int> categoryIds, int topCount, CancellationToken ct);
+        Task<List<BookEntity>> GetTopRatedBooksAsync(int count, CancellationToken ct);
     }
 }

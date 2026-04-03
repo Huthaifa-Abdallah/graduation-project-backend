@@ -1,7 +1,11 @@
 using Application.PublisherRequest.GetAllRequests;
 using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.SubmitRequest;
+using Application.PublisherRequest.SubmitModification;
+using Application.PublisherRequest.SubmitRemoval;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -42,6 +46,35 @@ namespace API.Controllers
         {
             await handler.Handle(id, request, ct);
             return NoContent();
+        }
+        [Authorize(Roles = "Author")]
+        [HttpPost("modify")]
+        public async Task<IActionResult> SubmitModification(
+            [FromBody] SubmitModificationRequest request,
+            [FromServices] SubmitModificationHandler handler,
+            CancellationToken ct)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+            if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+                return Unauthorized("Valid user identifier not found in token.");
+
+            await handler.Handle(userId, request, ct);
+            return Ok(new { Message = "Modification request submitted successfully." });
+        }
+
+        [Authorize(Roles = "Author")]
+        [HttpPost("remove")]
+        public async Task<IActionResult> SubmitRemoval(
+            [FromBody] SubmitRemovalRequest request,
+            [FromServices] SubmitRemovalHandler handler,
+            CancellationToken ct)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+            if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+                return Unauthorized("Valid user identifier not found in token.");
+
+            await handler.Handle(userId, request, ct);
+            return Ok(new { Message = "Removal request submitted successfully." });
         }
     }
 }

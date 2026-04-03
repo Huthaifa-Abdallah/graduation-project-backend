@@ -45,6 +45,11 @@ namespace Infrastructure.Repos
                       .ToListAsync(ct);
         }
 
+        public Task<int> CountUsersByRoleAsync(UserRole role, CancellationToken ct)
+        {
+            return _db.Users.CountAsync(u => u.Role == role, ct);
+        }
+
         public Task AddAsync(User user, CancellationToken ct)
         {
             return _db.Users.AddAsync(user, ct).AsTask();
