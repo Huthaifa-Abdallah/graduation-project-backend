@@ -19,13 +19,6 @@ namespace Infrastructure.Data.Configurations
         public void Configure(EntityTypeBuilder<User> builder)
         {
 
-            builder.Property(x => x.FirstName)
-                .HasMaxLength(20)
-                .IsRequired();
-
-            builder.Property(x => x.LastName)
-                .HasMaxLength(20);
-
             // Primary Key
             builder.HasKey(u => u.Id);
 

@@ -23,14 +23,14 @@ namespace Infrastructure.Data.Configurations
 
             // Foreign Keys
             builder.HasOne(r => r.ReaderProfile)
-                .WithMany()
+                .WithMany(rp => rp.Reviews)
                 .HasForeignKey(r => r.ReaderProfileId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasOne(r => r.Book)
-                .WithMany() // No explicit collection in Book entity, but that's fine
+                .WithMany(b => b.Reviews) 
                 .HasForeignKey(r => r.BookId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

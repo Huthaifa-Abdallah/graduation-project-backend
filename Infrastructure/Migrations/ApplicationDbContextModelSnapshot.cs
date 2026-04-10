@@ -692,13 +692,13 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
                 {
                     b.HasOne("Domain.Entities.Book.Book", "Book")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("ReaderProfileId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -772,7 +772,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Book.Book", "Book")
                         .WithMany("ReadingSessions")
                         .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
@@ -802,7 +802,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Book.Book", "Book")
                         .WithMany("FavoritedBy")
                         .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
@@ -830,6 +830,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Quotes");
 
                     b.Navigation("ReadingSessions");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("Domain.Entities.Category.Category", b =>
@@ -844,6 +846,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Quotes");
 
                     b.Navigation("ReadingSessions");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("Domain.Entities.UserEntity.User", b =>
