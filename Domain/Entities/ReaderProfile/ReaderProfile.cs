@@ -29,6 +29,7 @@ namespace Domain.Entities.ReaderProfile
         public ICollection<ReadingSession.ReadingSession> ReadingSessions { get; private set; } = new List<ReadingSession.ReadingSession>();
         public ICollection<UserFavoriteBook.UserFavoriteBook> FavoriteBooks { get; private set; } = new List<UserFavoriteBook.UserFavoriteBook>();
         public ICollection<Quote.Quote> Quotes { get; private set; } = new List<Quote.Quote>();
+        public ICollection<BookReview.BookReview> Reviews { get; private set; } = new List<BookReview.BookReview>();
 
         // EF Constructor
         private ReaderProfile() { }

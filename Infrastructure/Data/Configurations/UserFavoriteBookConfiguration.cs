@@ -26,7 +26,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(ufb => ufb.Book)
                 .WithMany(b => b.FavoritedBy)
                 .HasForeignKey(ufb => ufb.BookId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Properties
             builder.Property(ufb => ufb.AddedAt)
