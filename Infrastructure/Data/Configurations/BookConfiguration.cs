@@ -43,16 +43,20 @@ namespace Infrastructure.Data.Configurations
                 .HasMaxLength(500)
                 .IsRequired(false);
 
+            // Foreign Key to Language
+            builder.HasOne(b => b.Language)
+                .WithMany(l => l.Books)
+                .HasForeignKey(b => b.LanguageId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             builder.Property(b => b.EpubFileUrl)
                 .HasMaxLength(500)
                 .IsRequired();
 
-            builder.Property(b => b.Language)
-                .HasMaxLength(50)
-                .IsRequired()
-                .HasDefaultValue("Arabic");
-
             builder.Property(b => b.PublishedAt)
+                .IsRequired(false);
+
+            builder.Property(b => b.PublishedYear)
                 .IsRequired(false);
 
             builder.Property(b => b.IsPublished)
@@ -85,7 +89,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(b => b.IsPublished);
             builder.HasIndex(b => b.ViewCount);
             builder.HasIndex(b => b.ReadCount);
-            builder.HasIndex(b => b.Language);
+            builder.HasIndex(b => b.LanguageId);
             builder.HasIndex(b => b.AverageRating); // Enable fast sorting by popular books
         }
     }

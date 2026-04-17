@@ -17,10 +17,11 @@ namespace Domain.Entities.Book
         public int TotalPages { get; private set; }
         public string? CoverImageUrl { get; private set; }
         public string EpubFileUrl { get; private set; } = default!;
-        public string Language { get; private set; } = "Arabic";
+        public int? LanguageId { get; private set; }
 
         // Publishing Info
         public DateTime? PublishedAt { get; private set; }
+        public int? PublishedYear { get; private set; }
         public bool IsPublished { get; private set; }
         public DateTime CreatedAt { get; private set; }
 
@@ -38,6 +39,7 @@ namespace Domain.Entities.Book
         public ICollection<ReadingSession.ReadingSession> ReadingSessions { get; private set; } = new List<ReadingSession.ReadingSession>();
         public ICollection<UserFavoriteBook.UserFavoriteBook> FavoritedBy { get; private set; } = new List<UserFavoriteBook.UserFavoriteBook>();
         public ICollection<Quote.Quote> Quotes { get; private set; } = new List<Quote.Quote>();
+        public Language.Language? Language { get; private set; }
         public ICollection<BookReview.BookReview> Reviews { get; private set; } = new List<BookReview.BookReview>();
 
         // EF Constructor
@@ -51,7 +53,8 @@ namespace Domain.Entities.Book
             string epubFileUrl,
             string? description = null,
             string? coverImageUrl = null,
-            string language = "Arabic")
+            int? languageId = null,
+            int? publishedYear = null)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -69,7 +72,8 @@ namespace Domain.Entities.Book
             EpubFileUrl = epubFileUrl;
             Description = description;
             CoverImageUrl = coverImageUrl;
-            Language = string.IsNullOrWhiteSpace(language) ? "Arabic" : language;
+            LanguageId = languageId;
+            PublishedYear = publishedYear;
             IsPublished = false;
             ViewCount = 0;
             ReadCount = 0;
@@ -86,7 +90,8 @@ namespace Domain.Entities.Book
             int categoryId,
             int totalPages,
             string? coverImageUrl,
-            string language)
+            int? languageId,
+            int? publishedYear)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -99,7 +104,8 @@ namespace Domain.Entities.Book
             CategoryId = categoryId;
             TotalPages = totalPages;
             CoverImageUrl = coverImageUrl;
-            Language = string.IsNullOrWhiteSpace(language) ? "Arabic" : language;
+            LanguageId = languageId;
+            PublishedYear = publishedYear;
         }
 
         // 📚 Publishing

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,6 +12,8 @@ namespace Application.Book.CreateBook
         int TotalPages,
         string EpubFileUrl,
         string? Description = null,
-        string? CoverImageUrl = null
+        string? CoverImageUrl = null,
+        int? LanguageId = null,
+        int? PublishedYear = null
     );
 }

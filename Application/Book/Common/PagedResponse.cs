@@ -5,5 +5,9 @@ namespace Application.Book.Common
         int TotalCount,
         int PageNumber,
         int PageSize
-    );
+    )
+    {
+        /// <summary>Total number of pages based on TotalCount and PageSize.</summary>
+        public int TotalPages => PageSize > 0 ? (int)Math.Ceiling(TotalCount / (double)PageSize) : 0;
+    }
 }

@@ -12,7 +12,7 @@ namespace Application.Book.SearchBooks
     public record SearchBooksRequest(
         string SearchTerm,
         int? CategoryId = null,
-        string? Language = null,
+        int? LanguageId = null,
         decimal? MinimumRating = null,
         int PageNumber = 1,
         int PageSize   = 10

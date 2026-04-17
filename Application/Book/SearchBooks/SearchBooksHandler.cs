@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Application.Book.Common;
+using Application.Exceptions;
 
 namespace Application.Book.SearchBooks
 {
@@ -20,8 +21,8 @@ namespace Application.Book.SearchBooks
             var term = (request.SearchTerm ?? string.Empty).Trim();
 
             if (!string.IsNullOrEmpty(term) && term.Length < 2)
-                throw new ArgumentException(
-                    "Search term must be at least 2 characters when provided.", nameof(request.SearchTerm));
+                throw new ValidationException(
+                    "Search term must be at least 2 characters when provided.");
 
             var pageNumber = request.PageNumber > 0 ? request.PageNumber : 1;
             var pageSize   = request.PageSize   > 0 ? request.PageSize   : 10;
@@ -31,7 +32,7 @@ namespace Application.Book.SearchBooks
             var (items, totalCount) = await _repo.SearchBooksAsync(
                 term, 
                 request.CategoryId, 
-                request.Language, 
+                request.LanguageId, 
                 request.MinimumRating, 
                 pageNumber, 
                 pageSize, 

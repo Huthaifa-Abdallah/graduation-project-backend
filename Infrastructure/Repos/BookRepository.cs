@@ -108,15 +108,12 @@ namespace Infrastructure.Repos
         public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
             string searchTerm,
             int? categoryId,
-            string? language,
+            int? languageId,
             decimal? minimumRating,
             int pageNumber,
             int pageSize,
             CancellationToken ct)
         {
-            // Build the base query once — EF translates this to a single parameterized SQL predicate.
-            // We use EF.Functions.Like with wildcards so the search is fully server-side and
-            // benefits from any full-text or LIKE indexes on these columns.
             var pattern = $"%{searchTerm}%";
 
             var query = _db.Books
@@ -139,18 +136,21 @@ namespace Infrastructure.Repos
             if (categoryId.HasValue)
                 query = query.Where(b => b.CategoryId == categoryId.Value);
 
-            if (!string.IsNullOrWhiteSpace(language))
-                query = query.Where(b => b.Language == language);
+            if (languageId.HasValue)
+                query = query.Where(b => b.LanguageId == languageId.Value);
 
             if (minimumRating.HasValue)
                 query = query.Where(b => b.AverageRating >= minimumRating.Value);
 
-            // Two separate round-trips: COUNT first (cheap), then selective page fetch.
+            // Apply optional category filter
+            if (categoryId.HasValue)
+                query = query.Where(b => b.CategoryId == categoryId.Value);
+
             var totalCount = await query.CountAsync(ct);
 
             var items = await query
-                .OrderByDescending(b => b.ViewCount)     // most relevant/popular first
-                .ThenByDescending(b => b.PublishedAt)    // tie-break by recency
+                .OrderByDescending(b => b.ViewCount)
+                .ThenByDescending(b => b.PublishedAt)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .AsNoTracking()

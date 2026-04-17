@@ -43,6 +43,9 @@ using Application.ReadingSession.StartSession;
 using Application.ReadingSession.UpdateProgress;
 using Application.ReadingSession.GetSessionByBook;
 using Application.ReadingSession.GetMySessions;
+using Application.Language.AddLanguage;
+using Application.Language.DeleteLanguage;
+using Application.Language.GetLanguages;
 
 namespace Application
 {
@@ -117,6 +120,11 @@ namespace Application
             services.AddScoped<Application.Review.GetBookReviews.GetBookReviewsHandler>();
             services.AddScoped<Application.Review.GetMyBookReview.GetMyBookReviewHandler>();
             services.AddScoped<Application.Review.DeleteBookReview.DeleteBookReviewHandler>();
+
+            // Language Handlers
+            services.AddScoped<AddLanguageHandler>();
+            services.AddScoped<DeleteLanguageHandler>();
+            services.AddScoped<GetLanguagesHandler>();
 
             // Report Handlers
             services.AddScoped<Application.Report.SubmitReport.SubmitReportHandler>();

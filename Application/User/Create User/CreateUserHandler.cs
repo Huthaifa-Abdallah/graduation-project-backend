@@ -68,6 +68,7 @@ namespace Application.User.Create_User
             );
 
             await _userRepo.AddAsync(user, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
             // 🆕 Create Profile based on Role
             if (req.Role == UserRole.Reader)
@@ -84,12 +85,11 @@ namespace Application.User.Create_User
             }
             // Admin doesn't need a profile
 
-            // Save all changes in one atomic transaction!
             await _unitOfWork.SaveChangesAsync(ct);
 
 
-            // 🆕 Send OTP for Email Verification
-            await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);
+            // 🆕 Send OTP for Email Verification (TEMPORARILY DISABLED)
+            // await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);
 
             return new CreateUserResponse(user.Id);
         }

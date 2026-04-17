@@ -12,6 +12,7 @@ namespace Application.Book.UpdateBook
         int CategoryId,
         int TotalPages,
         string? CoverImageUrl,
-        string Language = "Arabic"
+        int? LanguageId,
+        int? PublishedYear
     );
 }

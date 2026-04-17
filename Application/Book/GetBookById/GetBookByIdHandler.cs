@@ -47,8 +47,11 @@ namespace Application.Book.GetBookById
                 book.TotalPages,
                 book.CoverImageUrl,
                 book.EpubFileUrl,
+                book.LanguageId,
+                book.Language?.Name,
                 book.IsPublished,
                 book.PublishedAt,
+                book.PublishedYear,
                 book.ViewCount,
                 book.ReadCount,
                 book.CreatedAt

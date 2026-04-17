@@ -1,13 +1,11 @@
 using Application.Otp.SendOtp;
 using Application.Otp.VerifyOtp;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace API.Controlers
 {
-    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class OtpController : ControllerBase

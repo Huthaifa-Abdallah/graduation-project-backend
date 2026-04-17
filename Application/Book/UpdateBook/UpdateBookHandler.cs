@@ -10,15 +10,18 @@ namespace Application.Book.UpdateBook
         private readonly IBookRepository _bookRepo;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryRepository _categoryRepo;
+        private readonly ILanguageRepository _languageRepo;
 
         public UpdateBookHandler(
             IBookRepository bookRepo,
             ICategoryRepository categoryRepo,
+            ILanguageRepository languageRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _categoryRepo = categoryRepo;
+            _languageRepo = languageRepo;
         }
 
         public async Task Handle(int bookId, UpdateBookRequest req, CancellationToken ct)
@@ -38,6 +41,14 @@ namespace Application.Book.UpdateBook
             if (category is null)
                 throw new NotFoundException(nameof(category), req.CategoryId);
 
+            // Check if language exists
+            if (req.LanguageId.HasValue)
+            {
+                var language = await _languageRepo.GetByIdAsync(req.LanguageId.Value, ct);
+                if (language is null)
+                    throw new NotFoundException(nameof(language), req.LanguageId.Value);
+            }
+
             var title = req.Title.Trim();
 
             // Check duplicate title
@@ -51,7 +62,8 @@ namespace Application.Book.UpdateBook
                 categoryId: req.CategoryId,
                 totalPages: req.TotalPages,
                 coverImageUrl: req.CoverImageUrl?.Trim(),
-                language: req.Language
+                languageId: req.LanguageId,
+                publishedYear: req.PublishedYear
             );
 
             _bookRepo.Update(book);

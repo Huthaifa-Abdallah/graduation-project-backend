@@ -49,7 +49,7 @@ namespace API.Middleware
                 UnauthorizedAccessException e => ((int)HttpStatusCode.Unauthorized, e.Message),
                 // Handle FluentValidation Exception dynamically by checking type name explicitly
                 _ when exception.GetType().Name == "ValidationException" => ((int)HttpStatusCode.BadRequest, exception.Message),
-                _ => ((int)HttpStatusCode.InternalServerError, "An unexpected error occurred.")
+                _ => ((int)HttpStatusCode.InternalServerError, exception.InnerException?.Message ?? exception.Message)
             };
 
             response.StatusCode = statusCode;

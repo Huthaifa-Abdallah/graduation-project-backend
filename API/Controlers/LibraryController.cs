@@ -1,7 +1,6 @@
 using Application.Library.AddToLibrary;
 using Application.Library.GetMyLibrary;
 using Application.Library.RemoveFromLibrary;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading;
@@ -11,7 +10,6 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize]
     public class LibraryController : ControllerBase
     {
         // Helper: extract UserId from JWT token

@@ -3,7 +3,6 @@ using Application.Review.DeleteBookReview;
 using Application.Review.GetBookReviews;
 using Application.Review.GetMyBookReview;
 using Application.Review.UpsertReview;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading;
@@ -11,7 +10,6 @@ using System.Threading.Tasks;
 
 namespace API.Controllers
 {
-    [Authorize]
     [ApiController]
     [Route("api/books/{bookId}/reviews")]
     public class BookReviewsController : ControllerBase
@@ -36,7 +34,6 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetReviews(
             [FromRoute] int bookId,
