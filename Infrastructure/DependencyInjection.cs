@@ -35,11 +35,15 @@ namespace Infrastructure
             services.AddScoped<IReadingSessionRepository, ReadingSessionRepository>();
             services.AddScoped<IBookReviewRepository, BookReviewRepository>();
             services.AddScoped<ILanguageRepository, LanguageRepository>();
+            services.AddScoped<IReportRepository, ReportRepository>();
 
             // Services (Security, Email, etc.)
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IEmailService, EmailService>();
+
+            // Background Jobs
+            services.AddHostedService<Infrastructure.BackgroundJobs.StreakMonitorService>();
 
             return services;
         }

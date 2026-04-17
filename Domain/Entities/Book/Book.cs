@@ -40,6 +40,7 @@ namespace Domain.Entities.Book
         public ICollection<UserFavoriteBook.UserFavoriteBook> FavoritedBy { get; private set; } = new List<UserFavoriteBook.UserFavoriteBook>();
         public ICollection<Quote.Quote> Quotes { get; private set; } = new List<Quote.Quote>();
         public Language.Language? Language { get; private set; }
+        public ICollection<BookReview.BookReview> Reviews { get; private set; } = new List<BookReview.BookReview>();
 
         // EF Constructor
         private Book() { }

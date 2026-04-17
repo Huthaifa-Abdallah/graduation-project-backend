@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -25,7 +25,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasOne(rs => rs.Book)
                 .WithMany(b => b.ReadingSessions)
                 .HasForeignKey(rs => rs.BookId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Properties
             builder.Property(rs => rs.CurrentPage)

@@ -21,6 +21,10 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.User.LoginUser;
 using Application.User.GetMe;
+using Application.User.ForgotPassword;
+using Application.User.ResetPassword;
+using Application.User.EditProfile;
+using Application.User.GetReaderProfile;
 using Application.Otp.SendOtp;
 using Application.Otp.VerifyOtp;
 using Application.Quote.AddQuote;
@@ -58,6 +62,10 @@ namespace Application
             services.AddScoped<GetMyProfileHandler>();
             services.AddScoped<UpdateUserHandler>();
             services.AddScoped<LoginUserHandler>();
+            services.AddScoped<ForgotPasswordHandler>();
+            services.AddScoped<ResetPasswordHandler>();
+            services.AddScoped<EditProfileHandler>();
+            services.AddScoped<GetReaderProfileHandler>();
 
             // Category Handlers
             services.AddScoped<CreateCategoryHandler>();
@@ -117,6 +125,19 @@ namespace Application
             services.AddScoped<AddLanguageHandler>();
             services.AddScoped<DeleteLanguageHandler>();
             services.AddScoped<GetLanguagesHandler>();
+
+            // Report Handlers
+            services.AddScoped<Application.Report.SubmitReport.SubmitReportHandler>();
+            services.AddScoped<Application.Report.GetReports.GetReportsHandler>();
+            services.AddScoped<Application.Report.UpdateReportStatus.UpdateReportStatusHandler>();
+
+            // Dashboard Handlers
+            services.AddScoped<Application.Admin.Dashboard.GetAdminDashboardHandler>();
+            services.AddScoped<Application.Author.Dashboard.GetAuthorDashboardHandler>();
+            
+            // New PublisherRequest Handlers
+            services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();
+            services.AddScoped<Application.PublisherRequest.SubmitRemoval.SubmitRemovalHandler>();
 
             return services;
         }

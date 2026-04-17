@@ -36,6 +36,11 @@ namespace Infrastructure.Repos
                 .FirstOrDefaultAsync(b => b.Id == id, ct);
         }
 
+        public Task<int> CountAsync(CancellationToken ct)
+        {
+            return _db.Books.CountAsync(ct);
+        }
+
         public async Task<(List<BookEntity> Items, int TotalCount)> GetPagedBooksAsync(int? categoryId, bool includeUnpublished, int pageNumber, int pageSize, CancellationToken ct)
         {
             var query = _db.Books
@@ -103,6 +108,8 @@ namespace Infrastructure.Repos
         public async Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(
             string searchTerm,
             int? categoryId,
+            int? languageId,
+            decimal? minimumRating,
             int pageNumber,
             int pageSize,
             CancellationToken ct)
@@ -113,16 +120,27 @@ namespace Infrastructure.Repos
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
-                .Where(b =>
-                    b.IsPublished &&
-                    (
-                        EF.Functions.Like(b.Title, pattern) ||
-                        EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
-                        EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
-                        EF.Functions.Like(b.Author.User.FirstName, pattern) ||
-                        EF.Functions.Like(b.Author.User.LastName, pattern)
-                    )
+                .Where(b => b.IsPublished);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                query = query.Where(b =>
+                    EF.Functions.Like(b.Title, pattern) ||
+                    EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
+                    EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                    EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                    EF.Functions.Like(b.Author.User.LastName, pattern)
                 );
+            }
+
+            if (categoryId.HasValue)
+                query = query.Where(b => b.CategoryId == categoryId.Value);
+
+            if (languageId.HasValue)
+                query = query.Where(b => b.LanguageId == languageId.Value);
+
+            if (minimumRating.HasValue)
+                query = query.Where(b => b.AverageRating >= minimumRating.Value);
 
             // Apply optional category filter
             if (categoryId.HasValue)
@@ -235,6 +253,19 @@ namespace Infrastructure.Repos
             }
 
             return result;
+        }
+
+        public Task<List<BookEntity>> GetTopRatedBooksAsync(int count, CancellationToken ct)
+        {
+            return _db.Books
+                .Include(b => b.Author)
+                    .ThenInclude(a => a.User)
+                .Include(b => b.Category)
+                .Where(b => b.IsPublished)
+                .OrderByDescending(b => b.AverageRating)
+                .Take(count)
+                .AsNoTracking()
+                .ToListAsync(ct);
         }
     }
 }

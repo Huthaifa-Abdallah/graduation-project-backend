@@ -19,13 +19,6 @@ namespace Infrastructure.Data.Configurations
         public void Configure(EntityTypeBuilder<User> builder)
         {
 
-            builder.Property(x => x.FirstName)
-                .HasMaxLength(20)
-                .IsRequired();
-
-            builder.Property(x => x.LastName)
-                .HasMaxLength(20);
-
             // Primary Key
             builder.HasKey(u => u.Id);
 
@@ -63,6 +56,14 @@ namespace Infrastructure.Data.Configurations
             builder.Property(u => u.IsActive)
                 .HasDefaultValue(true)
                 .IsRequired();
+
+            builder.Property(u => u.IsPrivateProfile)
+                .HasDefaultValue(false)
+                .IsRequired();
+
+            builder.Property(u => u.ProfilePictureUrl)
+                .HasMaxLength(500)
+                .IsRequired(false);
 
             // Indexes
             builder.HasIndex(u => u.Email)

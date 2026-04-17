@@ -11,8 +11,10 @@ namespace Application.Book.SearchBooks
     /// <param name="PageSize">Number of items per page (defaults to 10, capped at 100).</param>
     public record SearchBooksRequest(
         string SearchTerm,
-        int?   CategoryId  = null,
-        int    PageNumber  = 1,
-        int    PageSize    = 10
+        int? CategoryId = null,
+        int? LanguageId = null,
+        decimal? MinimumRating = null,
+        int PageNumber = 1,
+        int PageSize   = 10
     );
 }

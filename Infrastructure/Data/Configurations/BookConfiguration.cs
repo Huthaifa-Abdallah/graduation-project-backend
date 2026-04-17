@@ -53,6 +53,11 @@ namespace Infrastructure.Data.Configurations
                 .HasMaxLength(500)
                 .IsRequired();
 
+            builder.Property(b => b.Language)
+                .HasMaxLength(50)
+                .IsRequired()
+                .HasDefaultValue("Arabic");
+
             builder.Property(b => b.PublishedAt)
                 .IsRequired(false);
 
@@ -89,6 +94,7 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(b => b.IsPublished);
             builder.HasIndex(b => b.ViewCount);
             builder.HasIndex(b => b.ReadCount);
+            builder.HasIndex(b => b.Language);
             builder.HasIndex(b => b.AverageRating); // Enable fast sorting by popular books
         }
     }

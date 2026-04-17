@@ -20,15 +20,23 @@ namespace Application.Book.SearchBooks
             // ── Input normalisation & guard-rails ────────────────────────────
             var term = (request.SearchTerm ?? string.Empty).Trim();
 
-            if (string.IsNullOrEmpty(term) || term.Length < 2)
-                throw new ValidationException("Search term must be at least 2 characters.");
+            if (!string.IsNullOrEmpty(term) && term.Length < 2)
+                throw new ValidationException(
+                    "Search term must be at least 2 characters when provided.");
 
             var pageNumber = request.PageNumber > 0 ? request.PageNumber : 1;
             var pageSize   = request.PageSize   > 0 ? request.PageSize   : 10;
             if (pageSize > 100) pageSize = 100;
 
             // ── Delegate to the repository (single SQL round-trip) ───────────
-            var (items, totalCount) = await _repo.SearchBooksAsync(term, request.CategoryId, pageNumber, pageSize, ct);
+            var (items, totalCount) = await _repo.SearchBooksAsync(
+                term, 
+                request.CategoryId, 
+                request.LanguageId, 
+                request.MinimumRating, 
+                pageNumber, 
+                pageSize, 
+                ct);
 
             // ── Project domain entities → response DTOs ──────────────────────
             var bookResponses = items.Select(b => new BookListResponse(

@@ -27,6 +27,8 @@ namespace Application.User.GetMe
         string Email,
         UserRole Role,
         bool IsEmailVerified,
+        bool IsPrivateProfile,
+        string? ProfilePictureUrl,
         DateTime CreatedAt,
         ReaderStatsResponse? ReaderStats,
         AuthorStatsResponse? AuthorStats

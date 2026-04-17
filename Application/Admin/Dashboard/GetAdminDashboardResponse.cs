@@ -1,0 +1,21 @@
+using System.Collections.Generic;
+
+namespace Application.Admin.Dashboard
+{
+    public record BookPerformanceDto(
+        int Id,
+        string Title,
+        int Views,
+        int Reads,
+        decimal AverageRating
+    );
+
+    public record GetAdminDashboardResponse(
+        int TotalUsers,
+        int TotalAuthors,
+        int TotalBooks,
+        int TotalPendingRequests,
+        List<BookPerformanceDto> TopViewedBooks,
+        List<BookPerformanceDto> TopRatedBooks
+    );
+}
