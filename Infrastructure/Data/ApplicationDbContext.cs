@@ -40,6 +40,8 @@ namespace Infrastructure.Data
         public DbSet<PublisherRequest> PublisherRequests => Set<PublisherRequest>();
         public DbSet<Domain.Entities.Otp.OtpCode> OtpCodes => Set<Domain.Entities.Otp.OtpCode>();
         public DbSet<Domain.Entities.BookReview.BookReview> BookReviews => Set<Domain.Entities.BookReview.BookReview>();
+        public DbSet<Domain.Entities.Language.Language> Languages => Set<Domain.Entities.Language.Language>();
+        
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }

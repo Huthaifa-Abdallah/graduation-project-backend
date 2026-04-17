@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +11,8 @@ namespace Application.Book.UpdateBook
         string? Description,
         int CategoryId,
         int TotalPages,
-        string? CoverImageUrl
+        string? CoverImageUrl,
+        int? LanguageId,
+        int? PublishedYear
     );
 }

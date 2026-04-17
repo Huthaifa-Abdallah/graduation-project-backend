@@ -17,17 +17,20 @@ namespace Application.Book.CreateBook
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAuthorProfileRepository _authorRepo;
         private readonly ICategoryRepository _categoryRepo;
+        private readonly ILanguageRepository _languageRepo;
 
         public CreateBookHandler(
             IBookRepository bookRepo,
             IAuthorProfileRepository authorRepo,
             ICategoryRepository categoryRepo,
+            ILanguageRepository languageRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _authorRepo = authorRepo;
             _categoryRepo = categoryRepo;
+            _languageRepo = languageRepo;
         }
 
         public async Task<CreateBookResponse> Handle(CreateBookRequest req, CancellationToken ct)
@@ -52,6 +55,14 @@ namespace Application.Book.CreateBook
             if (category is null)
                 throw new NotFoundException(nameof(category), req.CategoryId);
 
+            // Check if language exists
+            if (req.LanguageId.HasValue)
+            {
+                var language = await _languageRepo.GetByIdAsync(req.LanguageId.Value, ct);
+                if (language is null)
+                    throw new NotFoundException(nameof(language), req.LanguageId.Value);
+            }
+
             var title = req.Title.Trim();
 
             // Check duplicate title
@@ -67,7 +78,9 @@ namespace Application.Book.CreateBook
                 totalPages: req.TotalPages,
                 epubFileUrl: req.EpubFileUrl.Trim(),
                 description: req.Description?.Trim(),
-                coverImageUrl: req.CoverImageUrl?.Trim()
+                coverImageUrl: req.CoverImageUrl?.Trim(),
+                languageId: req.LanguageId,
+                publishedYear: req.PublishedYear
             );
 
             await _bookRepo.AddAsync(book, ct);

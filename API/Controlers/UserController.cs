@@ -6,18 +6,15 @@ using Application.User.UpdateEmail;
 using Application.User.UpdateUser;
 using Application.User.LoginUser;
 using Application.User.GetMe;
-using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/users")]
 public class UsersController : ControllerBase
 {
-    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromServices] LoginUserHandler handler,
@@ -42,7 +39,6 @@ public class UsersController : ControllerBase
         return Ok(profile);
     }
 
-    [AllowAnonymous]
     [HttpPost("create")]
     public async Task<IActionResult> Create(
         [FromServices] CreateUserHandler handler,

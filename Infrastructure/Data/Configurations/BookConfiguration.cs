@@ -43,11 +43,20 @@ namespace Infrastructure.Data.Configurations
                 .HasMaxLength(500)
                 .IsRequired(false);
 
+            // Foreign Key to Language
+            builder.HasOne(b => b.Language)
+                .WithMany(l => l.Books)
+                .HasForeignKey(b => b.LanguageId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             builder.Property(b => b.EpubFileUrl)
                 .HasMaxLength(500)
                 .IsRequired();
 
             builder.Property(b => b.PublishedAt)
+                .IsRequired(false);
+
+            builder.Property(b => b.PublishedYear)
                 .IsRequired(false);
 
             builder.Property(b => b.IsPublished)

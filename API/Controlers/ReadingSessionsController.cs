@@ -2,7 +2,6 @@ using Application.ReadingSession.GetMySessions;
 using Application.ReadingSession.GetSessionByBook;
 using Application.ReadingSession.StartSession;
 using Application.ReadingSession.UpdateProgress;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading;
@@ -12,7 +11,6 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/reading-sessions")]
-    [Authorize]
     public class ReadingSessionsController : ControllerBase
     {
         // Helper: extract UserId from JWT token
