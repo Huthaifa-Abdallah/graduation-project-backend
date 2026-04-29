@@ -1,6 +1,7 @@
 using Application.Abstractions;
 using Application.Exceptions;
 using Application.ReadingSession.Common;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,17 +13,20 @@ namespace Application.ReadingSession.UpdateProgress
         private readonly IUnitOfWork _unitOfWork;
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IBookRepository _bookRepo;
+        private readonly IAppSettingRepository _settingRepo;
 
         public UpdateProgressHandler(
             IReadingSessionRepository sessionRepo,
             IReaderProfileRepository readerRepo,
             IBookRepository bookRepo,
+            IAppSettingRepository settingRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _sessionRepo = sessionRepo;
             _readerRepo = readerRepo;
             _bookRepo = bookRepo;
+            _settingRepo = settingRepo;
         }
 
         public async Task<ReadingSessionResponse> Handle(int userId, int bookId, UpdateProgressRequest request, CancellationToken ct)
@@ -46,22 +50,35 @@ namespace Application.ReadingSession.UpdateProgress
             // 4. Update progress (Domain logic handles validation and IsCompleted flag)
             session.UpdateProgress(request.CurrentPage, request.ReadingTimeMinutes);
 
-            // 5. Update reader profile stats
+            // 5. Update reader profile stats + streak (only if positive reading time)
+            var tokensEarned = 0;
             if (request.ReadingTimeMinutes > 0)
             {
                 reader.AddReadingTime(request.ReadingTimeMinutes);
+
+                // 6. Calculate tokens based on admin-configured rate
+                // Formula: Tokens = Round(TokensPerHour × ReadingTimeMinutes / 60)
+                var setting = await _settingRepo.GetByKeyAsync(AppSettingKeys.TokensPerHour, ct);
+                var tokensPerHour = int.TryParse(setting?.Value, out var rate) ? rate : 10; // fallback default
+
+                tokensEarned = (int)Math.Round((double)(tokensPerHour * request.ReadingTimeMinutes) / 60.0);
+
+                if (tokensEarned > 0)
+                {
+                    reader.AddTokens(tokensEarned);
+                }
             }
 
-            // 6. If just completed, increment reader's books read count
+            // 7. If just completed, increment reader's books read count
             if (!wasCompleted && session.IsCompleted)
             {
                 reader.MarkBookAsRead();
             }
 
-            // 7. Get the book for response mapping
+            // 8. Get the book for response mapping
             var book = await _bookRepo.GetByIdWithDetailsAsync(bookId, ct);
 
-            // 8. Save all changes in one transaction
+            // 9. Save all changes in one atomic transaction
             await _unitOfWork.SaveChangesAsync(ct);
 
             return new ReadingSessionResponse(
@@ -76,7 +93,8 @@ namespace Application.ReadingSession.UpdateProgress
                 TotalReadingTimeMinutes: session.TotalReadingTimeMinutes,
                 IsCompleted: session.IsCompleted,
                 StartedAt: session.StartedAt,
-                LastReadAt: session.LastReadAt
+                LastReadAt: session.LastReadAt,
+                TokensEarned: tokensEarned
             );
         }
     }

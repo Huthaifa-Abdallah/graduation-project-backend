@@ -46,6 +46,7 @@ using Application.ReadingSession.GetMySessions;
 using Application.Language.AddLanguage;
 using Application.Language.DeleteLanguage;
 using Application.Language.GetLanguages;
+using Application.Admin.Settings;
 
 namespace Application
 {
@@ -134,6 +135,10 @@ namespace Application
             // Dashboard Handlers
             services.AddScoped<Application.Admin.Dashboard.GetAdminDashboardHandler>();
             services.AddScoped<Application.Author.Dashboard.GetAuthorDashboardHandler>();
+
+            // Admin Settings Handlers
+            services.AddScoped<GetAppSettingsHandler>();
+            services.AddScoped<UpdateAppSettingHandler>();
             
             // New PublisherRequest Handlers
             services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();

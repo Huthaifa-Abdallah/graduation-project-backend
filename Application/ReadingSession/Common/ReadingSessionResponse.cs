@@ -14,6 +14,7 @@ namespace Application.ReadingSession.Common
         int TotalReadingTimeMinutes,
         bool IsCompleted,
         DateTime StartedAt,
-        DateTime? LastReadAt
+        DateTime? LastReadAt,
+        int TokensEarned = 0  // tokens earned in this specific update (0 for read-only queries)
     );
 }
