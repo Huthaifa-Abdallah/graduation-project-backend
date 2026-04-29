@@ -42,6 +42,7 @@ namespace Infrastructure.Data
         public DbSet<Domain.Entities.BookReview.BookReview> BookReviews => Set<Domain.Entities.BookReview.BookReview>();
         public DbSet<Domain.Entities.Language.Language> Languages => Set<Domain.Entities.Language.Language>();
         public DbSet<Domain.Entities.Report.Report> Reports => Set<Domain.Entities.Report.Report>();
+        public DbSet<Domain.Entities.AppSetting.AppSetting> AppSettings => Set<Domain.Entities.AppSetting.AppSetting>();
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }

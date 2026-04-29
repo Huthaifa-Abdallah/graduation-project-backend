@@ -33,6 +33,7 @@ namespace Infrastructure.Repos
                 .Include(b => b.Author)
                     .ThenInclude(a => a.User)
                 .Include(b => b.Category)
+                .Include(b => b.Language)
                 .FirstOrDefaultAsync(b => b.Id == id, ct);
         }
 

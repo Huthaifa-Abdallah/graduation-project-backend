@@ -36,6 +36,7 @@ namespace Infrastructure
             services.AddScoped<IBookReviewRepository, BookReviewRepository>();
             services.AddScoped<ILanguageRepository, LanguageRepository>();
             services.AddScoped<IReportRepository, ReportRepository>();
+            services.AddScoped<IAppSettingRepository, AppSettingRepository>();
 
             // Services (Security, Email, etc.)
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
