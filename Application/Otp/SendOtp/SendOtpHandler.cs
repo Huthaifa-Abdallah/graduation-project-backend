@@ -31,7 +31,8 @@ namespace Application.Otp.SendOtp
             string code = random.Next(1000, 9999).ToString();
 
             // 2. Determine target email (use NewEmail if provided and not empty, else use original Email)
-            string?targetEmail = !string.IsNullOrWhiteSpace(request.NewEmail) 
+            // Also ignore "string" as that is the default Swagger placeholder
+            string?targetEmail = !string.IsNullOrWhiteSpace(request.NewEmail) && request.NewEmail != "string"
                 ? request.NewEmail 
                 : request.Email;
 
@@ -66,21 +67,16 @@ namespace Application.Otp.SendOtp
                     <p style='font-size: 12px; color: #777;'>Sent by Readora Platform</p>
                 </div>";
 
-            // Fire and forget email sending to avoid blocking the HTTP request
-            _ = Task.Run(async () =>
+            // Send email and wait for result to ensure it is not killed by the server
+            using var scope = _scopeFactory.CreateScope();
+            var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+            
+            bool isEmailSent = await emailService.SendSmtpEmailAsync(targetEmail, subject, body, ct);
+
+            if (!isEmailSent)
             {
-                try
-                {
-                    using var scope = _scopeFactory.CreateScope();
-                    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
-                    await emailService.SendSmtpEmailAsync(targetEmail, subject, body, CancellationToken.None);
-                }
-                catch (Exception ex)
-                {
-                    // Log exception if needed
-                    Console.WriteLine($"Background email sending failed: {ex.Message}");
-                }
-            });
+                return new SendOtpResponse(false, "Failed to send verification code to the email.");
+            }
 
             return new SendOtpResponse(true, "Verification code sent successfully.");
         }
