@@ -1,6 +1,9 @@
 using Application.Abstractions;
 using Application.Exceptions;
 using Domain.Entities.UserEntity;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,10 +12,12 @@ namespace Application.User.GetMe
     public class GetMyProfileHandler
     {
         private readonly IUserRepository _userRepo;
+        private readonly IReaderProfileRepository _readerRepo;
 
-        public GetMyProfileHandler(IUserRepository userRepo)
+        public GetMyProfileHandler(IUserRepository userRepo, IReaderProfileRepository readerRepo)
         {
             _userRepo = userRepo;
+            _readerRepo = readerRepo;
         }
 
         public async Task<UserMeResponse> Handle(int userId, CancellationToken ct)
@@ -22,17 +27,71 @@ namespace Application.User.GetMe
             if (user is null)
                 throw new NotFoundException("User not found.");
 
-            ReaderStatsResponse? readerStats = null;
+            ReaderDashboardResponse? readerDashboard = null;
             if (user.Role == UserRole.Reader && user.ReaderProfile != null)
             {
-                readerStats = new ReaderStatsResponse(
-                    TokenBalance: user.ReaderProfile.TokenBalance,
-                    TotalTokensEarned: user.ReaderProfile.TotalTokensEarned,
-                    BooksReadCount: user.ReaderProfile.BooksReadCount,
-                    TotalReadingTimeMinutes: user.ReaderProfile.TotalReadingTimeMinutes,
-                    CurrentStreak: user.ReaderProfile.CurrentStreak,
-                    LongestStreak: user.ReaderProfile.LongestStreak,
-                    LastReadDate: user.ReaderProfile.LastReadDate
+                var reader = user.ReaderProfile;
+
+                // 1. User Info
+                var levelValue = (reader.BooksReadCount / 10) + 1;
+                var level = $"Bookworm Lvl {levelValue}";
+                
+                var avatarEmoji = user.Gender switch
+                {
+                    UserGender.Female => "👩💼",
+                    UserGender.Male => "👨💼",
+                    _ => "👤"
+                };
+
+                var userDashboard = new DashboardUserResponse(
+                    Name: $"{user.FirstName} {user.LastName}",
+                    Email: user.Email,
+                    Level: level,
+                    BooksRead: reader.BooksReadCount,
+                    StreakDays: reader.CurrentStreak,
+                    Cubes: reader.TokenBalance,
+                    AvatarEmoji: avatarEmoji,
+                    DailyGoal: reader.DailyGoal
+                );
+
+                // 2. Stats
+                var hours = reader.TotalReadingTimeMinutes / 60;
+                var minutes = reader.TotalReadingTimeMinutes % 60;
+                var totalReadingTime = hours > 0 ? $"{hours}h {minutes}m" : $"{minutes}m";
+
+                // Avg session time
+                var avgMinutes = reader.BooksReadCount > 0 ? reader.TotalReadingTimeMinutes / Math.Max(1, reader.BooksReadCount) : reader.TotalReadingTimeMinutes;
+                var avgSessionTime = $"{avgMinutes}m";
+
+                var statsDashboard = new DashboardStatsResponse(
+                    TotalReadingTime: totalReadingTime,
+                    AvgSessionTime: avgSessionTime
+                );
+
+                // 3. Weekly Rituals
+                var today = DateTime.UtcNow.Date;
+                var since = today.AddDays(-6);
+                var logs = await _readerRepo.GetWeeklyLogsAsync(reader.Id, since, ct);
+
+                var weeklyRituals = new List<WeeklyRitualResponse>();
+                for (int i = 0; i < 7; i++)
+                {
+                    var date = since.AddDays(i);
+                    var dayName = date.ToString("ddd");
+                    var log = logs.FirstOrDefault(l => l.Date == date);
+                    var mins = log?.MinutesRead ?? 0;
+                    
+                    weeklyRituals.Add(new WeeklyRitualResponse(
+                        Day: dayName,
+                        Completed: mins >= reader.DailyGoal,
+                        MinutesRead: mins
+                    ));
+                }
+
+                readerDashboard = new ReaderDashboardResponse(
+                    User: userDashboard,
+                    Stats: statsDashboard,
+                    WeeklyRituals: weeklyRituals
                 );
             }
 
@@ -58,7 +117,7 @@ namespace Application.User.GetMe
                 IsPrivateProfile: user.IsPrivateProfile,
                 ProfilePictureUrl: user.ProfilePictureUrl,
                 CreatedAt: user.CreatedAt,
-                ReaderStats: readerStats,
+                ReaderDashboard: readerDashboard,
                 AuthorStats: authorStats
             );
         }

@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Application.Exceptions;
+using Domain.Entities.UserEntity;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,7 +24,7 @@ namespace Application.User.EditProfile
             if (string.IsNullOrWhiteSpace(request.LastName))
                 throw new ValidationException("Last name is required.");
 
-            var user = await _userRepo.GetByIdAsync(userId, ct);
+            var user = await _userRepo.GetByIdWithProfilesAsync(userId, ct);
             if (user is null)
                 throw new NotFoundException("User account not found.");
 
@@ -35,6 +36,11 @@ namespace Application.User.EditProfile
                 isPrivateProfile: request.IsPrivateProfile,
                 profilePictureUrl: request.ProfilePictureUrl?.Trim()
             );
+
+            if (user.Role == UserRole.Reader && user.ReaderProfile != null && request.DailyGoal.HasValue)
+            {
+                user.ReaderProfile.UpdateDailyGoal(request.DailyGoal.Value);
+            }
 
             await _unitOfWork.SaveChangesAsync(ct);
         }

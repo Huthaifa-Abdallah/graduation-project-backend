@@ -67,18 +67,22 @@ namespace Application.Otp.SendOtp
                     <p style='font-size: 12px; color: #777;'>Sent by Readora Platform</p>
                 </div>";
 
-            // Send email and wait for result to ensure it is not killed by the server
-            using var scope = _scopeFactory.CreateScope();
-            var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
-            
-            bool isEmailSent = await emailService.SendSmtpEmailAsync(targetEmail, subject, body, ct);
-
-            if (!isEmailSent)
+            // 4. Send Email in Background
+            _ = Task.Run(async () =>
             {
-                return new SendOtpResponse(false, "Failed to send verification code to the email.");
-            }
+                try
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
+                    await emailService.SendSmtpEmailAsync(targetEmail, subject, body, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[SendOtpHandler] Background email failed: {ex.Message}");
+                }
+            });
 
-            return new SendOtpResponse(true, "Verification code sent successfully.");
+            return new SendOtpResponse(true, "Verification code sent successfully. Please check your email.");
         }
     }
 }

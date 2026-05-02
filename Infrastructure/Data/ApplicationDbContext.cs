@@ -30,6 +30,7 @@ namespace Infrastructure.Data
        
         public DbSet<User> Users => Set<User>();
         public DbSet<ReaderProfile> ReaderProfiles => Set<ReaderProfile>();
+        public DbSet<ReadingLog> ReadingLogs => Set<ReadingLog>();
         public DbSet<AuthorProfile> AuthorProfiles => Set<AuthorProfile>();
         public DbSet<Book> Books => Set<Book>();
         public DbSet<Category> Categories => Set<Category>();

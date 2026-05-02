@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Application.User.Common;
+
 namespace Application.User.GetUserByID
 {
     public class GetUserByIdHandler
@@ -15,6 +16,7 @@ namespace Application.User.GetUserByID
         {
             _repo = repo;
         }
+
         public async Task<UserResponse?> Handle(int id, CancellationToken ct)
         {
             var user = await _repo.GetByIdAsync(id, ct);
@@ -29,7 +31,6 @@ namespace Application.User.GetUserByID
                 user.Gender,
                 user.BirthDate,
                 user.CreatedAt,
-                user.PasswordHash,
                 user.IsActive
             );
         }

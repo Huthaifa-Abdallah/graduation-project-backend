@@ -21,6 +21,7 @@ namespace Domain.Entities.ReaderProfile
         // Token/XP System
         public int TokenBalance { get; private set; }
         public int TotalTokensEarned { get; private set; }
+        public int DailyGoal { get; private set; } = 30; // Default 30 minutes daily goal
 
         public DateTime CreatedAt { get; private set; }
 
@@ -30,6 +31,7 @@ namespace Domain.Entities.ReaderProfile
         public ICollection<UserFavoriteBook.UserFavoriteBook> FavoriteBooks { get; private set; } = new List<UserFavoriteBook.UserFavoriteBook>();
         public ICollection<Quote.Quote> Quotes { get; private set; } = new List<Quote.Quote>();
         public ICollection<BookReview.BookReview> Reviews { get; private set; } = new List<BookReview.BookReview>();
+        public ICollection<ReadingLog> ReadingLogs { get; private set; } = new List<ReadingLog>();
 
         // EF Constructor
         private ReaderProfile() { }
@@ -126,6 +128,14 @@ namespace Domain.Entities.ReaderProfile
         public void MarkBookAsRead()
         {
             BooksReadCount++;
+        }
+
+        public void UpdateDailyGoal(int newGoal)
+        {
+            if (newGoal < 5 || newGoal > 1440)
+                throw new ArgumentException("Daily goal must be between 5 and 1440 minutes.");
+
+            DailyGoal = newGoal;
         }
     }
 }
