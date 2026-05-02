@@ -9,7 +9,11 @@ namespace Application.User.EditProfile
         UserGender Gender,
         DateTime BirthDate,
         bool IsPrivateProfile,
-        string? ProfilePictureUrl,
+        /// <summary>
+        /// The ID of an active avatar from the Avatars referential table.
+        /// Null means the user has no avatar selected.
+        /// </summary>
+        int? AvatarId,
         /// <summary>
         /// The daily reading goal in minutes. Only applied if the user has the 'Reader' role.
         /// </summary>

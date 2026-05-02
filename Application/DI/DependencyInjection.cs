@@ -47,6 +47,11 @@ using Application.Language.AddLanguage;
 using Application.Language.DeleteLanguage;
 using Application.Language.GetLanguages;
 using Application.Admin.Settings;
+using Application.Avatar.GetActiveAvatars;
+using Application.Admin.Avatars.AddAvatar;
+using Application.Admin.Avatars.GetAllAvatars;
+using Application.Admin.Avatars.ToggleAvatar;
+using Application.Admin.Avatars.DeleteAvatar;
 
 namespace Application
 {
@@ -126,6 +131,13 @@ namespace Application
             services.AddScoped<AddLanguageHandler>();
             services.AddScoped<DeleteLanguageHandler>();
             services.AddScoped<GetLanguagesHandler>();
+
+            // Avatar Handlers
+            services.AddScoped<GetActiveAvatarsHandler>();
+            services.AddScoped<AddAvatarHandler>();
+            services.AddScoped<GetAllAvatarsHandler>();
+            services.AddScoped<ToggleAvatarHandler>();
+            services.AddScoped<DeleteAvatarHandler>();
 
             // Report Handlers
             services.AddScoped<Application.Report.SubmitReport.SubmitReportHandler>();

@@ -6,7 +6,8 @@ namespace Application.User.GetReaderProfile
         int UserId,
         string FirstName,
         string LastName,
-        string? ProfilePictureUrl,
+        /// <summary>The resolved avatar image URL, or null if no avatar is selected.</summary>
+        string? AvatarImageUrl,
         bool IsPrivateProfile,
         // Stats - will be null if profile is private
         int? TotalReadingTimeMinutes,

@@ -31,7 +31,8 @@ namespace Application.User.GetUsers
                 (UserGender)user.Gender,
                 user.BirthDate,
                 user.CreatedAt,
-                user.IsActive
+                user.IsActive,
+                user.Avatar?.ImageUrl
             )).ToList();
         }
     }

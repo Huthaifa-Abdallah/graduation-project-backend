@@ -10,6 +10,17 @@ namespace Application.User.GetMe
         int MinutesRead
     );
 
+    public record CompletedBookResponse(
+        int BookId,
+        string Title,
+        string? CoverImageUrl,
+        string AuthorName,
+        string CategoryName,
+        int TotalPages,
+        int TotalReadingTimeMinutes,
+        DateTime? CompletedAt
+    );
+
     public record DashboardUserResponse(
         string Name,
         string Email,
@@ -17,7 +28,7 @@ namespace Application.User.GetMe
         int BooksRead,
         int StreakDays,
         int Cubes,
-        string AvatarEmoji,
+        string? AvatarImageUrl,
         int DailyGoal
     );
 
@@ -29,7 +40,8 @@ namespace Application.User.GetMe
     public record ReaderDashboardResponse(
         DashboardUserResponse User,
         DashboardStatsResponse Stats,
-        List<WeeklyRitualResponse> WeeklyRituals
+        List<WeeklyRitualResponse> WeeklyRituals,
+        List<CompletedBookResponse> CompletedBooks
     );
 
     public record AuthorStatsResponse(
@@ -48,7 +60,8 @@ namespace Application.User.GetMe
         UserRole Role,
         bool IsEmailVerified,
         bool IsPrivateProfile,
-        string? ProfilePictureUrl,
+        /// <summary>The resolved avatar image URL from the Avatars referential table.</summary>
+        string? AvatarImageUrl,
         DateTime CreatedAt,
         ReaderDashboardResponse? ReaderDashboard,
         AuthorStatsResponse? AuthorStats

@@ -22,7 +22,9 @@ namespace Infrastructure.Repos
 
         public Task<User?> GetByIdAsync(int id, CancellationToken ct)
         {
-            return _db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+            return _db.Users
+                .Include(u => u.Avatar)
+                .FirstOrDefaultAsync(u => u.Id == id, ct);
         }
 
         public Task<User?> GetByIdWithProfilesAsync(int id, CancellationToken ct)
@@ -30,6 +32,7 @@ namespace Infrastructure.Repos
             return _db.Users
                 .Include(u => u.ReaderProfile)
                 .Include(u => u.AuthorProfile)
+                .Include(u => u.Avatar)
                 .FirstOrDefaultAsync(u => u.Id == id, ct);
         }
 
@@ -41,6 +44,7 @@ namespace Infrastructure.Repos
         public Task<List<User>> GetAllAsync(CancellationToken ct)
         {
             return _db.Users
+                      .Include(u => u.Avatar)
                       .AsNoTracking()
                       .ToListAsync(ct);
         }

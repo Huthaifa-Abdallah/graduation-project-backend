@@ -22,7 +22,8 @@ namespace Domain.Entities.UserEntity
         public bool IsActive { get; private set; } = true;
         public bool IsEmailVerified { get; private set; } = false;
         public bool IsPrivateProfile { get; private set; } = false;
-        public string? ProfilePictureUrl { get; private set; }
+        public int? AvatarId { get; private set; }
+        public Avatar.Avatar? Avatar { get; private set; }
         // Constructor for EF
         private User() { }
 
@@ -67,7 +68,7 @@ namespace Domain.Entities.UserEntity
             UserGender gender,
             DateTime birthDate,
             bool isPrivateProfile,
-            string? profilePictureUrl)
+            int? avatarId)
         {
             if (string.IsNullOrWhiteSpace(firstName))
                 throw new ArgumentException("First name is required", nameof(firstName));
@@ -80,7 +81,7 @@ namespace Domain.Entities.UserEntity
             Gender = gender;
             BirthDate = birthDate;
             IsPrivateProfile = isPrivateProfile;
-            ProfilePictureUrl = profilePictureUrl;
+            AvatarId = avatarId;
         }
         public ReaderProfile.ReaderProfile? ReaderProfile { get; private set; }
         public AuthorProfile.AuthorProfile? AuthorProfile { get; private set; }
