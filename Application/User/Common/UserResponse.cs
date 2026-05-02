@@ -16,7 +16,8 @@ namespace Application.User.Common
              UserGender Gender,
              DateTime BirthDate,
              DateTime CreatedAt,
-             bool IsActive
+             bool IsActive,
+             string? AvatarImageUrl = null
          )
     {
     }

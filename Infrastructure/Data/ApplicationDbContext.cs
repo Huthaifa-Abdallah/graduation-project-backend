@@ -44,6 +44,7 @@ namespace Infrastructure.Data
         public DbSet<Domain.Entities.Language.Language> Languages => Set<Domain.Entities.Language.Language>();
         public DbSet<Domain.Entities.Report.Report> Reports => Set<Domain.Entities.Report.Report>();
         public DbSet<Domain.Entities.AppSetting.AppSetting> AppSettings => Set<Domain.Entities.AppSetting.AppSetting>();
+        public DbSet<Domain.Entities.Avatar.Avatar> Avatars => Set<Domain.Entities.Avatar.Avatar>();
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }

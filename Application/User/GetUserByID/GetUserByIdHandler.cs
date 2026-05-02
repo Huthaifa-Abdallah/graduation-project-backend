@@ -31,7 +31,8 @@ namespace Application.User.GetUserByID
                 user.Gender,
                 user.BirthDate,
                 user.CreatedAt,
-                user.IsActive
+                user.IsActive,
+                user.Avatar?.ImageUrl
             );
         }
     }

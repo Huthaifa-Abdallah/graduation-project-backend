@@ -13,11 +13,16 @@ namespace Application.User.GetMe
     {
         private readonly IUserRepository _userRepo;
         private readonly IReaderProfileRepository _readerRepo;
+        private readonly IReadingSessionRepository _readingSessionRepo;
 
-        public GetMyProfileHandler(IUserRepository userRepo, IReaderProfileRepository readerRepo)
+        public GetMyProfileHandler(
+            IUserRepository userRepo, 
+            IReaderProfileRepository readerRepo,
+            IReadingSessionRepository readingSessionRepo)
         {
             _userRepo = userRepo;
             _readerRepo = readerRepo;
+            _readingSessionRepo = readingSessionRepo;
         }
 
         public async Task<UserMeResponse> Handle(int userId, CancellationToken ct)
@@ -35,13 +40,6 @@ namespace Application.User.GetMe
                 // 1. User Info
                 var levelValue = (reader.BooksReadCount / 10) + 1;
                 var level = $"Bookworm Lvl {levelValue}";
-                
-                var avatarEmoji = user.Gender switch
-                {
-                    UserGender.Female => "👩💼",
-                    UserGender.Male => "👨💼",
-                    _ => "👤"
-                };
 
                 var userDashboard = new DashboardUserResponse(
                     Name: $"{user.FirstName} {user.LastName}",
@@ -50,7 +48,7 @@ namespace Application.User.GetMe
                     BooksRead: reader.BooksReadCount,
                     StreakDays: reader.CurrentStreak,
                     Cubes: reader.TokenBalance,
-                    AvatarEmoji: avatarEmoji,
+                    AvatarImageUrl: user.Avatar?.ImageUrl,
                     DailyGoal: reader.DailyGoal
                 );
 
@@ -88,10 +86,31 @@ namespace Application.User.GetMe
                     ));
                 }
 
+                // 4. Completed Books
+                var (completedSessions, _) = await _readingSessionRepo.GetPagedByReaderProfileIdAsync(
+                    readerProfileId: reader.Id,
+                    pageNumber: 1,
+                    pageSize: 10, // Get the 10 most recently completed books
+                    completed: true,
+                    ct: ct
+                );
+
+                var completedBooks = completedSessions.Select(s => new CompletedBookResponse(
+                    BookId: s.BookId,
+                    Title: s.Book.Title,
+                    CoverImageUrl: s.Book.CoverImageUrl,
+                    AuthorName: $"{s.Book.Author.User.FirstName} {s.Book.Author.User.LastName}",
+                    CategoryName: s.Book.Category.Name,
+                    TotalPages: s.TotalPages,
+                    TotalReadingTimeMinutes: s.TotalReadingTimeMinutes,
+                    CompletedAt: s.LastReadAt
+                )).ToList();
+
                 readerDashboard = new ReaderDashboardResponse(
                     User: userDashboard,
                     Stats: statsDashboard,
-                    WeeklyRituals: weeklyRituals
+                    WeeklyRituals: weeklyRituals,
+                    CompletedBooks: completedBooks
                 );
             }
 
@@ -115,7 +134,7 @@ namespace Application.User.GetMe
                 Role: user.Role,
                 IsEmailVerified: user.IsEmailVerified,
                 IsPrivateProfile: user.IsPrivateProfile,
-                ProfilePictureUrl: user.ProfilePictureUrl,
+                AvatarImageUrl: user.Avatar?.ImageUrl,
                 CreatedAt: user.CreatedAt,
                 ReaderDashboard: readerDashboard,
                 AuthorStats: authorStats

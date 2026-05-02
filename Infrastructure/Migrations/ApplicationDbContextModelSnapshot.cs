@@ -99,6 +99,39 @@ namespace Infrastructure.Migrations
                     b.ToTable("AuthorProfiles");
                 });
 
+            modelBuilder.Entity("Domain.Entities.Avatar.Avatar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.ToTable("Avatars");
+                });
+
             modelBuilder.Entity("Domain.Entities.Book.Book", b =>
                 {
                     b.Property<int>("Id")
@@ -640,6 +673,9 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AvatarId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("BirthDate")
                         .HasColumnType("datetime2");
 
@@ -682,14 +718,12 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<string>("ProfilePictureUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
                     b.Property<byte>("Role")
                         .HasColumnType("tinyint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AvatarId");
 
                     b.HasIndex("CreatedAt");
 
@@ -893,6 +927,16 @@ namespace Infrastructure.Migrations
                     b.Navigation("Reporter");
                 });
 
+            modelBuilder.Entity("Domain.Entities.UserEntity.User", b =>
+                {
+                    b.HasOne("Domain.Entities.Avatar.Avatar", "Avatar")
+                        .WithMany("Users")
+                        .HasForeignKey("AvatarId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Avatar");
+                });
+
             modelBuilder.Entity("Domain.Entities.UserFavoriteBook.UserFavoriteBook", b =>
                 {
                     b.HasOne("Domain.Entities.Book.Book", "Book")
@@ -917,6 +961,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("Books");
 
                     b.Navigation("PublisherRequests");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Avatar.Avatar", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Domain.Entities.Book.Book", b =>

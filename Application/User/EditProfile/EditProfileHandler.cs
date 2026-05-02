@@ -9,11 +9,16 @@ namespace Application.User.EditProfile
     public class EditProfileHandler
     {
         private readonly IUserRepository _userRepo;
+        private readonly IAvatarRepository _avatarRepo;
         private readonly IUnitOfWork _unitOfWork;
 
-        public EditProfileHandler(IUserRepository userRepo, IUnitOfWork unitOfWork)
+        public EditProfileHandler(
+            IUserRepository userRepo,
+            IAvatarRepository avatarRepo,
+            IUnitOfWork unitOfWork)
         {
             _userRepo = userRepo;
+            _avatarRepo = avatarRepo;
             _unitOfWork = unitOfWork;
         }
 
@@ -23,6 +28,16 @@ namespace Application.User.EditProfile
                 throw new ValidationException("First name is required.");
             if (string.IsNullOrWhiteSpace(request.LastName))
                 throw new ValidationException("Last name is required.");
+
+            // Validate avatar if one is provided
+            if (request.AvatarId.HasValue)
+            {
+                var avatar = await _avatarRepo.GetByIdAsync(request.AvatarId.Value, ct);
+                if (avatar is null)
+                    throw new NotFoundException($"Avatar with ID {request.AvatarId.Value} was not found.");
+                if (!avatar.IsActive)
+                    throw new ValidationException("The selected avatar is currently disabled.");
+            }
 
             var user = await _userRepo.GetByIdWithProfilesAsync(userId, ct);
             if (user is null)
@@ -34,7 +49,7 @@ namespace Application.User.EditProfile
                 gender: request.Gender,
                 birthDate: request.BirthDate,
                 isPrivateProfile: request.IsPrivateProfile,
-                profilePictureUrl: request.ProfilePictureUrl?.Trim()
+                avatarId: request.AvatarId
             );
 
             if (user.Role == UserRole.Reader && user.ReaderProfile != null && request.DailyGoal.HasValue)

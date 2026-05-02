@@ -61,9 +61,13 @@ namespace Infrastructure.Data.Configurations
                 .HasDefaultValue(false)
                 .IsRequired();
 
-            builder.Property(u => u.ProfilePictureUrl)
-                .HasMaxLength(500)
+            builder.Property(u => u.AvatarId)
                 .IsRequired(false);
+
+            builder.HasOne(u => u.Avatar)
+                .WithMany(a => a.Users)
+                .HasForeignKey(u => u.AvatarId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Indexes
             builder.HasIndex(u => u.Email)
