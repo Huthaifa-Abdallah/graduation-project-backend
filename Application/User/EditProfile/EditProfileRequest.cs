@@ -9,6 +9,10 @@ namespace Application.User.EditProfile
         UserGender Gender,
         DateTime BirthDate,
         bool IsPrivateProfile,
-        string? ProfilePictureUrl
+        string? ProfilePictureUrl,
+        /// <summary>
+        /// The daily reading goal in minutes. Only applied if the user has the 'Reader' role.
+        /// </summary>
+        int? DailyGoal = null
     );
 }

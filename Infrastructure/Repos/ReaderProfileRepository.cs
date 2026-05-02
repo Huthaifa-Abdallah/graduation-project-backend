@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -43,6 +43,26 @@ namespace Infrastructure.Repos
         public void Remove(ReaderProfile readerProfile)
         {
             _db.ReaderProfiles.Remove(readerProfile);
+        }
+
+        public Task<ReadingLog?> GetReadingLogByDateAsync(int readerProfileId, DateTime date, CancellationToken ct)
+        {
+            var targetDate = date.Date;
+            return _db.ReadingLogs
+                .FirstOrDefaultAsync(l => l.ReaderProfileId == readerProfileId && l.Date == targetDate, ct);
+        }
+
+        public async Task AddReadingLogAsync(ReadingLog log, CancellationToken ct)
+        {
+            await _db.ReadingLogs.AddAsync(log, ct);
+        }
+
+        public Task<List<ReadingLog>> GetWeeklyLogsAsync(int readerProfileId, DateTime since, CancellationToken ct)
+        {
+            return _db.ReadingLogs
+                .Where(l => l.ReaderProfileId == readerProfileId && l.Date >= since.Date)
+                .OrderBy(l => l.Date)
+                .ToListAsync(ct);
         }
 
         public Task SaveChangesAsync(CancellationToken ct)

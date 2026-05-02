@@ -31,7 +31,6 @@ namespace Application.User.GetUsers
                 (UserGender)user.Gender,
                 user.BirthDate,
                 user.CreatedAt,
-                user.PasswordHash,
                 user.IsActive
             )).ToList();
         }

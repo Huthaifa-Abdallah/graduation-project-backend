@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,6 +15,11 @@ namespace Application.Abstractions
         Task<ReaderProfile?> GetByUserIdAsync(int userId, CancellationToken ct);
         Task AddAsync(ReaderProfile readerProfile, CancellationToken ct);
         void Remove(ReaderProfile readerProfile);
+        
+        Task<ReadingLog?> GetReadingLogByDateAsync(int readerProfileId, DateTime date, CancellationToken ct);
+        Task AddReadingLogAsync(ReadingLog log, CancellationToken ct);
+        Task<List<ReadingLog>> GetWeeklyLogsAsync(int readerProfileId, DateTime since, CancellationToken ct);
+
         Task SaveChangesAsync(CancellationToken ct);
     }
 }

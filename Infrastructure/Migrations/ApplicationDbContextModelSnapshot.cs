@@ -477,6 +477,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("CurrentStreak")
                         .HasColumnType("int");
 
+                    b.Property<int>("DailyGoal")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastReadDate")
                         .HasColumnType("datetime2");
 
@@ -505,6 +508,31 @@ namespace Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("ReaderProfiles");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ReaderProfile.ReadingLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MinutesRead")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReaderProfileId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("ReadingLogs");
                 });
 
             modelBuilder.Entity("Domain.Entities.ReadingSession.ReadingSession", b =>
@@ -824,6 +852,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReaderProfile.ReadingLog", b =>
+                {
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany("ReadingLogs")
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReaderProfile");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReadingSession.ReadingSession", b =>
                 {
                     b.HasOne("Domain.Entities.Book.Book", "Book")
@@ -906,6 +945,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("FavoriteBooks");
 
                     b.Navigation("Quotes");
+
+                    b.Navigation("ReadingLogs");
 
                     b.Navigation("ReadingSessions");
 

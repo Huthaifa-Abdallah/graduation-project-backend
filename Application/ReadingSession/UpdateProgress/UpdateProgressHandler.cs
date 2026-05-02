@@ -67,6 +67,19 @@ namespace Application.ReadingSession.UpdateProgress
                 {
                     reader.AddTokens(tokensEarned);
                 }
+
+                // Update daily reading log
+                var today = DateTime.UtcNow.Date;
+                var log = await _readerRepo.GetReadingLogByDateAsync(reader.Id, today, ct);
+                if (log == null)
+                {
+                    log = new Domain.Entities.ReaderProfile.ReadingLog(reader.Id, today, request.ReadingTimeMinutes);
+                    await _readerRepo.AddReadingLogAsync(log, ct);
+                }
+                else
+                {
+                    log.AddMinutes(request.ReadingTimeMinutes);
+                }
             }
 
             // 7. If just completed, increment reader's books read count

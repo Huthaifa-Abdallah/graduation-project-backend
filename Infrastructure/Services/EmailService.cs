@@ -37,9 +37,14 @@ namespace Infrastructure.Services
 
                 using var client = new SmtpClient();
                 
+                // Add a timeout (e.g., 10 seconds) to prevent the request from hanging forever
+                client.Timeout = 10000; 
+                
                 var host = emailSettings["Host"] ?? throw new InvalidOperationException("Email:Host configuration is missing.");
                 var username = emailSettings["Username"] ?? throw new InvalidOperationException("Email:Username configuration is missing.");
                 var password = emailSettings["Password"] ?? throw new InvalidOperationException("Email:Password configuration is missing.");
+
+                Console.WriteLine($"[EmailService] Attempting to connect to {host}...");
 
                 // For Gmail/Standard SMTP, we usually use StartTls on port 587
                 await client.ConnectAsync(
@@ -48,16 +53,25 @@ namespace Infrastructure.Services
                     SecureSocketOptions.StartTls, 
                     ct);
 
+                Console.WriteLine($"[EmailService] Authenticating as {username}...");
                 await client.AuthenticateAsync(username, password, ct);
+                
+                Console.WriteLine($"[EmailService] Sending email to {toEmail}...");
                 await client.SendAsync(message, ct);
+                
                 await client.DisconnectAsync(true, ct);
 
+                Console.WriteLine($"[EmailService] Email sent successfully to {toEmail}");
                 return true;
             }
             catch (Exception ex)
             {
-                // In a real app, log the exception here (e.g. using ILogger)
-                Console.WriteLine($"Email sending failed: {ex.Message}");
+                // Crucial for debugging on Render
+                Console.WriteLine($"[EmailService] ERROR: Email sending failed to {toEmail}. Reason: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"[EmailService] Inner Exception: {ex.InnerException.Message}");
+                }
                 return false;
             }
         }

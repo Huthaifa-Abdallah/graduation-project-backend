@@ -16,7 +16,6 @@ namespace Application.User.Common
              UserGender Gender,
              DateTime BirthDate,
              DateTime CreatedAt,
-             string HashPassword,
              bool IsActive
          )
     {
