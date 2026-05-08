@@ -95,6 +95,22 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
+        public Task<List<BookEntity>> GetByAuthorIdWithReviewsAsync(int authorId, bool includeUnpublished, CancellationToken ct)
+        {
+            var query = _db.Books
+                .Include(b => b.Category)
+                .Include(b => b.Reviews)
+                .Where(b => b.AuthorId == authorId);
+
+            if (!includeUnpublished)
+                query = query.Where(b => b.IsPublished);
+
+            return query
+                .OrderByDescending(b => b.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
         public Task<List<BookEntity>> GetByCategoryIdAsync(int categoryId, CancellationToken ct)
         {
             return _db.Books

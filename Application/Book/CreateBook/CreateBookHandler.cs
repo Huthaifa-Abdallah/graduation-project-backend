@@ -77,6 +77,8 @@ namespace Application.Book.CreateBook
                 categoryId: req.CategoryId,
                 totalPages: req.TotalPages,
                 epubFileUrl: req.EpubFileUrl.Trim(),
+                price: req.Price,
+                license: req.License?.Trim(),
                 description: req.Description?.Trim(),
                 coverImageUrl: req.CoverImageUrl?.Trim(),
                 languageId: req.LanguageId,

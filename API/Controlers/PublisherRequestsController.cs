@@ -3,6 +3,8 @@ using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.SubmitRequest;
 using Application.PublisherRequest.SubmitModification;
 using Application.PublisherRequest.SubmitRemoval;
+using Application.PublisherRequest.SubmitInquiry;
+using Application.PublisherRequest.GetMyRequests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -47,6 +49,7 @@ namespace API.Controllers
             await handler.Handle(id, request, ct);
             return NoContent();
         }
+
         [Authorize(Roles = "Author")]
         [HttpPost("modify")]
         public async Task<IActionResult> SubmitModification(
@@ -75,6 +78,35 @@ namespace API.Controllers
 
             await handler.Handle(userId, request, ct);
             return Ok(new { Message = "Removal request submitted successfully." });
+        }
+
+        [Authorize(Roles = "Author")]
+        [HttpGet("my")]
+        public async Task<IActionResult> GetMyRequests(
+            [FromServices] GetMyRequestsHandler handler,
+            CancellationToken ct)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+            if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+                return Unauthorized("Valid user identifier not found in token.");
+
+            var result = await handler.Handle(userId, ct);
+            return Ok(result);
+        }
+
+        [Authorize(Roles = "Author")]
+        [HttpPost("inquiry")]
+        public async Task<IActionResult> SubmitInquiry(
+            [FromBody] SubmitInquiryRequest request,
+            [FromServices] SubmitInquiryHandler handler,
+            CancellationToken ct)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+            if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+                return Unauthorized("Valid user identifier not found in token.");
+
+            await handler.Handle(userId, request, ct);
+            return Ok(new { Message = "Inquiry submitted successfully." });
         }
     }
 }

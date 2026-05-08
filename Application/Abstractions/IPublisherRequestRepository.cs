@@ -12,6 +12,7 @@ namespace Application.Abstractions
         Task<List<PublisherRequestEntity>> GetAllAsync(CancellationToken ct);
         Task<int> CountPendingAsync(CancellationToken ct);
         Task<PublisherRequestEntity?> GetPendingByAuthorProfileIdAsync(int authorProfileId, CancellationToken ct);
+        Task<List<PublisherRequestEntity>> GetByAuthorProfileIdAsync(int authorProfileId, CancellationToken ct);
         Task AddAsync(PublisherRequestEntity request, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
     }

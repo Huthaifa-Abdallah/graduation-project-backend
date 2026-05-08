@@ -14,7 +14,8 @@ namespace Domain.Entities.PublisherRequest
     {
         NewBook = 0,
         ModifyBook = 1,
-        RemoveBook = 2
+        RemoveBook = 2,
+        GeneralInquiry = 3
     }
 
     public class PublisherRequest

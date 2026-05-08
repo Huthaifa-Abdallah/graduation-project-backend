@@ -11,30 +11,30 @@ namespace Application.Book.HomePage
     {
         private readonly IBookRepository _bookRepo;
         private readonly ICategoryRepository _categoryRepo;
+        private readonly IDiscountRepository _discountRepo;
 
-        public GetHomePageHandler(IBookRepository bookRepo, ICategoryRepository categoryRepo)
+        public GetHomePageHandler(IBookRepository bookRepo, ICategoryRepository categoryRepo, IDiscountRepository discountRepo)
         {
             _bookRepo = bookRepo;
             _categoryRepo = categoryRepo;
+            _discountRepo = discountRepo;
         }
 
         public async Task<HomePageResponse> Handle(CancellationToken ct)
         {
-            // 1. جلب البيانات بالتتابع (Sequentially) لتجنب مشكلة الـ DbContext Threading 🚀
+            // 1. Fetch data sequentially to avoid DbContext threading issues
             var trendingBooks = await _bookRepo.GetTrendingBooksAsync(10, ct);
             var newlyAddedBooks = await _bookRepo.GetNewlyAddedBooksAsync(7, 10, ct);
             var recommendedBooks = await _bookRepo.GetRecommendedBooksAsync(10, ct);
             var categories = await _categoryRepo.GetAllAsync(true, ct);
 
-            // 2. معالجة بيانات الأقسام (بنجيب أعلى 5 أقسام، ولكل قسم بنجيب أعلى 5 كتب)
+            // 2. Process category data
             var activeCategories = categories.Where(c => c.IsActive).Take(5).ToList();
             var categoryBooksList = new List<CategoryBooksResponse>();
 
             if (activeCategories.Any())
             {
                 var topCategoriesIds = activeCategories.Select(c => c.Id).ToList();
-                
-                // جلب كل الكتب للأقسام المطلوبة دفعة واحدة (حل مشكلة N+1 Query)
                 var topBooksForCategories = await _bookRepo.GetTopBooksByCategoriesAsync(topCategoriesIds, 5, ct);
 
                 foreach (var category in activeCategories)
@@ -43,33 +43,52 @@ namespace Application.Book.HomePage
                     
                     if (booksInCategory.Any())
                     {
-                        var topBooks = booksInCategory.Select(MapToResponse).ToList();
+                        var topBooks = new List<BookListResponse>();
+                        foreach (var b in booksInCategory)
+                        {
+                            topBooks.Add(await MapToResponseAsync(b, ct));
+                        }
                         categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, topBooks));
                     }
                 }
             }
 
-            // 3. بناء الرد النهائي
+            // 3. Build final response with discount info
+            var trendingList = new List<BookListResponse>();
+            foreach (var b in trendingBooks) trendingList.Add(await MapToResponseAsync(b, ct));
+
+            var recommendedList = new List<BookListResponse>();
+            foreach (var b in recommendedBooks) recommendedList.Add(await MapToResponseAsync(b, ct));
+
+            var newlyAddedList = new List<BookListResponse>();
+            foreach (var b in newlyAddedBooks) newlyAddedList.Add(await MapToResponseAsync(b, ct));
+
             return new HomePageResponse(
-                TrendingBooks: trendingBooks.Select(MapToResponse).ToList(),
-                RecommendedBooks: recommendedBooks.Select(MapToResponse).ToList(),
-                NewlyAddedBooks: newlyAddedBooks.Select(MapToResponse).ToList(),
+                TrendingBooks: trendingList,
+                RecommendedBooks: recommendedList,
+                NewlyAddedBooks: newlyAddedList,
                 Categories: categoryBooksList
             );
         }
 
-        // Helper Method عشان ما نكرر كود الـ Mapping
-        private static BookListResponse MapToResponse(Domain.Entities.Book.Book book)
+        private async Task<BookListResponse> MapToResponseAsync(Domain.Entities.Book.Book book, CancellationToken ct)
         {
+            var discount = await _discountRepo.GetActiveDiscountForBookAsync(book.Id, ct);
+            var effectivePrice = discount != null ? discount.CalculateEffectivePrice(book.Price) : book.Price;
+
             return new BookListResponse(
                 Id: book.Id,
                 Title: book.Title,
                 AuthorName: $"{book.Author.User.FirstName} {book.Author.User.LastName}",
                 CategoryName: book.Category.Name,
                 TotalPages: book.TotalPages,
-                CoverImageUrl: book.CoverImageUrl, 
+                CoverImageUrl: book.CoverImageUrl,
                 IsPublished: book.IsPublished,
-                ViewCount: book.ViewCount
+                ViewCount: book.ViewCount,
+                Price: book.Price,
+                EffectivePrice: effectivePrice,
+                DiscountPercentage: discount?.Percentage,
+                DiscountType: discount?.Type.ToString()
             );
         }
     }

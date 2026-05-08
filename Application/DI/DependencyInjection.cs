@@ -8,6 +8,8 @@ using Application.Book.UnpublishBook;
 using Application.Book.DeleteBook;
 using Application.Book.HomePage;
 using Application.Book.SearchBooks;
+using Application.Author.Dashboard;
+using Application.Author.Statistics;
 using Application.Category.CreateCategory;
 using Application.Category.DeleteCategory;
 using Application.Category.GetCategories;
@@ -36,6 +38,8 @@ using Application.Notification.MarkAllAsRead;
 using Application.PublisherRequest.SubmitRequest;
 using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.GetAllRequests;
+using Application.PublisherRequest.SubmitInquiry;
+using Application.PublisherRequest.GetMyRequests;
 using Application.Library.AddToLibrary;
 using Application.Library.GetMyLibrary;
 using Application.Library.RemoveFromLibrary;
@@ -52,6 +56,14 @@ using Application.Admin.Avatars.AddAvatar;
 using Application.Admin.Avatars.GetAllAvatars;
 using Application.Admin.Avatars.ToggleAvatar;
 using Application.Admin.Avatars.DeleteAvatar;
+using Application.Discount.CreateDiscount;
+using Application.Discount.ReviewDiscount;
+using Application.Discount.GetPendingDiscounts;
+using Application.Discount.GetMyDiscounts;
+using Application.Discount.ApplyTokenDiscount;
+using Application.Discount.CancelTokenDiscount;
+using Application.Discount.CompleteDiscountPurchase;
+using Application.Discount.GetBookDiscount;
 
 namespace Application
 {
@@ -84,6 +96,9 @@ namespace Application
             services.AddScoped<CreateBookHandler>();
             services.AddScoped<GetBooksHandler>();
             services.AddScoped<SearchBooksHandler>();
+            services.AddScoped<GetAuthorDashboardHandler>();
+            services.AddScoped<GetAuthorBooksHandler>();
+            services.AddScoped<GetAuthorStatisticsHandler>();
             services.AddScoped<GetBookByIdHandler>();
             services.AddScoped<UpdateBookHandler>();
             services.AddScoped<PublishBookHandler>();
@@ -109,6 +124,8 @@ namespace Application
             services.AddScoped<SubmitPublisherRequestHandler>();
             services.AddScoped<ReviewPublisherRequestHandler>();
             services.AddScoped<GetAllPublisherRequestsHandler>();
+            services.AddScoped<SubmitInquiryHandler>();
+            services.AddScoped<GetMyRequestsHandler>();
 
             // Library (Favorites) Handlers
             services.AddScoped<AddToLibraryHandler>();
@@ -146,15 +163,24 @@ namespace Application
 
             // Dashboard Handlers
             services.AddScoped<Application.Admin.Dashboard.GetAdminDashboardHandler>();
-            services.AddScoped<Application.Author.Dashboard.GetAuthorDashboardHandler>();
 
             // Admin Settings Handlers
             services.AddScoped<GetAppSettingsHandler>();
             services.AddScoped<UpdateAppSettingHandler>();
-            
-            // New PublisherRequest Handlers
+
+            // PublisherRequest Handlers (Additional)
             services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();
             services.AddScoped<Application.PublisherRequest.SubmitRemoval.SubmitRemovalHandler>();
+
+            // Discount Feature Handlers (SRS FEAT-DISCOUNT-001)
+            services.AddScoped<CreateDiscountHandler>();
+            services.AddScoped<ReviewDiscountHandler>();
+            services.AddScoped<GetPendingDiscountsHandler>();
+            services.AddScoped<GetMyDiscountsHandler>();
+            services.AddScoped<ApplyTokenDiscountHandler>();
+            services.AddScoped<CancelTokenDiscountHandler>();
+            services.AddScoped<CompleteDiscountPurchaseHandler>();
+            services.AddScoped<GetBookDiscountHandler>();
 
             return services;
         }
