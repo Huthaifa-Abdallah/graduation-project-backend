@@ -32,12 +32,12 @@ namespace Application.Book.HomePage
             var activeCategories = categories.Where(c => c.IsActive).Take(5).ToList();
             var categoryBooksList = new List<CategoryBooksResponse>();
 
-            if (activeCategories.Any())
+            foreach (var category in activeCategories)
             {
                 var topCategoriesIds = activeCategories.Select(c => c.Id).ToList();
                 var topBooksForCategories = await _bookRepo.GetTopBooksByCategoriesAsync(topCategoriesIds, 5, ct);
 
-                foreach (var category in activeCategories)
+                if (booksInCategory.Any())
                 {
                     var booksInCategory = topBooksForCategories.Where(b => b.CategoryId == category.Id).ToList();
                     

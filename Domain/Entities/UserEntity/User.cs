@@ -46,10 +46,14 @@ namespace Domain.Entities.UserEntity
             BirthDate = birthDate;
             PasswordHash = hashPassword;
             CreatedAt = DateTime.UtcNow;
+            IsActive = false; // User starts inactive until email is verified via OTP
+        }
+
+        public void Activate()
+        {
             IsActive = true;
         }
 
-       
         public void UpdateUserPersonalInfo(
             string firstName,
             string lastName,

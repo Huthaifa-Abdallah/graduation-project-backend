@@ -36,7 +36,11 @@ namespace Application.User.LoginUser
             if (!isPasswordValid)
                 throw new UnauthorizedAccessException("Invalid email or password.");
 
-            // 3. User is valid! We generate the secure Session token
+            // 3. Block login if the account has not been activated via OTP yet
+            if (!user.IsActive)
+                throw new UnauthorizedAccessException("Your account is not activated yet. Please check your email and verify your account using the OTP code.");
+
+            // 4. User is valid and active! Generate the secure session token
             var token = _jwtProvider.GenerateToken(user);
 
             // 4. Return it exactly as planned!
