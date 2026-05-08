@@ -49,6 +49,15 @@ namespace Infrastructure.Repos
                                           r.Status == PublisherRequestStatus.Pending, ct);
         }
 
+        public Task<List<PublisherRequestEntity>> GetByAuthorProfileIdAsync(int authorProfileId, CancellationToken ct)
+        {
+            return _db.PublisherRequests
+                .Where(r => r.AuthorProfileId == authorProfileId)
+                .OrderByDescending(r => r.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
         public async Task AddAsync(PublisherRequestEntity request, CancellationToken ct)
         {
             await _db.PublisherRequests.AddAsync(request, ct);

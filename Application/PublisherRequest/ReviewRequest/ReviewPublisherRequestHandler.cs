@@ -51,10 +51,10 @@ namespace Application.PublisherRequest.ReviewRequest
                     ? NotificationType.PublisherRequestApproved
                     : NotificationType.PublisherRequestRejected;
 
-                var title = request.IsApproved ? "Publisher Request Approved! 🎉" : "Publisher Request Rejected";
+                var title = request.IsApproved ? "Request Approved! 🎉" : "Request Rejected";
                 var message = request.IsApproved
-                    ? "Congratulations! Your request to become a publisher has been approved."
-                    : $"Your publisher request was rejected. {request.AdminNotes ?? ""}";
+                    ? "Your request has been approved."
+                    : $"Your request was rejected. {request.AdminNotes ?? ""}";
 
                 var notification = new NotificationEntity(authorProfile.UserId, notificationType, title, message);
                 await _notificationRepo.AddAsync(notification, ct);

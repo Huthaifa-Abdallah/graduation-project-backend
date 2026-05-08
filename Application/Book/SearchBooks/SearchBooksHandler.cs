@@ -1,23 +1,28 @@
 using Application.Abstractions;
 using Application.Book.Common;
 using Application.Exceptions;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Application.Book.SearchBooks
 {
     public class SearchBooksHandler
     {
         private readonly IBookRepository _repo;
+        private readonly IDiscountRepository _discountRepo;
 
-        public SearchBooksHandler(IBookRepository repo)
+        public SearchBooksHandler(IBookRepository repo, IDiscountRepository discountRepo)
         {
             _repo = repo;
+            _discountRepo = discountRepo;
         }
 
         public async Task<PagedResponse<BookListResponse>> Handle(
             SearchBooksRequest request,
             CancellationToken ct)
         {
-            // ── Input normalisation & guard-rails ────────────────────────────
             var term = (request.SearchTerm ?? string.Empty).Trim();
 
             if (!string.IsNullOrEmpty(term) && term.Length < 2)
@@ -28,7 +33,6 @@ namespace Application.Book.SearchBooks
             var pageSize   = request.PageSize   > 0 ? request.PageSize   : 10;
             if (pageSize > 100) pageSize = 100;
 
-            // ── Delegate to the repository (single SQL round-trip) ───────────
             var (items, totalCount) = await _repo.SearchBooksAsync(
                 term, 
                 request.CategoryId, 
@@ -38,17 +42,27 @@ namespace Application.Book.SearchBooks
                 pageSize, 
                 ct);
 
-            // ── Project domain entities → response DTOs ──────────────────────
-            var bookResponses = items.Select(b => new BookListResponse(
-                b.Id,
-                b.Title,
-                $"{b.Author.User.FirstName} {b.Author.User.LastName}",
-                b.Category.Name,
-                b.TotalPages,
-                b.CoverImageUrl,
-                b.IsPublished,
-                b.ViewCount
-            )).ToList();
+            var bookResponses = new List<BookListResponse>();
+            foreach (var b in items)
+            {
+                var discount = await _discountRepo.GetActiveDiscountForBookAsync(b.Id, ct);
+                var effectivePrice = discount != null ? discount.CalculateEffectivePrice(b.Price) : b.Price;
+
+                bookResponses.Add(new BookListResponse(
+                    b.Id,
+                    b.Title,
+                    $"{b.Author.User.FirstName} {b.Author.User.LastName}",
+                    b.Category.Name,
+                    b.TotalPages,
+                    b.CoverImageUrl,
+                    b.IsPublished,
+                    b.ViewCount,
+                    b.Price,
+                    effectivePrice,
+                    discount?.Percentage,
+                    discount?.Type.ToString()
+                ));
+            }
 
             return new PagedResponse<BookListResponse>(bookResponses, totalCount, pageNumber, pageSize);
         }

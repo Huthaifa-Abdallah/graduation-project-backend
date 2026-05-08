@@ -63,7 +63,9 @@ namespace Application.Book.UpdateBook
                 totalPages: req.TotalPages,
                 coverImageUrl: req.CoverImageUrl?.Trim(),
                 languageId: req.LanguageId,
-                publishedYear: req.PublishedYear
+                publishedYear: req.PublishedYear,
+                price: req.Price,
+                license: req.License?.Trim()
             );
 
             _bookRepo.Update(book);

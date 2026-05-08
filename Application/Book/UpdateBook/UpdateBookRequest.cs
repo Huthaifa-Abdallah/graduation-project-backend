@@ -13,6 +13,8 @@ namespace Application.Book.UpdateBook
         int TotalPages,
         string? CoverImageUrl,
         int? LanguageId,
-        int? PublishedYear
+        int? PublishedYear,
+        decimal Price,
+        string? License
     );
 }

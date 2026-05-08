@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Domain.Entities.UserEntity;
 
 namespace Domain.Entities.Notification
@@ -9,7 +9,14 @@ namespace Domain.Entities.Notification
         StreakWarning = 1,
         BookPublished = 2,
         PublisherRequestApproved = 3,
-        PublisherRequestRejected = 4
+        PublisherRequestRejected = 4,
+        DiscountSubmitted = 5,
+        DiscountApproved = 6,
+        DiscountRejected = 7,
+        DiscountActivated = 8,
+        DiscountExpired = 9,
+        TokensDeducted = 10,
+        TokensRefunded = 11
     }
 
     public class Notification

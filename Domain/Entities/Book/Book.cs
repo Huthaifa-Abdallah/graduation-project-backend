@@ -12,6 +12,8 @@ namespace Domain.Entities.Book
         public string? Description { get; private set; }
         public int AuthorId { get; private set; }
         public int CategoryId { get; private set; }
+        public decimal Price { get; private set; }
+        public string? License { get; private set; }
 
         // Book Details
         public int TotalPages { get; private set; }
@@ -41,6 +43,7 @@ namespace Domain.Entities.Book
         public ICollection<Quote.Quote> Quotes { get; private set; } = new List<Quote.Quote>();
         public Language.Language? Language { get; private set; }
         public ICollection<BookReview.BookReview> Reviews { get; private set; } = new List<BookReview.BookReview>();
+        public ICollection<Discount.Discount> Discounts { get; private set; } = new List<Discount.Discount>();
 
         // EF Constructor
         private Book() { }
@@ -51,6 +54,8 @@ namespace Domain.Entities.Book
             int categoryId,
             int totalPages,
             string epubFileUrl,
+            decimal price,
+            string? license = null,
             string? description = null,
             string? coverImageUrl = null,
             int? languageId = null,
@@ -65,11 +70,16 @@ namespace Domain.Entities.Book
             if (totalPages <= 0)
                 throw new ArgumentException("Total pages must be positive", nameof(totalPages));
 
+            if (price < 0)
+                throw new ArgumentException("Price cannot be negative", nameof(price));
+
             Title = title;
             AuthorId = authorId;
             CategoryId = categoryId;
             TotalPages = totalPages;
             EpubFileUrl = epubFileUrl;
+            Price = price;
+            License = license;
             Description = description;
             CoverImageUrl = coverImageUrl;
             LanguageId = languageId;
@@ -91,13 +101,19 @@ namespace Domain.Entities.Book
             int totalPages,
             string? coverImageUrl,
             int? languageId,
-            int? publishedYear)
+            int? publishedYear,
+            decimal price,
+            string? license)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
 
             if (totalPages <= 0)
                 throw new ArgumentException("Total pages must be positive", nameof(totalPages));
+
+            if (price < 0)
+                throw new ArgumentException("Price cannot be negative", nameof(price));
+
 
             Title = title;
             Description = description;
@@ -106,6 +122,8 @@ namespace Domain.Entities.Book
             CoverImageUrl = coverImageUrl;
             LanguageId = languageId;
             PublishedYear = publishedYear;
+            Price = price;
+            License = license;
         }
 
         // 📚 Publishing
@@ -155,5 +173,6 @@ namespace Domain.Entities.Book
             RatingsCount--;
             AverageRating = RatingsCount == 0 ? 0 : TotalRatingScore / RatingsCount;
         }
+
     }
 }

@@ -44,6 +44,9 @@ namespace Infrastructure
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<IAppSettingRepository, AppSettingRepository>();
             services.AddScoped<IAvatarRepository, AvatarRepository>();
+            services.AddScoped<IDiscountRepository, DiscountRepository>();
+            services.AddScoped<IDiscountUsageRepository, DiscountUsageRepository>();
+            services.AddScoped<ITokenTransactionRepository, TokenTransactionRepository>();
 
             // Services (Security, Email, etc.)
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
@@ -53,6 +56,7 @@ namespace Infrastructure
 
             // Background Jobs
             services.AddHostedService<Infrastructure.BackgroundJobs.StreakMonitorService>();
+            services.AddHostedService<Infrastructure.BackgroundJobs.DiscountLifecycleService>();
 
             return services;
         }

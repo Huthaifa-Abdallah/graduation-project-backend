@@ -11,6 +11,8 @@ namespace Application.Book.CreateBook
         int CategoryId,
         int TotalPages,
         string EpubFileUrl,
+        decimal Price,
+        string? License = null,
         string? Description = null,
         string? CoverImageUrl = null,
         int? LanguageId = null,

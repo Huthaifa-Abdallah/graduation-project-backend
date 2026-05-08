@@ -66,6 +66,16 @@ namespace Infrastructure.Repos
             return (items, totalCount);
         }
 
+        public Task<List<ReadingSessionEntity>> GetByBookIdsAsync(List<int> bookIds, CancellationToken ct)
+        {
+            return _db.ReadingSessions
+                .Where(s => bookIds.Contains(s.BookId))
+                .Include(s => s.Book)
+                    .ThenInclude(b => b.Category)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _db.SaveChangesAsync(ct);

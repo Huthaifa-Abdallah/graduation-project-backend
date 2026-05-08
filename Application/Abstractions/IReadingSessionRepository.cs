@@ -12,6 +12,7 @@ namespace Application.Abstractions
         Task AddAsync(ReadingSessionEntity session, CancellationToken ct);
         void Update(ReadingSessionEntity session);
         Task<(List<ReadingSessionEntity> Items, int TotalCount)> GetPagedByReaderProfileIdAsync(int readerProfileId, int pageNumber, int pageSize, bool? completed, CancellationToken ct);
+        Task<List<ReadingSessionEntity>> GetByBookIdsAsync(List<int> bookIds, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
     }
 }

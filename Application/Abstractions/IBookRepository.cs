@@ -19,6 +19,7 @@ namespace Application.Abstractions
         Task<(List<BookEntity> Items, int TotalCount)> GetPagedBooksAsync(int? categoryId, bool includeUnpublished, int pageNumber, int pageSize, CancellationToken ct);
         Task<List<BookEntity>> GetPublishedAsync(CancellationToken ct);
         Task<List<BookEntity>> GetByAuthorIdAsync(int authorId, bool includeUnpublished, CancellationToken ct);
+        Task<List<BookEntity>> GetByAuthorIdWithReviewsAsync(int authorId, bool includeUnpublished, CancellationToken ct);
         Task<List<BookEntity>> GetByCategoryIdAsync(int categoryId, CancellationToken ct);
         Task<(List<BookEntity> Items, int TotalCount)> SearchBooksAsync(string searchTerm, int? categoryId, int? languageId, decimal? minimumRating, int pageNumber, int pageSize, CancellationToken ct);
         Task AddAsync(BookEntity book, CancellationToken ct);

@@ -8,5 +8,8 @@ namespace Application.Abstractions
     {
         /// <summary>Number of tokens awarded to a reader per hour of reading time.</summary>
         public const string TokensPerHour = "TokensPerHour";
+
+        /// <summary>Maximum discount percentage an author can apply.</summary>
+        public const string MaxDiscountPercentage = "MaxDiscountPercentage";
     }
 }

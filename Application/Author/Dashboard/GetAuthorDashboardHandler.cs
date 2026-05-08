@@ -1,5 +1,4 @@
 using Application.Abstractions;
-using Application.Admin.Dashboard;
 using Application.Exceptions;
 using Domain.Entities.UserEntity;
 using System.Linq;
@@ -28,7 +27,7 @@ namespace Application.Author.Dashboard
             }
 
             // Get all books for the author
-            var authorBooks = await _bookRepo.GetByAuthorIdAsync(user.AuthorProfile.Id, includeUnpublished: true, ct);
+            var authorBooks = await _bookRepo.GetByAuthorIdWithReviewsAsync(user.AuthorProfile.Id, includeUnpublished: true, ct);
 
             var publishedBooks = authorBooks.Where(b => b.IsPublished).ToList();
 
@@ -38,12 +37,14 @@ namespace Application.Author.Dashboard
 
             var performanceDtos = publishedBooks
                 .OrderByDescending(b => b.ViewCount)
-                .Select(b => new BookPerformanceDto(
+                .Select(b => new AuthorBookPerformanceDto(
                     b.Id,
                     b.Title,
                     b.ViewCount,
                     b.ReadCount,
-                    b.AverageRating
+                    b.AverageRating,
+                    b.RatingsCount,
+                    b.Reviews.Count(r => !string.IsNullOrWhiteSpace(r.ReviewText))
                 ))
                 .ToList();
 

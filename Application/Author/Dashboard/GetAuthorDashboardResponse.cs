@@ -1,4 +1,3 @@
-using Application.Admin.Dashboard;
 using System.Collections.Generic;
 
 namespace Application.Author.Dashboard
@@ -7,6 +6,6 @@ namespace Application.Author.Dashboard
         int TotalPublishedBooks,
         int TotalViewsAcrossAllBooks,
         int TotalReadsAcrossAllBooks,
-        List<BookPerformanceDto> BooksPerformance
+        List<AuthorBookPerformanceDto> BooksPerformance
     );
 }
