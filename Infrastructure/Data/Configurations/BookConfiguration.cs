@@ -91,6 +91,12 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(b => b.ReadCount);
             builder.HasIndex(b => b.LanguageId);
             builder.HasIndex(b => b.AverageRating); // Enable fast sorting by popular books
+            builder.HasIndex(b => b.PublishedAt);   // Newly-added books filter & sort
+            builder.HasIndex(b => b.CreatedAt);     // Paged books sort
+
+            // Composite index: covers Trending & Recommended queries
+            // (WHERE IsPublished = 1 ORDER BY ViewCount DESC)
+            builder.HasIndex(b => new { b.IsPublished, b.ViewCount });
         }
     }
 }

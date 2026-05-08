@@ -205,15 +205,21 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("IsPublished");
 
                     b.HasIndex("LanguageId");
+
+                    b.HasIndex("PublishedAt");
 
                     b.HasIndex("ReadCount");
 
                     b.HasIndex("Title");
 
                     b.HasIndex("ViewCount");
+
+                    b.HasIndex("IsPublished", "ViewCount");
 
                     b.ToTable("Books");
                 });

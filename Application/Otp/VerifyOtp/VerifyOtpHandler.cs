@@ -8,13 +8,17 @@ namespace Application.Otp.VerifyOtp
     public class VerifyOtpHandler
     {
         private readonly IOtpRepository _otpRepository;
+        private readonly IUserRepository _userRepository;
         private readonly IUnitOfWork _unitOfWork;
 
-        public VerifyOtpHandler(IOtpRepository otpRepository,
+        public VerifyOtpHandler(
+            IOtpRepository otpRepository,
+            IUserRepository userRepository,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _otpRepository = otpRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<VerifyOtpResponse> Handle(VerifyOtpRequest request, CancellationToken ct)
@@ -33,11 +37,23 @@ namespace Application.Otp.VerifyOtp
                 return new VerifyOtpResponse(false, "Invalid or expired code.");
             }
 
-            // 3. Mark it as used
+            // 3. Mark OTP as used
             otpCode.MarkAsUsed();
+
+            // 4. If this is an email verification OTP, activate the user account
+            if (request.Purpose == OtpPurpose.EmailVerification)
+            {
+                var user = await _userRepository.GetByEmailAsync(request.Email, ct);
+                if (user is not null)
+                {
+                    user.Activate();
+                    user.VerifyEmail();
+                }
+            }
+
             await _unitOfWork.SaveChangesAsync(ct);
 
-            // 4. Return success
+            // 5. Return success
             return new VerifyOtpResponse(true, "Code verified successfully! You may proceed.");
         }
     }

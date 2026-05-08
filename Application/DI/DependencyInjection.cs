@@ -52,6 +52,7 @@ using Application.Admin.Avatars.AddAvatar;
 using Application.Admin.Avatars.GetAllAvatars;
 using Application.Admin.Avatars.ToggleAvatar;
 using Application.Admin.Avatars.DeleteAvatar;
+using Application.Admin.ReadingSessions;
 
 namespace Application
 {
@@ -151,6 +152,9 @@ namespace Application
             // Admin Settings Handlers
             services.AddScoped<GetAppSettingsHandler>();
             services.AddScoped<UpdateAppSettingHandler>();
+
+            // Admin Reading Sessions
+            services.AddScoped<GetUserSessionsHandler>();
             
             // New PublisherRequest Handlers
             services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();

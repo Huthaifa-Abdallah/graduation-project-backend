@@ -9,56 +9,45 @@ namespace Application.Book.HomePage
 {
     public class GetHomePageHandler
     {
-        private readonly IBookRepository _bookRepo;
-        private readonly ICategoryRepository _categoryRepo;
+        private readonly IHomePageQueryService _queryService;
 
-        public GetHomePageHandler(IBookRepository bookRepo, ICategoryRepository categoryRepo)
+        public GetHomePageHandler(IHomePageQueryService queryService)
         {
-            _bookRepo = bookRepo;
-            _categoryRepo = categoryRepo;
+            _queryService = queryService;
         }
 
         public async Task<HomePageResponse> Handle(CancellationToken ct)
         {
-            // 1. جلب البيانات بالتتابع (Sequentially) لتجنب مشكلة الـ DbContext Threading 🚀
-            var trendingBooks = await _bookRepo.GetTrendingBooksAsync(10, ct);
-            var newlyAddedBooks = await _bookRepo.GetNewlyAddedBooksAsync(7, 10, ct);
-            var recommendedBooks = await _bookRepo.GetRecommendedBooksAsync(10, ct);
-            var categories = await _categoryRepo.GetAllAsync(true, ct);
+            // 1. Fetch all home-page data in parallel via the query service 🚀
+            var data = await _queryService.GetHomePageDataAsync(ct);
 
-            // 2. معالجة بيانات الأقسام (بنجيب أعلى 5 أقسام، ولكل قسم بنجيب أعلى 5 كتب)
-            var activeCategories = categories.Where(c => c.IsActive).Take(5).ToList();
+            // 2. Process category data (top 5 active categories, top 5 books each)
+            var activeCategories = data.Categories.Where(c => c.IsActive).Take(5).ToList();
             var categoryBooksList = new List<CategoryBooksResponse>();
 
-            if (activeCategories.Any())
+            foreach (var category in activeCategories)
             {
-                var topCategoriesIds = activeCategories.Select(c => c.Id).ToList();
-                
-                // جلب كل الكتب للأقسام المطلوبة دفعة واحدة (حل مشكلة N+1 Query)
-                var topBooksForCategories = await _bookRepo.GetTopBooksByCategoriesAsync(topCategoriesIds, 5, ct);
+                var booksInCategory = data.TopBooksForCategories
+                    .Where(b => b.CategoryId == category.Id)
+                    .ToList();
 
-                foreach (var category in activeCategories)
+                if (booksInCategory.Any())
                 {
-                    var booksInCategory = topBooksForCategories.Where(b => b.CategoryId == category.Id).ToList();
-                    
-                    if (booksInCategory.Any())
-                    {
-                        var topBooks = booksInCategory.Select(MapToResponse).ToList();
-                        categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, topBooks));
-                    }
+                    var topBooks = booksInCategory.Select(MapToResponse).ToList();
+                    categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, topBooks));
                 }
             }
 
-            // 3. بناء الرد النهائي
+            // 3. Build the final response
             return new HomePageResponse(
-                TrendingBooks: trendingBooks.Select(MapToResponse).ToList(),
-                RecommendedBooks: recommendedBooks.Select(MapToResponse).ToList(),
-                NewlyAddedBooks: newlyAddedBooks.Select(MapToResponse).ToList(),
+                TrendingBooks: data.TrendingBooks.Select(MapToResponse).ToList(),
+                RecommendedBooks: data.RecommendedBooks.Select(MapToResponse).ToList(),
+                NewlyAddedBooks: data.NewlyAddedBooks.Select(MapToResponse).ToList(),
                 Categories: categoryBooksList
             );
         }
 
-        // Helper Method عشان ما نكرر كود الـ Mapping
+        // Helper Method for mapping
         private static BookListResponse MapToResponse(Domain.Entities.Book.Book book)
         {
             return new BookListResponse(
@@ -67,7 +56,7 @@ namespace Application.Book.HomePage
                 AuthorName: $"{book.Author.User.FirstName} {book.Author.User.LastName}",
                 CategoryName: book.Category.Name,
                 TotalPages: book.TotalPages,
-                CoverImageUrl: book.CoverImageUrl, 
+                CoverImageUrl: book.CoverImageUrl,
                 IsPublished: book.IsPublished,
                 ViewCount: book.ViewCount
             );
