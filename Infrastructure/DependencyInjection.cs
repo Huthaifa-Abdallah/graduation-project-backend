@@ -18,6 +18,12 @@ namespace Infrastructure
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
+            // DbContext Factory – allows creating short-lived DbContext instances
+            // for parallel query execution (e.g. Home Page handler)
+            services.AddDbContextFactory<ApplicationDbContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")),
+                ServiceLifetime.Scoped);
+
             // Unit of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -43,6 +49,7 @@ namespace Infrastructure
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IHomePageQueryService, HomePageQueryService>();
 
             // Background Jobs
             services.AddHostedService<Infrastructure.BackgroundJobs.StreakMonitorService>();

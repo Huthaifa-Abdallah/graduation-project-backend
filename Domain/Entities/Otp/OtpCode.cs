@@ -29,7 +29,7 @@ namespace Domain.Entities.Otp
             Purpose = purpose;
             NewEmail = newEmail;
             CreatedAt = DateTime.UtcNow;
-            ExpiresAt = DateTime.UtcNow.AddMinutes(1); // Standard 1-minute expiry
+            ExpiresAt = DateTime.UtcNow.AddMinutes(10); // 10-minute expiry (industry standard)
             IsUsed = false;
         }
 

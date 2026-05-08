@@ -88,8 +88,8 @@ namespace Application.User.Create_User
             await _unitOfWork.SaveChangesAsync(ct);
 
 
-            // 🆕 Send OTP for Email Verification (TEMPORARILY DISABLED)
-            // await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);
+            // Send OTP for Email Verification — activates the user upon success
+            await _sendOtpHandler.Handle(new SendOtpRequest(user.Email, OtpPurpose.EmailVerification), ct);
 
             return new CreateUserResponse(user.Id);
         }

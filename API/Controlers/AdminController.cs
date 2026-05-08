@@ -1,5 +1,6 @@
 using Application.Admin.Dashboard;
 using Application.Admin.Settings;
+using Application.Admin.ReadingSessions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
@@ -48,5 +49,24 @@ namespace API.Controllers
             var result = await handler.Handle(key, request, ct);
             return Ok(result);
         }
+
+        /// <summary>
+        /// Get reading sessions for a specific user.
+        /// GET /api/admin/users/{userId}/reading-sessions?pageNumber=1&amp;pageSize=10&amp;completed=false
+        /// </summary>
+        [HttpGet("users/{userId}/reading-sessions")]
+        public async Task<IActionResult> GetUserReadingSessions(
+            int userId,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] bool? completed = null,
+            [FromServices] GetUserSessionsHandler handler = null!,
+            CancellationToken ct = default)
+        {
+            var request = new GetUserSessionsRequest(userId, pageNumber, pageSize, completed);
+            var result = await handler.Handle(request, ct);
+            return Ok(result);
+        }
     }
 }
+
