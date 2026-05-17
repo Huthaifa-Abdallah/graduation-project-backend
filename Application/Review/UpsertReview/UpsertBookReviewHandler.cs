@@ -56,7 +56,7 @@ namespace Application.Review.UpsertReview
             {
                 // Update
                 var oldRating = existingReview.Rating;
-                existingReview.UpdateReview(request.Rating, request.ReviewText);
+                existingReview.UpdateReview(request.Rating);
                 
                 // Update Book Rating Stats
                 book.UpdateRating(oldRating, request.Rating);
@@ -66,7 +66,7 @@ namespace Application.Review.UpsertReview
             else
             {
                 // Insert
-                review = new BookReview(reader.Id, request.BookId, request.Rating, request.ReviewText);
+                review = new BookReview(reader.Id, request.BookId, request.Rating);
                 
                 // Update Book Rating Stats
                 book.AddRating(request.Rating);
@@ -83,7 +83,6 @@ namespace Application.Review.UpsertReview
                 review.ReaderProfileId,
                 readerName,
                 review.Rating,
-                review.ReviewText,
                 review.CreatedAt,
                 review.UpdatedAt
             );

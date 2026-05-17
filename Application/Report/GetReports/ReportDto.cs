@@ -6,11 +6,13 @@ namespace Application.Report.GetReports
     public record ReportDto(
         int Id,
         string ReporterName,
-        string Reason,
-        ReportTargetType TargetType,
-        int TargetId,
-        ReportStatus Status,
+        string ReporterRole,
+        string? Reason,
+        string? CustomReason,
+        string? Description,
+        string Status,
+        string? AdminFeedback,
         DateTime CreatedAt,
-        string? AdminNote
+        DateTime? UpdatedAt
     );
 }

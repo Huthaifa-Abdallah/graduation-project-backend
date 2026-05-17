@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace API.Controllers
 {
     [ApiController]
-    [Route("api/books/{bookId}/reviews")]
+    [Route("api/books/{bookId}/ratings")]
     public class BookReviewsController : ControllerBase
     {
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -19,7 +19,6 @@ namespace API.Controllers
         public class UpsertReviewDto
         {
             public decimal Rating { get; set; }
-            public string? ReviewText { get; set; }
         }
 
         [HttpPost]
@@ -29,7 +28,7 @@ namespace API.Controllers
             [FromServices] UpsertBookReviewHandler handler,
             CancellationToken ct)
         {
-            var request = new UpsertBookReviewRequest(UserId, bookId, dto.Rating, dto.ReviewText);
+            var request = new UpsertBookReviewRequest(UserId, bookId, dto.Rating);
             var result = await handler.Handle(request, ct);
             return Ok(result);
         }

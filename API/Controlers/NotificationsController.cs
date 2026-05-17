@@ -1,5 +1,6 @@
 using Application.Notification.GetMyNotifications;
 using Application.Notification.MarkAllAsRead;
+using Application.Notification.MarkOneAsRead;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,6 +30,21 @@ namespace API.Controllers
             CancellationToken ct)
         {
             await handler.Handle(userId, ct);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// Mark a single notification as read by its ID.
+        /// PATCH api/notifications/user/{userId}/{notificationId}/mark-read
+        /// </summary>
+        [HttpPatch("user/{userId}/{notificationId}/mark-read")]
+        public async Task<IActionResult> MarkOneAsRead(
+            int userId,
+            int notificationId,
+            [FromServices] MarkNotificationAsReadHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(userId, notificationId, ct);
             return NoContent();
         }
     }

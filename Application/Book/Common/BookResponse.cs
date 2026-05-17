@@ -29,6 +29,7 @@ namespace Application.Book.Common
         decimal Price,
         decimal EffectivePrice,
         string? License,
+        int TextualReviewCount,
         BookDiscountInfo? ActiveDiscount
     );
 

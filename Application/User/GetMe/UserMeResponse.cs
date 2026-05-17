@@ -27,7 +27,7 @@ namespace Application.User.GetMe
         string Level,
         int BooksRead,
         int StreakDays,
-        int Cubes,
+        int Tokens,
         string? AvatarImageUrl,
         int DailyGoal
     );

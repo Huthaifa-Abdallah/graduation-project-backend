@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace API
 {
@@ -30,6 +32,7 @@ namespace API
             builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
+                    options.SaveToken = true;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuerSigningKey = true,
@@ -40,6 +43,34 @@ namespace API
                         ValidAudience = builder.Configuration["Jwt:Audience"],
                         ValidateLifetime = true,
                         ClockSkew = TimeSpan.Zero
+                    };
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = async context =>
+                        {
+                            string? rawToken = null;
+                            
+                            if (context.SecurityToken is JwtSecurityToken jwtToken)
+                            {
+                                rawToken = jwtToken.RawData;
+                            }
+                            else if (context.SecurityToken is JsonWebToken jsonToken)
+                            {
+                                rawToken = jsonToken.EncodedToken;
+                            }
+
+                            if (!string.IsNullOrEmpty(rawToken))
+                            {
+                                var repo = context.HttpContext.RequestServices.GetRequiredService<Application.Abstractions.IBlacklistedTokenRepository>();
+                                var isBlacklisted = await repo.IsBlacklistedAsync(rawToken);
+                                
+                                if (isBlacklisted)
+                                {
+                                    context.Fail("This token has been deactivated (logged out).");
+                                }
+                            }
+                        }
                     };
                 });
 

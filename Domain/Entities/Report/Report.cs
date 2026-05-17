@@ -2,24 +2,25 @@ using System;
 
 namespace Domain.Entities.Report
 {
-    /// <summary>What the report targets — a Book or a BookReview.</summary>
-    public enum ReportTargetType : byte
+    /// <summary>Who submitted the report — detected from JWT role claim.</summary>
+    public enum ReporterRole : byte
     {
-        Book   = 0,
-        Review = 1
+        Reader = 0,
+        Author = 1
     }
 
-    /// <summary>Lifecycle of a report tracked by the admin team.</summary>
+    /// <summary>Lifecycle status of a report ticket.</summary>
     public enum ReportStatus : byte
     {
-        Pending  = 0,
-        Reviewed = 1,
-        Resolved = 2,
-        Rejected = 3
+        Waiting  = 0,
+        InReview = 1,
+        Done     = 2,
+        Canceled = 3
     }
 
     /// <summary>
-    /// A formal complaint submitted by any authenticated user against a Book or a BookReview.
+    /// A formal complaint/ticket submitted by a Reader or Author.
+    /// Reason is chosen from the admin-managed ReportReason dropdown.
     /// </summary>
     public class Report
     {
@@ -27,61 +28,82 @@ namespace Domain.Entities.Report
 
         // Who reported
         public int ReporterUserId { get; private set; }
+        public ReporterRole ReporterRole { get; private set; }
 
-        // What was reported
-        public ReportTargetType TargetType { get; private set; }
+        // Reason — FK to admin-managed dropdown, null if "Other" was selected
+        public int? ReasonId { get; private set; }
 
-        /// <summary>BookId when TargetType == Book; BookReview.Id when TargetType == Review.</summary>
-        public int TargetId { get; private set; }
+        /// <summary>Filled in only when the reporter selects "Other".</summary>
+        public string? CustomReason { get; private set; }
 
-        public string Reason { get; private set; } = default!;
-        public ReportStatus Status { get; private set; } = ReportStatus.Pending;
+        /// <summary>Optional free-text description / body of the report.</summary>
+        public string? Description { get; private set; }
+
+        public ReportStatus Status { get; private set; } = ReportStatus.Waiting;
 
         public DateTime CreatedAt { get; private set; }
-        public DateTime? ResolvedAt { get; private set; }
+        public DateTime? UpdatedAt { get; private set; }
 
-        /// <summary>Optional note left by an admin when resolving/rejecting.</summary>
-        public string? AdminNote { get; private set; }
+        /// <summary>Admin's reply / feedback shown to the reporter in their panel.</summary>
+        public string? AdminFeedback { get; private set; }
 
         // Navigation Properties
         public UserEntity.User Reporter { get; private set; } = default!;
+        public ReportReason? Reason { get; private set; }
 
         // EF Constructor
         private Report() { }
 
-        public Report(int reporterUserId, ReportTargetType targetType, int targetId, string reason)
+        public Report(
+            int reporterUserId,
+            ReporterRole reporterRole,
+            int? reasonId,
+            string? customReason,
+            string? description)
         {
-            if (string.IsNullOrWhiteSpace(reason))
-                throw new ArgumentException("Report reason is required.", nameof(reason));
+            if (reasonId is null && string.IsNullOrWhiteSpace(customReason))
+                throw new ArgumentException("Either a ReasonId or a CustomReason is required.");
 
-            if (reason.Length > 1000)
-                throw new ArgumentException("Report reason must not exceed 1000 characters.", nameof(reason));
+            if (customReason?.Length > 500)
+                throw new ArgumentException("Custom reason must not exceed 500 characters.");
+
+            if (description?.Length > 2000)
+                throw new ArgumentException("Description must not exceed 2000 characters.");
 
             ReporterUserId = reporterUserId;
-            TargetType     = targetType;
-            TargetId       = targetId;
-            Reason         = reason.Trim();
-            Status         = ReportStatus.Pending;
+            ReporterRole   = reporterRole;
+            ReasonId       = reasonId;
+            CustomReason   = customReason?.Trim();
+            Description    = description?.Trim();
+            Status         = ReportStatus.Waiting;
             CreatedAt      = DateTime.UtcNow;
         }
 
-        public void Resolve(string? adminNote = null)
+        public void MarkInReview()
         {
-            Status      = ReportStatus.Resolved;
-            ResolvedAt  = DateTime.UtcNow;
-            AdminNote   = adminNote;
+            Status    = ReportStatus.InReview;
+            UpdatedAt = DateTime.UtcNow;
         }
 
-        public void Reject(string? adminNote = null)
+        public void MarkDone(string? adminFeedback = null)
         {
-            Status      = ReportStatus.Rejected;
-            ResolvedAt  = DateTime.UtcNow;
-            AdminNote   = adminNote;
+            Status        = ReportStatus.Done;
+            UpdatedAt     = DateTime.UtcNow;
+            AdminFeedback = adminFeedback?.Trim();
         }
 
-        public void MarkAsReviewed()
+        public void Cancel(string? adminFeedback = null)
         {
-            Status = ReportStatus.Reviewed;
+            Status        = ReportStatus.Canceled;
+            UpdatedAt     = DateTime.UtcNow;
+            AdminFeedback = adminFeedback?.Trim();
+        }
+
+        /// <summary>Admin updates feedback only (without changing status).</summary>
+        public void SetAdminFeedback(string? feedback)
+        {
+            AdminFeedback = feedback?.Trim();
+            UpdatedAt     = DateTime.UtcNow;
         }
     }
 }

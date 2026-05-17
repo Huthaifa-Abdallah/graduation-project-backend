@@ -26,6 +26,7 @@ using Application.User.GetMe;
 using Application.User.ForgotPassword;
 using Application.User.ResetPassword;
 using Application.User.EditProfile;
+using Application.User.LogoutUser;
 using Application.User.GetReaderProfile;
 using Application.Otp.SendOtp;
 using Application.Otp.VerifyOtp;
@@ -35,6 +36,7 @@ using Application.Quote.GetMyQuotes;
 using Application.Quote.DeleteQuote;
 using Application.Notification.GetMyNotifications;
 using Application.Notification.MarkAllAsRead;
+using Application.Notification.MarkOneAsRead;
 using Application.PublisherRequest.SubmitRequest;
 using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.GetAllRequests;
@@ -64,6 +66,11 @@ using Application.Discount.ApplyTokenDiscount;
 using Application.Discount.CancelTokenDiscount;
 using Application.Discount.CompleteDiscountPurchase;
 using Application.Discount.GetBookDiscount;
+using Application.AI.ChatWithOwl;
+using Application.Report.GetMyReports;
+using Application.Report.GetReportReasons;
+using Application.Report.GetReportById;
+using Application.Admin.ReportReasons;
 
 namespace Application
 {
@@ -84,6 +91,7 @@ namespace Application
             services.AddScoped<ResetPasswordHandler>();
             services.AddScoped<EditProfileHandler>();
             services.AddScoped<GetReaderProfileHandler>();
+            services.AddScoped<LogoutUserHandler>();
 
             // Category Handlers
             services.AddScoped<CreateCategoryHandler>();
@@ -119,6 +127,7 @@ namespace Application
             // Notification Handlers
             services.AddScoped<GetMyNotificationsHandler>();
             services.AddScoped<MarkAllNotificationsAsReadHandler>();
+            services.AddScoped<MarkNotificationAsReadHandler>();
 
             // PublisherRequest Handlers
             services.AddScoped<SubmitPublisherRequestHandler>();
@@ -181,6 +190,26 @@ namespace Application
             services.AddScoped<CancelTokenDiscountHandler>();
             services.AddScoped<CompleteDiscountPurchaseHandler>();
             services.AddScoped<GetBookDiscountHandler>();
+
+            // AI Chat Handlers
+            services.AddScoped<ChatWithOwlHandler>();
+
+            // Report Reason Handlers (public + admin)
+            services.AddScoped<GetReportReasonsHandler>();
+            services.AddScoped<GetMyReportsHandler>();
+            services.AddScoped<GetReportByIdHandler>();
+            services.AddScoped<GetAllReasonsHandler>();
+            services.AddScoped<AddReasonHandler>();
+            services.AddScoped<EditReasonHandler>();
+            services.AddScoped<DeleteReasonHandler>();
+            services.AddScoped<ToggleReasonHandler>();
+
+            // Book Comments
+            services.AddScoped<Application.BookComment.GetBookComments.GetBookCommentsHandler>();
+            services.AddScoped<Application.BookComment.SubmitComment.SubmitCommentHandler>();
+            services.AddScoped<Application.BookComment.EditComment.EditCommentHandler>();
+            services.AddScoped<Application.BookComment.DeleteComment.DeleteCommentHandler>();
+            services.AddScoped<Application.BookComment.VoteOnComment.VoteOnCommentHandler>();
 
             return services;
         }

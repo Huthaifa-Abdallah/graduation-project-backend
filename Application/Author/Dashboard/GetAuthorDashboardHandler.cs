@@ -11,11 +11,13 @@ namespace Application.Author.Dashboard
     {
         private readonly IUserRepository _userRepo;
         private readonly IBookRepository _bookRepo;
+        private readonly IBookCommentRepository _commentRepo;
 
-        public GetAuthorDashboardHandler(IUserRepository userRepo, IBookRepository bookRepo)
+        public GetAuthorDashboardHandler(IUserRepository userRepo, IBookRepository bookRepo, IBookCommentRepository commentRepo)
         {
             _userRepo = userRepo;
             _bookRepo = bookRepo;
+            _commentRepo = commentRepo;
         }
 
         public async Task<GetAuthorDashboardResponse> Handle(int userId, CancellationToken ct)
@@ -35,18 +37,20 @@ namespace Application.Author.Dashboard
             var totalViews = publishedBooks.Sum(b => b.ViewCount);
             var totalReads = publishedBooks.Sum(b => b.ReadCount);
 
-            var performanceDtos = publishedBooks
-                .OrderByDescending(b => b.ViewCount)
-                .Select(b => new AuthorBookPerformanceDto(
+            var performanceDtos = new System.Collections.Generic.List<AuthorBookPerformanceDto>();
+            foreach (var b in publishedBooks.OrderByDescending(x => x.ViewCount))
+            {
+                var commentCount = await _commentRepo.GetTotalCountByBookIdAsync(b.Id, ct);
+                performanceDtos.Add(new AuthorBookPerformanceDto(
                     b.Id,
                     b.Title,
                     b.ViewCount,
                     b.ReadCount,
                     b.AverageRating,
                     b.RatingsCount,
-                    b.Reviews.Count(r => !string.IsNullOrWhiteSpace(r.ReviewText))
-                ))
-                .ToList();
+                    commentCount
+                ));
+            }
 
             return new GetAuthorDashboardResponse(
                 TotalPublishedBooks: totalPublished,

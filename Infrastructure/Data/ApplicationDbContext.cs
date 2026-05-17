@@ -45,11 +45,16 @@ namespace Infrastructure.Data
         public DbSet<Domain.Entities.BookReview.BookReview> BookReviews => Set<Domain.Entities.BookReview.BookReview>();
         public DbSet<Domain.Entities.Language.Language> Languages => Set<Domain.Entities.Language.Language>();
         public DbSet<Domain.Entities.Report.Report> Reports => Set<Domain.Entities.Report.Report>();
+        public DbSet<Domain.Entities.Report.ReportReason> ReportReasons => Set<Domain.Entities.Report.ReportReason>();
         public DbSet<Domain.Entities.AppSetting.AppSetting> AppSettings => Set<Domain.Entities.AppSetting.AppSetting>();
         public DbSet<Domain.Entities.Avatar.Avatar> Avatars => Set<Domain.Entities.Avatar.Avatar>();
         public DbSet<DiscountEntity> Discounts => Set<DiscountEntity>();
         public DbSet<DiscountUsage> DiscountUsages => Set<DiscountUsage>();
         public DbSet<TokenTransaction> TokenTransactions => Set<TokenTransaction>();
+        public DbSet<Domain.Entities.BookComment.BookComment> BookComments => Set<Domain.Entities.BookComment.BookComment>();
+        public DbSet<Domain.Entities.BookComment.CommentVote> CommentVotes => Set<Domain.Entities.BookComment.CommentVote>();
+        public DbSet<BlacklistedToken> BlacklistedTokens => Set<BlacklistedToken>();
+        
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }

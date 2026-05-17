@@ -1,0 +1,17 @@
+using System;
+
+namespace Application.BookComment.Common
+{
+    public record CommentResponse(
+        int Id,
+        int BookId,
+        int ReaderProfileId,
+        string ReaderName,
+        string Body,
+        DateTime CreatedAt,
+        DateTime? UpdatedAt,
+        int UpvoteCount,
+        int DownvoteCount,
+        byte? CurrentUserVote // 0 = Upvote, 1 = Downvote, null = none
+    );
+}

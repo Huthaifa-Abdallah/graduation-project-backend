@@ -1,7 +1,6 @@
 using Application.Abstractions;
 using Application.Exceptions;
-using System.Threading;
-using System.Threading.Tasks;
+using Domain.Entities.Report;
 
 namespace Application.Report.SubmitReport
 {
@@ -12,27 +11,28 @@ namespace Application.Report.SubmitReport
 
         public SubmitReportHandler(IReportRepository repo, IUnitOfWork unitOfWork)
         {
-            _repo = repo;
-            _unitOfWork = unitOfWork;
+            _repo        = repo;
+            _unitOfWork  = unitOfWork;
         }
 
-        public async Task Handle(int reporterUserId, SubmitReportRequest request, CancellationToken ct)
+        /// <param name="reporterUserId">Extracted from JWT in the controller.</param>
+        /// <param name="userRole">The JWT role claim ("Reader" or "Author") — used to set ReporterRole.</param>
+        public async Task Handle(int reporterUserId, string userRole, SubmitReportRequest request, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(request.Reason))
-                throw new ValidationException("Report reason is required.");
+            if (request.ReasonId is null && string.IsNullOrWhiteSpace(request.CustomReason))
+                throw new ValidationException("Either a ReasonId or a CustomReason is required.");
 
-            if (request.Reason.Length > 1000)
-                throw new ValidationException("Report reason must not exceed 1000 characters.");
-
-            // Optionally, we could validate if the TargetId actually exists (Book or Review),
-            // but the domain entity creates the report. A more robust implementation would check
-            // existence via _bookRepo or _reviewRepo.
+            // Detect reporter role from JWT claim
+            var reporterRole = userRole.Equals("Author", StringComparison.OrdinalIgnoreCase)
+                ? ReporterRole.Author
+                : ReporterRole.Reader;
 
             var report = new Domain.Entities.Report.Report(
                 reporterUserId: reporterUserId,
-                targetType: request.TargetType,
-                targetId: request.TargetId,
-                reason: request.Reason
+                reporterRole:   reporterRole,
+                reasonId:       request.ReasonId,
+                customReason:   request.CustomReason,
+                description:    request.Description
             );
 
             await _repo.AddAsync(report, ct);

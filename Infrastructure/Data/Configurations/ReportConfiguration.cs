@@ -8,48 +8,48 @@ namespace Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Report> builder)
         {
-            // Primary Key
             builder.HasKey(r => r.Id);
 
-            // Foreign Key to User (Reporter)
+            // Reporter FK
             builder.HasOne(r => r.Reporter)
                 .WithMany()
                 .HasForeignKey(r => r.ReporterUserId)
-                .OnDelete(DeleteBehavior.Restrict); // Keep reports even if user is soft-deleted
+                .OnDelete(DeleteBehavior.Restrict);
 
-            // Properties
-            builder.Property(r => r.Reason)
-                .HasMaxLength(1000)
-                .IsRequired();
-
-            builder.Property(r => r.TargetType)
-                .IsRequired();
-
-            builder.Property(r => r.TargetId)
-                .IsRequired();
-
-            builder.Property(r => r.Status)
-                .HasDefaultValue(ReportStatus.Pending)
-                .IsRequired();
-
-            builder.Property(r => r.CreatedAt)
-                .IsRequired();
-
-            builder.Property(r => r.ResolvedAt)
+            // Reason FK — optional (null when "Other" selected)
+            builder.HasOne(r => r.Reason)
+                .WithMany()
+                .HasForeignKey(r => r.ReasonId)
+                .OnDelete(DeleteBehavior.SetNull)
                 .IsRequired(false);
 
-            builder.Property(r => r.AdminNote)
+            // Properties
+            builder.Property(r => r.ReporterRole).IsRequired();
+
+            builder.Property(r => r.CustomReason)
                 .HasMaxLength(500)
                 .IsRequired(false);
 
-            // Indexes — admin dashboards query by status and type constantly
+            builder.Property(r => r.Description)
+                .HasMaxLength(2000)
+                .IsRequired(false);
+
+            builder.Property(r => r.Status)
+                .HasDefaultValue(ReportStatus.Waiting)
+                .IsRequired();
+
+            builder.Property(r => r.AdminFeedback)
+                .HasMaxLength(1000)
+                .IsRequired(false);
+
+            builder.Property(r => r.CreatedAt).IsRequired();
+            builder.Property(r => r.UpdatedAt).IsRequired(false);
+
+            // Indexes
             builder.HasIndex(r => r.Status);
-            builder.HasIndex(r => r.TargetType);
+            builder.HasIndex(r => r.ReporterRole);
             builder.HasIndex(r => r.ReporterUserId);
             builder.HasIndex(r => r.CreatedAt);
-
-            // Composite: find all reports for a specific target fast
-            builder.HasIndex(r => new { r.TargetType, r.TargetId });
         }
     }
 }

@@ -8,6 +8,7 @@ using Infrastructure.Services;
 using Application.Abstractions;
 using Application.Security;
 
+
 namespace Infrastructure
 {
     public static class DependencyInjection
@@ -44,15 +45,25 @@ namespace Infrastructure
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<IAppSettingRepository, AppSettingRepository>();
             services.AddScoped<IAvatarRepository, AvatarRepository>();
+            services.AddScoped<IReportReasonRepository, ReportReasonRepository>();
             services.AddScoped<IDiscountRepository, DiscountRepository>();
             services.AddScoped<IDiscountUsageRepository, DiscountUsageRepository>();
             services.AddScoped<ITokenTransactionRepository, TokenTransactionRepository>();
-
+            services.AddScoped<IBookCommentRepository, BookCommentRepository>();
+            services.AddScoped<ICommentVoteRepository, CommentVoteRepository>();
+            services.AddScoped<IBlacklistedTokenRepository, BlacklistedTokenRepository>();
             // Services (Security, Email, etc.)
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
             services.AddScoped<IJwtProvider, JwtProvider>();
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IHomePageQueryService, HomePageQueryService>();
+
+            // AI Chat Service (Gemini)
+            services.AddHttpClient("Gemini", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IAiChatService, GeminiService>();
 
             // Background Jobs
             services.AddHostedService<Infrastructure.BackgroundJobs.StreakMonitorService>();

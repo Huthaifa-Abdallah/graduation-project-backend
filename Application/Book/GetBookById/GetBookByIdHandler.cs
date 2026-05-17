@@ -12,15 +12,18 @@ namespace Application.Book.GetBookById
     {
         private readonly IBookRepository _repo;
         private readonly IDiscountRepository _discountRepo;
+        private readonly IBookCommentRepository _commentRepo;
         private readonly IUnitOfWork _unitOfWork;
 
         public GetBookByIdHandler(IBookRepository repo,
             IDiscountRepository discountRepo,
+            IBookCommentRepository commentRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _repo = repo;
             _discountRepo = discountRepo;
+            _commentRepo = commentRepo;
         }
 
         public async Task<BookResponse> Handle(int bookId, bool incrementViewCount, bool includeUnpublished, CancellationToken ct)
@@ -59,6 +62,8 @@ namespace Application.Book.GetBookById
                 );
             }
 
+            var commentCount = await _commentRepo.GetTotalCountByBookIdAsync(bookId, ct);
+
             return new BookResponse(
                 book.Id,
                 book.Title,
@@ -81,6 +86,7 @@ namespace Application.Book.GetBookById
                 book.Price,
                 effectivePrice,
                 book.License,
+                commentCount,
                 discountInfo
             );
         }

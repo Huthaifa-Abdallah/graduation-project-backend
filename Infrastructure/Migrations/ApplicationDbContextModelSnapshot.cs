@@ -230,6 +230,70 @@ namespace Infrastructure.Migrations
                     b.ToTable("Books");
                 });
 
+            modelBuilder.Entity("Domain.Entities.BookComment.BookComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("ReaderProfileId");
+
+                    b.ToTable("BookComments");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookComment.CommentVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CommentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("VoteType")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReaderProfileId");
+
+                    b.HasIndex("CommentId", "ReaderProfileId")
+                        .IsUnique();
+
+                    b.ToTable("CommentVotes");
+                });
+
             modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
                 {
                     b.Property<int>("Id")
@@ -249,10 +313,6 @@ namespace Infrastructure.Migrations
 
                     b.Property<int>("ReaderProfileId")
                         .HasColumnType("int");
-
-                    b.Property<string>("ReviewText")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -758,48 +818,222 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AdminNote")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                    b.Property<string>("AdminFeedback")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                    b.Property<string>("CustomReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("ReasonId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("ReporterRole")
+                        .HasColumnType("tinyint");
 
                     b.Property<int>("ReporterUserId")
                         .HasColumnType("int");
-
-                    b.Property<DateTime?>("ResolvedAt")
-                        .HasColumnType("datetime2");
 
                     b.Property<byte>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("tinyint")
                         .HasDefaultValue((byte)0);
 
-                    b.Property<int>("TargetId")
-                        .HasColumnType("int");
-
-                    b.Property<byte>("TargetType")
-                        .HasColumnType("tinyint");
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt");
 
+                    b.HasIndex("ReasonId");
+
+                    b.HasIndex("ReporterRole");
+
                     b.HasIndex("ReporterUserId");
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("TargetType");
-
-                    b.HasIndex("TargetType", "TargetId");
-
                     b.ToTable("Reports");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Report.ReportReason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("AppliesTo")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsSystemDefault")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppliesTo");
+
+                    b.HasIndex("IsActive");
+
+                    b.ToTable("ReportReasons");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 1, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Inappropriate / Offensive Content"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 2, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Spam or Fake Information"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 3, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Copyright Violation"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 4, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Misleading Description"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 5, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Incorrect Category or Language"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AppliesTo = (byte)0,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 6, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "AI Response Was Harmful or Wrong"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AppliesTo = (byte)1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 7, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Plagiarism"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AppliesTo = (byte)1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 8, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Fake Reviews or Manipulation"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AppliesTo = (byte)1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 9, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Abusive Reader Behavior"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AppliesTo = (byte)1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 10, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Incorrect Book Information"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AppliesTo = (byte)1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 11, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Platform Policy Violation"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AppliesTo = (byte)2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 12, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            IsSystemDefault = true,
+                            Label = "Other"
+                        });
+                });
+
+            modelBuilder.Entity("Domain.Entities.UserEntity.BlacklistedToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("BlacklistedTokens");
                 });
 
             modelBuilder.Entity("Domain.Entities.UserEntity.User", b =>
@@ -943,6 +1177,44 @@ namespace Infrastructure.Migrations
                     b.Navigation("Category");
 
                     b.Navigation("Language");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookComment.BookComment", b =>
+                {
+                    b.HasOne("Domain.Entities.Book.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany()
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("ReaderProfile");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookComment.CommentVote", b =>
+                {
+                    b.HasOne("Domain.Entities.BookComment.BookComment", "Comment")
+                        .WithMany("Votes")
+                        .HasForeignKey("CommentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany()
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Comment");
+
+                    b.Navigation("ReaderProfile");
                 });
 
             modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
@@ -1116,11 +1388,18 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Report.Report", b =>
                 {
+                    b.HasOne("Domain.Entities.Report.ReportReason", "Reason")
+                        .WithMany()
+                        .HasForeignKey("ReasonId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Domain.Entities.UserEntity.User", "Reporter")
                         .WithMany()
                         .HasForeignKey("ReporterUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Reason");
 
                     b.Navigation("Reporter");
                 });
@@ -1177,6 +1456,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("ReadingSessions");
 
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("Domain.Entities.BookComment.BookComment", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("Domain.Entities.Category.Category", b =>

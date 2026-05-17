@@ -29,19 +29,27 @@ namespace Infrastructure.Repos
         {
             return _db.Reports
                 .Include(r => r.Reporter)
+                .Include(r => r.Reason)
                 .FirstOrDefaultAsync(r => r.Id == id, ct);
         }
 
-        public async Task<(List<DomainReport> Items, int TotalCount)> GetPagedReportsAsync(ReportStatus? status, int pageNumber, int pageSize, CancellationToken ct)
+        public async Task<(List<DomainReport> Items, int TotalCount)> GetPagedReportsAsync(
+            ReportStatus? status,
+            ReporterRole? role,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
         {
             var query = _db.Reports
                 .Include(r => r.Reporter)
+                .Include(r => r.Reason)
                 .AsQueryable();
 
             if (status.HasValue)
-            {
                 query = query.Where(r => r.Status == status.Value);
-            }
+
+            if (role.HasValue)
+                query = query.Where(r => r.ReporterRole == role.Value);
 
             var totalCount = await query.CountAsync(ct);
 
@@ -53,6 +61,16 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<List<DomainReport>> GetByReporterAsync(int reporterUserId, CancellationToken ct)
+        {
+            return await _db.Reports
+                .Include(r => r.Reason)
+                .Where(r => r.ReporterUserId == reporterUserId)
+                .OrderByDescending(r => r.CreatedAt)
+                .AsNoTracking()
+                .ToListAsync(ct);
         }
 
         public Task SaveChangesAsync(CancellationToken ct)

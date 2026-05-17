@@ -47,7 +47,7 @@ namespace Application.User.GetMe
                     Level: level,
                     BooksRead: reader.BooksReadCount,
                     StreakDays: reader.CurrentStreak,
-                    Cubes: reader.TokenBalance,
+                    Tokens: reader.TokenBalance,
                     AvatarImageUrl: user.Avatar?.ImageUrl,
                     DailyGoal: reader.DailyGoal
                 );

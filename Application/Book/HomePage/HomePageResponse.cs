@@ -4,15 +4,15 @@ using System.Collections.Generic;
 namespace Application.Book.HomePage
 {
     public record HomePageResponse(
-        List<BookListResponse> TrendingBooks,
-        List<BookListResponse> RecommendedBooks,
-        List<BookListResponse> NewlyAddedBooks,
+        List<BookCardResponse> TrendingBooks,
+        List<BookCardResponse> RecommendedBooks,
+        List<BookCardResponse> NewlyAddedBooks,
         List<CategoryBooksResponse> Categories
     );
 
     public record CategoryBooksResponse(
         int CategoryId,
         string CategoryName,
-        List<BookListResponse> Books
+        List<BookCardResponse> Books
     );
 }

@@ -41,7 +41,6 @@ namespace Application.Review.GetBookReviews
                 r.ReaderProfileId,
                 r.ReaderProfile?.User != null ? $"{r.ReaderProfile.User.FirstName} {r.ReaderProfile.User.LastName}" : "Unknown Reader",
                 r.Rating,
-                r.ReviewText,
                 r.CreatedAt,
                 r.UpdatedAt
             ));

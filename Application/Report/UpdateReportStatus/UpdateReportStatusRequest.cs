@@ -4,6 +4,6 @@ namespace Application.Report.UpdateReportStatus
 {
     public record UpdateReportStatusRequest(
         ReportStatus NewStatus,
-        string? AdminNote
+        string? AdminFeedback
     );
 }

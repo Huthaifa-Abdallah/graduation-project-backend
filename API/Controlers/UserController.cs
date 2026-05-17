@@ -13,6 +13,9 @@ using Application.User.GetReaderProfile;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Application.User.LogoutUser;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication;
 
 namespace API.Controllers;
 
@@ -28,6 +31,34 @@ public class UsersController : ControllerBase
     {
         var result = await handler.Handle(request, ct);
         return Ok(result);
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(
+        [FromServices] LogoutUserHandler handler,
+        CancellationToken ct)
+    {
+        var token = await HttpContext.GetTokenAsync("access_token");
+        
+        if (string.IsNullOrEmpty(token))
+        {
+            var authHeader = Request.Headers["Authorization"].ToString();
+            if (authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                token = authHeader.Substring("Bearer ".Length).Trim();
+            }
+        }
+
+        if (string.IsNullOrEmpty(token))
+            return BadRequest("Token is missing.");
+
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+        var expiry = jwt.ValidTo;
+
+        await handler.Handle(token, expiry, ct);
+
+        return Ok(new { Message = "Successfully logged out." });
     }
 
     [AllowAnonymous]

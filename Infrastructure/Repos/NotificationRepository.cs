@@ -28,6 +28,12 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
+        public Task<NotificationEntity?> GetByIdAsync(int notificationId, CancellationToken ct)
+        {
+            return _db.Notifications
+                .FirstOrDefaultAsync(n => n.Id == notificationId, ct);
+        }
+
         public Task<int> GetUnreadCountAsync(int userId, CancellationToken ct)
         {
             return _db.Notifications

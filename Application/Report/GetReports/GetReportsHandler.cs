@@ -1,5 +1,5 @@
 using Application.Abstractions;
-using Application.Book.Common; // Using PagedResponse from Book.Common for consistency, or we could create a shared one.
+using Application.Book.Common;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,20 +19,23 @@ namespace Application.Report.GetReports
         {
             var (items, totalCount) = await _repo.GetPagedReportsAsync(
                 request.FilterByStatus,
+                request.FilterByRole,
                 request.PageNumber,
                 request.PageSize,
                 ct
             );
 
             var dtos = items.Select(r => new ReportDto(
-                Id: r.Id,
-                ReporterName: $"{r.Reporter.FirstName} {r.Reporter.LastName}".Trim(),
-                Reason: r.Reason,
-                TargetType: r.TargetType,
-                TargetId: r.TargetId,
-                Status: r.Status,
-                CreatedAt: r.CreatedAt,
-                AdminNote: r.AdminNote
+                Id:            r.Id,
+                ReporterName:  $"{r.Reporter.FirstName} {r.Reporter.LastName}".Trim(),
+                ReporterRole:  r.ReporterRole.ToString(),
+                Reason:        r.Reason?.Label,
+                CustomReason:  r.CustomReason,
+                Description:   r.Description,
+                Status:        r.Status.ToString(),
+                AdminFeedback: r.AdminFeedback,
+                CreatedAt:     r.CreatedAt,
+                UpdatedAt:     r.UpdatedAt
             )).ToList();
 
             return new PagedResponse<ReportDto>(dtos, totalCount, request.PageNumber, request.PageSize);
