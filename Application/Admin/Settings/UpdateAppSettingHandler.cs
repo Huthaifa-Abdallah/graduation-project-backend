@@ -30,6 +30,11 @@ namespace Application.Admin.Settings
                 if (!int.TryParse(request.Value, out var parsed) || parsed < 0)
                     throw new ValidationException($"'{AppSettingKeys.TokensPerHour}' must be a non-negative integer.");
             }
+            else if (key == AppSettingKeys.TokensPerUSD)
+            {
+                if (!decimal.TryParse(request.Value, out var parsed) || parsed <= 0)
+                    throw new ValidationException($"'{AppSettingKeys.TokensPerUSD}' must be a positive number.");
+            }
 
             setting.UpdateValue(request.Value);
             _settingRepo.Update(setting);

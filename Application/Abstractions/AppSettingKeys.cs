@@ -11,5 +11,8 @@ namespace Application.Abstractions
 
         /// <summary>Maximum discount percentage an author can apply.</summary>
         public const string MaxDiscountPercentage = "MaxDiscountPercentage";
+
+        /// <summary>Number of tokens equivalent to a single USD.</summary>
+        public const string TokensPerUSD = "TokensPerUSD";
     }
 }

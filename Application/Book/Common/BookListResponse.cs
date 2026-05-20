@@ -15,9 +15,7 @@ namespace Application.Book.Common
         string? CoverImageUrl,
         bool IsPublished,
         int ViewCount,
-        decimal Price,
-        decimal EffectivePrice,
-        decimal? DiscountPercentage,
-        string? DiscountType
+        decimal PriceUSD,
+        decimal PriceTokens
     );
 }

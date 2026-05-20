@@ -44,7 +44,7 @@ namespace Application.User.LoginUser
             var token = _jwtProvider.GenerateToken(user);
 
             // 4. Return it exactly as planned!
-            return new LoginUserResponse(token, user.Id, user.Email);
+            return new LoginUserResponse(token, user.Id, user.Email, user.Role.ToString());
         }
     }
 }

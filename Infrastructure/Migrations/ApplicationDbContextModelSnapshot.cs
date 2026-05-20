@@ -46,6 +46,12 @@ namespace Infrastructure.Migrations
                             Key = "TokensPerHour",
                             UpdatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Value = "10"
+                        },
+                        new
+                        {
+                            Key = "TokensPerUSD",
+                            UpdatedAt = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Value = "10"
                         });
                 });
 

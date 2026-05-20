@@ -45,6 +45,7 @@ using Application.Library.AddToLibrary;
 using Application.Library.GetMyLibrary;
 using Application.Library.RemoveFromLibrary;
 using Application.Library.BuyBook;
+using Application.Library.BuyBookWithTokens;
 using Application.ReadingSession.StartSession;
 using Application.ReadingSession.UpdateProgress;
 using Application.ReadingSession.GetSessionByBook;
@@ -140,6 +141,7 @@ namespace Application
             services.AddScoped<GetMyLibraryHandler>();
             services.AddScoped<RemoveFromLibraryHandler>();
             services.AddScoped<BuyBookHandler>();
+            services.AddScoped<BuyBookWithTokensHandler>();
 
             // ReadingSession Handlers
             services.AddScoped<StartReadingSessionHandler>();
