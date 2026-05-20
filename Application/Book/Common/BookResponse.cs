@@ -27,21 +27,9 @@ namespace Application.Book.Common
         int ViewCount,
         int ReadCount,
         DateTime CreatedAt,
-        decimal Price,
-        decimal EffectivePrice,
+        decimal PriceUSD,
+        decimal PriceTokens,
         string? License,
-        int TextualReviewCount,
-        BookDiscountInfo? ActiveDiscount
-    );
-
-    /// <summary>
-    /// SRS Section 5.1: Discount info shown on book detail page.
-    /// </summary>
-    public record BookDiscountInfo(
-        int DiscountId,
-        string DiscountType,
-        decimal Percentage,
-        DateTime EndDate,
-        int? RequiredTokenAmount
+        int TextualReviewCount
     );
 }

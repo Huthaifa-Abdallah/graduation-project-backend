@@ -12,12 +12,14 @@ namespace Application.Book.HomePage
         private readonly IBookRepository _bookRepo;
         private readonly ICategoryRepository _categoryRepo;
         private readonly IDiscountRepository _discountRepo;
+        private readonly IAppSettingRepository _settingRepo;
 
-        public GetHomePageHandler(IBookRepository bookRepo, ICategoryRepository categoryRepo, IDiscountRepository discountRepo)
+        public GetHomePageHandler(IBookRepository bookRepo, ICategoryRepository categoryRepo, IDiscountRepository discountRepo, IAppSettingRepository settingRepo)
         {
             _bookRepo = bookRepo;
             _categoryRepo = categoryRepo;
             _discountRepo = discountRepo;
+            _settingRepo = settingRepo;
         }
 
         public async Task<HomePageResponse> Handle(CancellationToken ct)
@@ -28,7 +30,11 @@ namespace Application.Book.HomePage
             var recommendedBooks = await _bookRepo.GetRecommendedBooksAsync(10, ct);
             var categories       = await _categoryRepo.GetAllAsync(true, ct);
 
-            // 2. Build category book cards
+            // 2. Fetch setting for token calculation
+            var setting = await _settingRepo.GetByKeyAsync(AppSettingKeys.TokensPerUSD, ct);
+            var tokensPerUSD = decimal.TryParse(setting?.Value, out var rate) ? rate : 10m;
+
+            // 3. Build category book cards
             var activeCategories = categories.Where(c => c.IsActive).Take(5).ToList();
             var topCategoryIds   = activeCategories.Select(c => c.Id).ToList();
             var topBooksForCategories = await _bookRepo.GetTopBooksByCategoriesAsync(topCategoryIds, 5, ct);
@@ -41,24 +47,24 @@ namespace Application.Book.HomePage
                 {
                     var cards = new List<BookCardResponse>();
                     foreach (var b in booksInCategory)
-                        cards.Add(await MapToCardAsync(b, ct));
+                        cards.Add(MapToCard(b, tokensPerUSD));
 
                     categoryBooksList.Add(new CategoryBooksResponse(category.Id, category.Name, cards));
                 }
             }
 
-            // 3. Build trending / recommended / newly-added card lists
+            // 4. Build trending / recommended / newly-added card lists
             var trendingList = new List<BookCardResponse>();
             foreach (var b in trendingBooks)
-                trendingList.Add(await MapToCardAsync(b, ct));
+                trendingList.Add(MapToCard(b, tokensPerUSD));
 
             var recommendedList = new List<BookCardResponse>();
             foreach (var b in recommendedBooks)
-                recommendedList.Add(await MapToCardAsync(b, ct));
+                recommendedList.Add(MapToCard(b, tokensPerUSD));
 
             var newlyAddedList = new List<BookCardResponse>();
             foreach (var b in newlyAddedBooks)
-                newlyAddedList.Add(await MapToCardAsync(b, ct));
+                newlyAddedList.Add(MapToCard(b, tokensPerUSD));
 
             return new HomePageResponse(
                 TrendingBooks:    trendingList,
@@ -70,24 +76,19 @@ namespace Application.Book.HomePage
 
         /// <summary>
         /// Maps a Book entity to the slim card DTO used on the home page.
-        /// Price and discount info are included so the frontend can show
-        /// "original vs. sale price" on the card without a second request.
-        /// Full details (author, pages, EPUB URL, etc.) are fetched via GET /api/books/{id}.
+        /// Price in USD and tokens are mapped.
         /// </summary>
-        private async Task<BookCardResponse> MapToCardAsync(Domain.Entities.Book.Book book, CancellationToken ct)
+        private BookCardResponse MapToCard(Domain.Entities.Book.Book book, decimal tokensPerUSD)
         {
-            var discount      = await _discountRepo.GetActiveDiscountForBookAsync(book.Id, ct);
-            var effectivePrice = discount != null ? discount.CalculateEffectivePrice(book.Price) : book.Price;
+            var priceTokens = book.Price * tokensPerUSD;
 
             return new BookCardResponse(
                 Id:                 book.Id,
                 Title:              book.Title,
-                AuthorName:         $"{book.Author.User.FirstName} {book.Author.User.LastName}",
+                AuthorName:         book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : "Unknown",
                 CoverImageUrl:      book.CoverImageUrl,
-                Price:              book.Price,
-                EffectivePrice:     effectivePrice,
-                DiscountPercentage: discount?.Percentage,
-                DiscountType:       discount?.Type.ToString(),
+                PriceUSD:           book.Price,
+                PriceTokens:        priceTokens,
                 AverageRating:      book.AverageRating
             );
         }

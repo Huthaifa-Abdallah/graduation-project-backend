@@ -12,11 +12,13 @@ namespace Application.Book.SearchBooks
     {
         private readonly IBookRepository _repo;
         private readonly IDiscountRepository _discountRepo;
+        private readonly IAppSettingRepository _settingRepo;
 
-        public SearchBooksHandler(IBookRepository repo, IDiscountRepository discountRepo)
+        public SearchBooksHandler(IBookRepository repo, IDiscountRepository discountRepo, IAppSettingRepository settingRepo)
         {
             _repo = repo;
             _discountRepo = discountRepo;
+            _settingRepo = settingRepo;
         }
 
         public async Task<PagedResponse<BookListResponse>> Handle(
@@ -42,11 +44,13 @@ namespace Application.Book.SearchBooks
                 pageSize, 
                 ct);
 
+            var setting = await _settingRepo.GetByKeyAsync(AppSettingKeys.TokensPerUSD, ct);
+            var tokensPerUSD = decimal.TryParse(setting?.Value, out var rate) ? rate : 10m;
+
             var bookResponses = new List<BookListResponse>();
             foreach (var b in items)
             {
-                var discount = await _discountRepo.GetActiveDiscountForBookAsync(b.Id, ct);
-                var effectivePrice = discount != null ? discount.CalculateEffectivePrice(b.Price) : b.Price;
+                var priceTokens = b.Price * tokensPerUSD;
 
                 bookResponses.Add(new BookListResponse(
                     b.Id,
@@ -58,9 +62,7 @@ namespace Application.Book.SearchBooks
                     b.IsPublished,
                     b.ViewCount,
                     b.Price,
-                    effectivePrice,
-                    discount?.Percentage,
-                    discount?.Type.ToString()
+                    priceTokens
                 ));
             }
 

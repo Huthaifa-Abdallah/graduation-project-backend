@@ -9,10 +9,8 @@ namespace Application.Book.Common
         string Title,
         string AuthorName,
         string? CoverImageUrl,
-        decimal Price,
-        decimal EffectivePrice,
-        decimal? DiscountPercentage,
-        string? DiscountType,
+        decimal PriceUSD,
+        decimal PriceTokens,
         decimal AverageRating
     );
 }

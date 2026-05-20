@@ -25,7 +25,8 @@ namespace Infrastructure.Data.Configurations
             // Seed default settings
             builder.HasData(new[]
             {
-                new { Key = "TokensPerHour", Value = "10", UpdatedAt = new System.DateTime(2025, 1, 1, 0, 0, 0, System.DateTimeKind.Utc) }
+                new { Key = "TokensPerHour", Value = "10", UpdatedAt = new System.DateTime(2025, 1, 1, 0, 0, 0, System.DateTimeKind.Utc) },
+                new { Key = "TokensPerUSD", Value = "10", UpdatedAt = new System.DateTime(2025, 1, 1, 0, 0, 0, System.DateTimeKind.Utc) }
             });
         }
     }

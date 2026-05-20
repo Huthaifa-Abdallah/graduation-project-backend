@@ -18,11 +18,13 @@ namespace Application.Book.GetBooks
     {
         private readonly IBookRepository _repo;
         private readonly IDiscountRepository _discountRepo;
+        private readonly IAppSettingRepository _settingRepo;
 
-        public GetBooksHandler(IBookRepository repo, IDiscountRepository discountRepo)
+        public GetBooksHandler(IBookRepository repo, IDiscountRepository discountRepo, IAppSettingRepository settingRepo)
         {
             _repo = repo;
             _discountRepo = discountRepo;
+            _settingRepo = settingRepo;
         }
 
         public async Task<PagedResponse<BookListResponse>> Handle(GetBooksRequest request, CancellationToken ct)
@@ -33,11 +35,13 @@ namespace Application.Book.GetBooks
 
             var (items, totalCount) = await _repo.GetPagedBooksAsync(request.CategoryId, request.IncludeUnpublished, pageNumber, pageSize, ct);
 
+            var setting = await _settingRepo.GetByKeyAsync(AppSettingKeys.TokensPerUSD, ct);
+            var tokensPerUSD = decimal.TryParse(setting?.Value, out var rate) ? rate : 10m;
+
             var bookResponses = new List<BookListResponse>();
             foreach (var b in items)
             {
-                var discount = await _discountRepo.GetActiveDiscountForBookAsync(b.Id, ct);
-                var effectivePrice = discount != null ? discount.CalculateEffectivePrice(b.Price) : b.Price;
+                var priceTokens = b.Price * tokensPerUSD;
 
                 bookResponses.Add(new BookListResponse(
                     b.Id,
@@ -49,9 +53,7 @@ namespace Application.Book.GetBooks
                     b.IsPublished,
                     b.ViewCount,
                     b.Price,
-                    effectivePrice,
-                    discount?.Percentage,
-                    discount?.Type.ToString()
+                    priceTokens
                 ));
             }
 
