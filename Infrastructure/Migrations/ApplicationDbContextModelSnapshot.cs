@@ -168,6 +168,11 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Isbn")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<int?>("LanguageId")
                         .HasColumnType("int");
 
@@ -607,10 +612,42 @@ namespace Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("AdminNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("AuthorProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BookCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BookCoverImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("AuthorProfileId")
+                    b.Property<string>("BookEpubFileUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("BookIsbn")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("BookLanguageId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("BookPrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BookSummary")
+                        .HasMaxLength(3000)
+                        .HasColumnType("nvarchar(3000)");
+
+                    b.Property<string>("BookTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("BookTotalPages")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")

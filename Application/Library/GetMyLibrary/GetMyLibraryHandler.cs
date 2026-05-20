@@ -43,6 +43,7 @@ namespace Application.Library.GetMyLibrary
                 CategoryName: f.Book.Category.Name,
                 TotalPages: f.Book.TotalPages,
                 CoverImageUrl: f.Book.CoverImageUrl,
+                EpubFileUrl: f.Book.EpubFileUrl,
                 ViewCount: f.Book.ViewCount,
                 AddedAt: f.AddedAt,
                 Status: f.Status

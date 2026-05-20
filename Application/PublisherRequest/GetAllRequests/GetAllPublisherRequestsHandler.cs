@@ -23,12 +23,25 @@ namespace Application.PublisherRequest.GetAllRequests
             return requests.Select(r => new PublisherRequestResponse(
                 r.Id,
                 r.AuthorProfileId,
+                r.AuthorProfile?.User is not null
+                    ? $"{r.AuthorProfile.User.FirstName} {r.AuthorProfile.User.LastName}"
+                    : "Unknown",
+                r.Type.ToString(),
                 r.RequestMessage,
                 r.Status,
                 r.AdminNotes,
                 r.ReviewedByAdminId,
                 r.CreatedAt,
-                r.ReviewedAt
+                r.ReviewedAt,
+                r.BookTitle,
+                r.BookEpubFileUrl,
+                r.BookCoverImageUrl,
+                r.BookIsbn,
+                r.BookSummary,
+                r.BookCategoryId,
+                r.BookLanguageId,
+                r.BookPrice,
+                r.BookTotalPages
             )).ToList();
         }
     }

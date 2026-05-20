@@ -9,6 +9,7 @@ namespace Application.Library.Common
         string CategoryName,
         int TotalPages,
         string? CoverImageUrl,
+        string EpubFileUrl,
         int ViewCount,
         DateTime AddedAt,
         Domain.Entities.UserFavoriteBook.ReadingStatus Status

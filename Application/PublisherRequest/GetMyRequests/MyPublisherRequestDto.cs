@@ -4,12 +4,22 @@ namespace Application.PublisherRequest.GetMyRequests
 {
     public record MyPublisherRequestDto(
         int Id,
-        string Type,         // "NewBook", "ModifyBook", "RemoveBook", "GeneralInquiry"
+        string Type,
         int? TargetBookId,
         string RequestMessage,
-        string Status,       // "Pending", "Approved", "Rejected"
-        string? AdminNotes,  // FR-AU9: admin's feedback
+        string Status,
+        string? AdminNotes,
         DateTime CreatedAt,
-        DateTime? ReviewedAt
+        DateTime? ReviewedAt,
+        // Book metadata (populated for NewBook requests)
+        string? BookTitle,
+        string? BookEpubFileUrl,
+        string? BookCoverImageUrl,
+        string? BookIsbn,
+        string? BookSummary,
+        int? BookCategoryId,
+        int? BookLanguageId,
+        decimal? BookPrice,
+        int? BookTotalPages
     );
 }

@@ -7,6 +7,7 @@ namespace Application.Book.CreateBook
 {
     public record CreateBookRequest(
         string Title,
+        string Isbn,
         int AuthorId,
         int CategoryId,
         int TotalPages,
@@ -18,4 +19,5 @@ namespace Application.Book.CreateBook
         int? LanguageId = null,
         int? PublishedYear = null
     );
+
 }

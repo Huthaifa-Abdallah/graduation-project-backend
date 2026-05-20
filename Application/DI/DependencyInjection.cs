@@ -40,11 +40,11 @@ using Application.Notification.MarkOneAsRead;
 using Application.PublisherRequest.SubmitRequest;
 using Application.PublisherRequest.ReviewRequest;
 using Application.PublisherRequest.GetAllRequests;
-using Application.PublisherRequest.SubmitInquiry;
 using Application.PublisherRequest.GetMyRequests;
 using Application.Library.AddToLibrary;
 using Application.Library.GetMyLibrary;
 using Application.Library.RemoveFromLibrary;
+using Application.Library.BuyBook;
 using Application.ReadingSession.StartSession;
 using Application.ReadingSession.UpdateProgress;
 using Application.ReadingSession.GetSessionByBook;
@@ -133,13 +133,13 @@ namespace Application
             services.AddScoped<SubmitPublisherRequestHandler>();
             services.AddScoped<ReviewPublisherRequestHandler>();
             services.AddScoped<GetAllPublisherRequestsHandler>();
-            services.AddScoped<SubmitInquiryHandler>();
             services.AddScoped<GetMyRequestsHandler>();
 
             // Library (Favorites) Handlers
             services.AddScoped<AddToLibraryHandler>();
             services.AddScoped<GetMyLibraryHandler>();
             services.AddScoped<RemoveFromLibraryHandler>();
+            services.AddScoped<BuyBookHandler>();
 
             // ReadingSession Handlers
             services.AddScoped<StartReadingSessionHandler>();

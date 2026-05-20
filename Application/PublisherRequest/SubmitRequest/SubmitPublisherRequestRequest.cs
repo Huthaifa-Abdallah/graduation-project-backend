@@ -1,7 +1,15 @@
 namespace Application.PublisherRequest.SubmitRequest
 {
     public record SubmitPublisherRequestRequest(
-        int AuthorProfileId,
+        string Title,
+        string EpubFileUrl,
+        string? CoverImageUrl,
+        string Isbn,
+        string Summary,
+        int CategoryId,
+        int? LanguageId,
+        decimal Price,
+        int TotalPages,
         string RequestMessage
     );
 }
