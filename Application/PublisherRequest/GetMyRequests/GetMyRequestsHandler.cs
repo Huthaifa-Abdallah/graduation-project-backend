@@ -23,9 +23,7 @@ namespace Application.PublisherRequest.GetMyRequests
         {
             var user = await _userRepo.GetByIdWithProfilesAsync(userId, ct);
             if (user == null || user.Role != UserRole.Author || user.AuthorProfile == null)
-            {
                 throw new NotFoundException("Author Profile not found.");
-            }
 
             var requests = await _pubReqRepo.GetByAuthorProfileIdAsync(user.AuthorProfile.Id, ct);
 
@@ -37,7 +35,16 @@ namespace Application.PublisherRequest.GetMyRequests
                 r.Status.ToString(),
                 r.AdminNotes,
                 r.CreatedAt,
-                r.ReviewedAt
+                r.ReviewedAt,
+                r.BookTitle,
+                r.BookEpubFileUrl,
+                r.BookCoverImageUrl,
+                r.BookIsbn,
+                r.BookSummary,
+                r.BookCategoryId,
+                r.BookLanguageId,
+                r.BookPrice,
+                r.BookTotalPages
             )).ToList();
         }
     }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -37,7 +37,40 @@ namespace Infrastructure.Data.Configurations
                 .IsRequired();
 
             builder.Property(pr => pr.AdminNotes)
+                .HasMaxLength(1000)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookTitle)
+                .HasMaxLength(200)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookEpubFileUrl)
                 .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookCoverImageUrl)
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookIsbn)
+                .HasMaxLength(50)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookSummary)
+                .HasMaxLength(3000)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookPrice)
+                .HasColumnType("decimal(18,2)")
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookTotalPages)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookCategoryId)
+                .IsRequired(false);
+
+            builder.Property(pr => pr.BookLanguageId)
                 .IsRequired(false);
 
             builder.Property(pr => pr.CreatedAt)

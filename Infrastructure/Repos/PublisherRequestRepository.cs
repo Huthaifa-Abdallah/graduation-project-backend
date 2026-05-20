@@ -23,6 +23,7 @@ namespace Infrastructure.Repos
         {
             return _db.PublisherRequests
                 .Include(r => r.AuthorProfile)
+                    .ThenInclude(ap => ap.User)
                 .FirstOrDefaultAsync(r => r.Id == id, ct);
         }
 

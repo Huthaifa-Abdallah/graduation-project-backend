@@ -8,6 +8,7 @@ namespace Application.Book.UpdateBook
 {
     public record UpdateBookRequest(
         string Title,
+        string Isbn,
         string? Description,
         int CategoryId,
         int TotalPages,
@@ -17,4 +18,5 @@ namespace Application.Book.UpdateBook
         decimal Price,
         string? License
     );
+
 }

@@ -7,7 +7,10 @@ using Application.Book.UnpublishBook;
 using Application.Book.DeleteBook;
 using Application.Book.HomePage;
 using Application.Book.SearchBooks;
+using Application.Library.BuyBook;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -109,6 +112,22 @@ namespace API.Controllers
         {
             var result = await handler.Handle(ct);
             return Ok(result);
+        }
+
+        [Authorize]
+        [HttpPost("{id}/buy")]
+        public async Task<IActionResult> BuyBook(
+            int id,
+            [FromServices] BuyBookHandler handler,
+            CancellationToken ct)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+            if (userIdClaim is null || !int.TryParse(userIdClaim.Value, out var userId))
+                return Unauthorized("Valid user identifier not found in token.");
+
+            var request = new BuyBookRequest(userId, id);
+            await handler.Handle(request, ct);
+            return Ok(new { Message = "Book purchased successfully and added to wishlist." });
         }
     }
 }

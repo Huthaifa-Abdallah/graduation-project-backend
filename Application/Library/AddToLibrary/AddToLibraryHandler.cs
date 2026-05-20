@@ -48,6 +48,12 @@ namespace Application.Library.AddToLibrary
             }
             else
             {
+                // If the book is not free, the user must have purchased it first (which would have created a record)
+                if (book.Price > 0)
+                {
+                    throw new ValidationException("This book is not free. You must purchase it first.");
+                }
+
                 var favorite = new FavoriteEntity(reader.Id, request.BookId, request.Status);
                 await _favRepo.AddAsync(favorite, ct);
             }

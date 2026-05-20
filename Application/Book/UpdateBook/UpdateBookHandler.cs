@@ -29,6 +29,9 @@ namespace Application.Book.UpdateBook
             if (string.IsNullOrWhiteSpace(req.Title))
                 throw new ValidationException("Book title is required.");
 
+            if (string.IsNullOrWhiteSpace(req.Isbn))
+                throw new ValidationException("ISBN is required.");
+
             if (req.TotalPages <= 0)
                 throw new ValidationException("Total pages must be positive.");
 
@@ -58,6 +61,7 @@ namespace Application.Book.UpdateBook
 
             book.UpdateInfo(
                 title: title,
+                isbn: req.Isbn.Trim(),
                 description: req.Description?.Trim(),
                 categoryId: req.CategoryId,
                 totalPages: req.TotalPages,

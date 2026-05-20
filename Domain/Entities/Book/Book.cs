@@ -14,6 +14,7 @@ namespace Domain.Entities.Book
         public int CategoryId { get; private set; }
         public decimal Price { get; private set; }
         public string? License { get; private set; }
+        public string Isbn { get; private set; } = default!;
 
         // Book Details
         public int TotalPages { get; private set; }
@@ -50,6 +51,7 @@ namespace Domain.Entities.Book
 
         public Book(
             string title,
+            string isbn,
             int authorId,
             int categoryId,
             int totalPages,
@@ -64,6 +66,9 @@ namespace Domain.Entities.Book
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
 
+            if (string.IsNullOrWhiteSpace(isbn))
+                throw new ArgumentException("ISBN is required", nameof(isbn));
+
             if (string.IsNullOrWhiteSpace(epubFileUrl))
                 throw new ArgumentException("EPUB file URL is required", nameof(epubFileUrl));
 
@@ -74,6 +79,7 @@ namespace Domain.Entities.Book
                 throw new ArgumentException("Price cannot be negative", nameof(price));
 
             Title = title;
+            Isbn = isbn;
             AuthorId = authorId;
             CategoryId = categoryId;
             TotalPages = totalPages;
@@ -96,6 +102,7 @@ namespace Domain.Entities.Book
         // 📝 Update Methods
         public void UpdateInfo(
             string title,
+            string isbn,
             string? description,
             int categoryId,
             int totalPages,
@@ -108,14 +115,17 @@ namespace Domain.Entities.Book
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
 
+            if (string.IsNullOrWhiteSpace(isbn))
+                throw new ArgumentException("ISBN is required", nameof(isbn));
+
             if (totalPages <= 0)
                 throw new ArgumentException("Total pages must be positive", nameof(totalPages));
 
             if (price < 0)
                 throw new ArgumentException("Price cannot be negative", nameof(price));
 
-
             Title = title;
+            Isbn = isbn;
             Description = description;
             CategoryId = categoryId;
             TotalPages = totalPages;

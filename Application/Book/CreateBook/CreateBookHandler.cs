@@ -39,6 +39,9 @@ namespace Application.Book.CreateBook
             if (string.IsNullOrWhiteSpace(req.Title))
                 throw new ValidationException("Book title is required.");
 
+            if (string.IsNullOrWhiteSpace(req.Isbn))
+                throw new ValidationException("ISBN is required.");
+
             if (string.IsNullOrWhiteSpace(req.EpubFileUrl))
                 throw new ValidationException("EPUB file URL is required.");
 
@@ -73,6 +76,7 @@ namespace Application.Book.CreateBook
             // Create book
             var book = new BookEntity(
                 title: title,
+                isbn: req.Isbn.Trim(),
                 authorId: req.AuthorId,
                 categoryId: req.CategoryId,
                 totalPages: req.TotalPages,

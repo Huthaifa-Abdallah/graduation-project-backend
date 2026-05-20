@@ -36,6 +36,10 @@ namespace Infrastructure.Data.Configurations
                 .HasMaxLength(2000)
                 .IsRequired(false);
 
+            builder.Property(b => b.Isbn)
+                .HasMaxLength(50)
+                .IsRequired();
+
             builder.Property(b => b.TotalPages)
                 .IsRequired();
 
