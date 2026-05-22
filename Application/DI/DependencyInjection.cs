@@ -54,6 +54,8 @@ using Application.Language.AddLanguage;
 using Application.Language.DeleteLanguage;
 using Application.Language.GetLanguages;
 using Application.Admin.Settings;
+using Application.Admin.Users;
+using Application.Admin.ReadingSessions;
 using Application.Avatar.GetActiveAvatars;
 using Application.Admin.Avatars.AddAvatar;
 using Application.Admin.Avatars.GetAllAvatars;
@@ -178,6 +180,12 @@ namespace Application
             // Admin Settings Handlers
             services.AddScoped<GetAppSettingsHandler>();
             services.AddScoped<UpdateAppSettingHandler>();
+
+            // Admin Reading Sessions Handlers
+            services.AddScoped<GetUserSessionsHandler>();
+
+            // Admin User Handlers
+            services.AddScoped<ActivateUserHandler>();
 
             // PublisherRequest Handlers (Additional)
             services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();

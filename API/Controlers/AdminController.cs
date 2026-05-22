@@ -1,6 +1,7 @@
 using Application.Admin.Dashboard;
 using Application.Admin.Settings;
 using Application.Admin.ReadingSessions;
+using Application.Admin.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
@@ -66,6 +67,21 @@ namespace API.Controllers
             var request = new GetUserSessionsRequest(userId, pageNumber, pageSize, completed);
             var result = await handler.Handle(request, ct);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// Activate a created user.
+        /// POST /api/admin/users/{userId}/activate
+        /// </summary>
+        [Authorize(Roles = "Admin")]
+        [HttpPost("users/{userId:int}/activate")]
+        public async Task<IActionResult> ActivateUser(
+            int userId,
+            [FromServices] ActivateUserHandler handler,
+            CancellationToken ct)
+        {
+            await handler.Handle(userId, ct);
+            return Ok(new { Message = "User activated successfully." });
         }
     }
 }
