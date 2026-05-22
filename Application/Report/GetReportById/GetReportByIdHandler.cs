@@ -20,6 +20,7 @@ namespace Application.Report.GetReportById
 
             return new ReportDto(
                 Id:            r.Id,
+                ReporterId:    r.ReporterUserId,
                 ReporterName:  $"{r.Reporter.FirstName} {r.Reporter.LastName}".Trim(),
                 ReporterRole:  r.ReporterRole.ToString(),
                 Reason:        r.Reason?.Label,
