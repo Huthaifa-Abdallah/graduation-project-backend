@@ -185,7 +185,7 @@ namespace Application
             services.AddScoped<GetUserSessionsHandler>();
 
             // Admin User Handlers
-            services.AddScoped<ActivateUserHandler>();
+            services.AddScoped<UpdateUserStatusHandler>();
 
             // PublisherRequest Handlers (Additional)
             services.AddScoped<Application.PublisherRequest.SubmitModification.SubmitModificationHandler>();
