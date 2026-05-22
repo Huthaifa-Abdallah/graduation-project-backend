@@ -1,6 +1,9 @@
 using Application.Abstractions;
 using Application.Exceptions;
+using Domain.Entities.Notification;
 using Domain.Entities.Report;
+
+using NotificationEntity = Domain.Entities.Notification.Notification;
 
 namespace Application.Report.UpdateReportStatus
 {
@@ -8,11 +11,16 @@ namespace Application.Report.UpdateReportStatus
     {
         private readonly IReportRepository _repo;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly INotificationRepository _notificationRepo;
 
-        public UpdateReportStatusHandler(IReportRepository repo, IUnitOfWork unitOfWork)
+        public UpdateReportStatusHandler(
+            IReportRepository repo,
+            INotificationRepository notificationRepo,
+            IUnitOfWork unitOfWork)
         {
-            _repo       = repo;
-            _unitOfWork = unitOfWork;
+            _repo             = repo;
+            _notificationRepo = notificationRepo;
+            _unitOfWork       = unitOfWork;
         }
 
         public async Task Handle(int reportId, UpdateReportStatusRequest request, CancellationToken ct)
@@ -46,6 +54,30 @@ namespace Application.Report.UpdateReportStatus
             }
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            // Send notification to the reporter when the report is resolved or canceled
+            if (request.NewStatus == ReportStatus.Done || request.NewStatus == ReportStatus.Canceled)
+            {
+                var isResolved = request.NewStatus == ReportStatus.Done;
+
+                var notificationType = isResolved
+                    ? NotificationType.ReportResolved
+                    : NotificationType.ReportCanceled;
+
+                var title = isResolved
+                    ? "Report Resolved ✅"
+                    : "Report Canceled";
+
+                var message = isResolved
+                    ? $"Your report has been resolved. Feedback: {request.AdminFeedback}"
+                    : $"Your report has been canceled. Reason: {request.AdminFeedback}";
+
+                var notification = new NotificationEntity(
+                    report.ReporterUserId, notificationType, title, message);
+
+                await _notificationRepo.AddAsync(notification, ct);
+                await _unitOfWork.SaveChangesAsync(ct);
+            }
         }
     }
 }
