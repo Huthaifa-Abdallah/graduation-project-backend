@@ -54,6 +54,11 @@ namespace Domain.Entities.UserEntity
             IsActive = true;
         }
 
+        public void Deactivate()
+        {
+            IsActive = false;
+        }
+
         public void UpdateUserPersonalInfo(
             string firstName,
             string lastName,

@@ -70,18 +70,19 @@ namespace API.Controllers
         }
 
         /// <summary>
-        /// Activate a created user.
-        /// POST /api/admin/users/{userId}/activate
+        /// Update a user's active status (activate or deactivate).
+        /// PATCH /api/admin/users/{userId}/status
         /// </summary>
         [Authorize(Roles = "Admin")]
-        [HttpPost("users/{userId:int}/activate")]
-        public async Task<IActionResult> ActivateUser(
+        [HttpPatch("users/{userId:int}/status")]
+        public async Task<IActionResult> UpdateUserStatus(
             int userId,
-            [FromServices] ActivateUserHandler handler,
+            [FromBody] UpdateUserStatusRequest request,
+            [FromServices] UpdateUserStatusHandler handler,
             CancellationToken ct)
         {
-            await handler.Handle(userId, ct);
-            return Ok(new { Message = "User activated successfully." });
+            await handler.Handle(userId, request, ct);
+            return Ok(new { Message = $"User {(request.IsActive ? "activated" : "deactivated")} successfully." });
         }
     }
 }
