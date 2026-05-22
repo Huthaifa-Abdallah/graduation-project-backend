@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -28,6 +28,7 @@ namespace Infrastructure.Repos
         public Task<Category?> GetByIdAsync(int id, CancellationToken ct)
         {
             return _db.Categories
+                .Include(c => c.Books)
                 .FirstOrDefaultAsync(c => c.Id == id, ct);
         }
 
@@ -45,6 +46,7 @@ namespace Infrastructure.Repos
                 query = query.Where(c => c.IsActive);
 
             return query
+                .Include(c => c.Books)
                 .OrderBy(c => c.Name)
                 .AsNoTracking()
                 .ToListAsync(ct);
@@ -54,6 +56,7 @@ namespace Infrastructure.Repos
         {
             return _db.Categories
                 .Where(c => c.IsActive)
+                .Include(c => c.Books)
                 .OrderBy(c => c.Name)
                 .AsNoTracking()
                 .ToListAsync(ct);

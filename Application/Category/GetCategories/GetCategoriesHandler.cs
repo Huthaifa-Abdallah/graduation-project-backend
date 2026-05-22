@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -30,7 +30,8 @@ namespace Application.Category.GetCategories
                 c.Name,
                 c.Description,
                 c.IconUrl,
-                c.IsActive
+                c.IsActive,
+                c.Books.Count
             )).ToList();
         }
     }
