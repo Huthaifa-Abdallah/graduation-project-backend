@@ -51,7 +51,17 @@ namespace API.Controllers
             [FromServices] GetBookByIdHandler handler,
             CancellationToken ct)
         {
-            var book = await handler.Handle(id, incrementViewCount, includeUnpublished, ct);
+            int? currentUserId = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+                if (claim != null && int.TryParse(claim.Value, out var parsedId))
+                {
+                    currentUserId = parsedId;
+                }
+            }
+
+            var book = await handler.Handle(id, incrementViewCount, includeUnpublished, currentUserId, ct);
             return Ok(book);
         }
 
