@@ -22,6 +22,7 @@ using DiscountEntity = Domain.Entities.Discount.Discount;
 
 using static System.Net.Mime.MediaTypeNames;
 using Domain.Entities.UserEntity;
+using Domain.Entities.BookPurchase;
 
 namespace Infrastructure.Data
 {
@@ -53,7 +54,9 @@ namespace Infrastructure.Data
         public DbSet<TokenTransaction> TokenTransactions => Set<TokenTransaction>();
         public DbSet<Domain.Entities.BookComment.BookComment> BookComments => Set<Domain.Entities.BookComment.BookComment>();
         public DbSet<Domain.Entities.BookComment.CommentVote> CommentVotes => Set<Domain.Entities.BookComment.CommentVote>();
+        public DbSet<QuoteVote> QuoteVotes => Set<QuoteVote>();
         public DbSet<BlacklistedToken> BlacklistedTokens => Set<BlacklistedToken>();
+        public DbSet<BookPurchase> BookPurchases => Set<BookPurchase>();
         
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {

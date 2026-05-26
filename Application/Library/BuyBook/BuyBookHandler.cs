@@ -12,20 +12,23 @@ namespace Application.Library.BuyBook
     public class BuyBookHandler
     {
         private readonly IUserFavoriteBookRepository _favRepo;
-        private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
+        private readonly IBookPurchaseRepository _purchaseRepo;
+        private readonly IUnitOfWork _unitOfWork;
 
         public BuyBookHandler(
             IUserFavoriteBookRepository favRepo,
             IBookRepository bookRepo,
             IReaderProfileRepository readerRepo,
+            IBookPurchaseRepository purchaseRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _favRepo = favRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
+            _purchaseRepo = purchaseRepo;
         }
 
         public async Task Handle(BuyBookRequest request, CancellationToken ct)
@@ -51,6 +54,16 @@ namespace Application.Library.BuyBook
             // we simply add the book to the user's wishlist (UserFavoriteBooks)
             var favorite = new FavoriteEntity(reader.Id, request.BookId, ReadingStatus.WantToRead);
             await _favRepo.AddAsync(favorite, ct);
+
+            // Log purchase transaction
+            var purchase = new Domain.Entities.BookPurchase.BookPurchase(
+                reader.Id,
+                request.BookId,
+                book.Price,
+                0,
+                Domain.Entities.BookPurchase.PurchaseType.USD
+            );
+            await _purchaseRepo.AddAsync(purchase, ct);
 
             await _unitOfWork.SaveChangesAsync(ct);
         }

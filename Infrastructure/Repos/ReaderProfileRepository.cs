@@ -65,6 +65,17 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
+        public async Task<int> GetTotalCirculatingTokensAsync(CancellationToken ct)
+        {
+            return await _db.ReaderProfiles.SumAsync(r => r.TokenBalance, ct);
+        }
+
+        public async Task<double> GetTotalReadingHoursAsync(CancellationToken ct)
+        {
+            var totalMinutes = await _db.ReaderProfiles.SumAsync(r => r.TotalReadingTimeMinutes, ct);
+            return totalMinutes / 60.0;
+        }
+
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _db.SaveChangesAsync(ct);

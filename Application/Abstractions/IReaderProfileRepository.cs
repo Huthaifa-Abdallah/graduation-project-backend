@@ -20,6 +20,9 @@ namespace Application.Abstractions
         Task AddReadingLogAsync(ReadingLog log, CancellationToken ct);
         Task<List<ReadingLog>> GetWeeklyLogsAsync(int readerProfileId, DateTime since, CancellationToken ct);
 
+        Task<int> GetTotalCirculatingTokensAsync(CancellationToken ct);
+        Task<double> GetTotalReadingHoursAsync(CancellationToken ct);
+
         Task SaveChangesAsync(CancellationToken ct);
     }
 }

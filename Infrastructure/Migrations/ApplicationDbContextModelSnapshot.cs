@@ -305,6 +305,41 @@ namespace Infrastructure.Migrations
                     b.ToTable("CommentVotes");
                 });
 
+            modelBuilder.Entity("Domain.Entities.BookPurchase.BookPurchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<byte>("PurchaseType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTime>("PurchasedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TokensSpent")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("ReaderProfileId");
+
+                    b.ToTable("BookPurchases");
+                });
+
             modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
                 {
                     b.Property<int>("Id")
@@ -731,6 +766,36 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ReaderProfileId");
 
                     b.ToTable("Quotes");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Quote.QuoteVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("QuoteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReaderProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("VoteType")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReaderProfileId");
+
+                    b.HasIndex("QuoteId", "ReaderProfileId")
+                        .IsUnique();
+
+                    b.ToTable("QuoteVotes");
                 });
 
             modelBuilder.Entity("Domain.Entities.ReaderProfile.ReaderProfile", b =>
@@ -1260,6 +1325,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("ReaderProfile");
                 });
 
+            modelBuilder.Entity("Domain.Entities.BookPurchase.BookPurchase", b =>
+                {
+                    b.HasOne("Domain.Entities.Book.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany()
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("ReaderProfile");
+                });
+
             modelBuilder.Entity("Domain.Entities.BookReview.BookReview", b =>
                 {
                     b.HasOne("Domain.Entities.Book.Book", "Book")
@@ -1384,6 +1468,25 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Book");
+
+                    b.Navigation("ReaderProfile");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Quote.QuoteVote", b =>
+                {
+                    b.HasOne("Domain.Entities.Quote.Quote", "Quote")
+                        .WithMany("Votes")
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReaderProfile.ReaderProfile", "ReaderProfile")
+                        .WithMany()
+                        .HasForeignKey("ReaderProfileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Quote");
 
                     b.Navigation("ReaderProfile");
                 });
@@ -1519,6 +1622,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Language.Language", b =>
                 {
                     b.Navigation("Books");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Quote.Quote", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("Domain.Entities.ReaderProfile.ReaderProfile", b =>

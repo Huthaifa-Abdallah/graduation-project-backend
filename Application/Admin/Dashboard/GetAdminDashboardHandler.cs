@@ -12,25 +12,34 @@ namespace Application.Admin.Dashboard
         private readonly IUserRepository _userRepo;
         private readonly IBookRepository _bookRepo;
         private readonly IPublisherRequestRepository _pubReqRepo;
+        private readonly IBookPurchaseRepository _purchaseRepo;
+        private readonly IReaderProfileRepository _readerRepo;
 
         public GetAdminDashboardHandler(
             IUserRepository userRepo, 
             IBookRepository bookRepo, 
-            IPublisherRequestRepository pubReqRepo)
+            IPublisherRequestRepository pubReqRepo,
+            IBookPurchaseRepository purchaseRepo,
+            IReaderProfileRepository readerRepo)
         {
             _userRepo = userRepo;
             _bookRepo = bookRepo;
             _pubReqRepo = pubReqRepo;
+            _purchaseRepo = purchaseRepo;
+            _readerRepo = readerRepo;
         }
 
         public async Task<GetAdminDashboardResponse> Handle(CancellationToken ct)
         {
-            var totalUsersTask = _userRepo.CountUsersByRoleAsync(UserRole.Reader, ct);
-            var totalAuthorsTask = _userRepo.CountUsersByRoleAsync(UserRole.Author, ct);
-            var totalBooksTask = _bookRepo.CountAsync(ct);
-            var totalPendingRequestsTask = _pubReqRepo.CountPendingAsync(ct);
-
-            await Task.WhenAll(totalUsersTask, totalAuthorsTask, totalBooksTask, totalPendingRequestsTask);
+            var totalUsers = await _userRepo.CountUsersByRoleAsync(UserRole.Reader, ct);
+            var totalAuthors = await _userRepo.CountUsersByRoleAsync(UserRole.Author, ct);
+            var totalBooks = await _bookRepo.CountAsync(ct);
+            var totalPendingRequests = await _pubReqRepo.CountPendingAsync(ct);
+            
+            var salesResult = await _purchaseRepo.GetSalesCountAsync(ct);
+            var revenueResult = await _purchaseRepo.GetTotalRevenueAsync(ct);
+            var totalTokensCirculating = await _readerRepo.GetTotalCirculatingTokensAsync(ct);
+            var totalActiveReadingHours = await _readerRepo.GetTotalReadingHoursAsync(ct);
 
             // Fetch Top Viewed Books
             var trendingBooks = await _bookRepo.GetTrendingBooksAsync(5, ct);
@@ -57,10 +66,16 @@ namespace Application.Admin.Dashboard
                 .ToList();
 
             return new GetAdminDashboardResponse(
-                TotalUsers: totalUsersTask.Result,
-                TotalAuthors: totalAuthorsTask.Result,
-                TotalBooks: totalBooksTask.Result,
-                TotalPendingRequests: totalPendingRequestsTask.Result,
+                TotalUsers: totalUsers,
+                TotalAuthors: totalAuthors,
+                TotalBooks: totalBooks,
+                TotalPendingRequests: totalPendingRequests,
+                TotalUSDSales: salesResult.USDCount,
+                TotalTokenSales: salesResult.TokenCount,
+                TotalUSDRevenue: revenueResult.USDRevenue,
+                TotalTokensSpent: revenueResult.TokensRevenue,
+                TotalTokensCirculating: totalTokensCirculating,
+                TotalActiveReadingHours: totalActiveReadingHours,
                 TopViewedBooks: topViewed,
                 TopRatedBooks: topRated
             );

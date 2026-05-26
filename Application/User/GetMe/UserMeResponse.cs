@@ -63,6 +63,8 @@ namespace Application.User.GetMe
         /// <summary>The resolved avatar image URL from the Avatars referential table.</summary>
         string? AvatarImageUrl,
         DateTime CreatedAt,
+        int? ReaderProfileId,
+        int? AuthorProfileId,
         ReaderDashboardResponse? ReaderDashboard,
         AuthorStatsResponse? AuthorStats
     );

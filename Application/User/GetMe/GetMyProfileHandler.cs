@@ -136,6 +136,8 @@ namespace Application.User.GetMe
                 IsPrivateProfile: user.IsPrivateProfile,
                 AvatarImageUrl: user.Avatar?.ImageUrl,
                 CreatedAt: user.CreatedAt,
+                ReaderProfileId: user.Role == UserRole.Reader ? user.ReaderProfile?.Id : null,
+                AuthorProfileId: user.Role == UserRole.Author ? user.AuthorProfile?.Id : null,
                 ReaderDashboard: readerDashboard,
                 AuthorStats: authorStats
             );

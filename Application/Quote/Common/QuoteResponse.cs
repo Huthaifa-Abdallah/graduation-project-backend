@@ -6,6 +6,8 @@ namespace Application.Quote.Common
         int Id,
         int BookId,
         string BookTitle,
+        int CategoryId,
+        string CategoryName,
         int ReaderProfileId,
         string Content,
         int PageNumber,
