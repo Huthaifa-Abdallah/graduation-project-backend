@@ -15,6 +15,12 @@ namespace Application.Admin.Dashboard
         int TotalAuthors,
         int TotalBooks,
         int TotalPendingRequests,
+        int TotalUSDSales,
+        int TotalTokenSales,
+        decimal TotalUSDRevenue,
+        int TotalTokensSpent,
+        int TotalTokensCirculating,
+        double TotalActiveReadingHours,
         List<BookPerformanceDto> TopViewedBooks,
         List<BookPerformanceDto> TopRatedBooks
     );

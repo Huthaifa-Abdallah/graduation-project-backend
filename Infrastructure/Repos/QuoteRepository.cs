@@ -1,4 +1,5 @@
 using Application.Abstractions;
+using Domain.Entities.BookComment;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Infrastructure.Repos
         {
             return _db.Quotes
                 .Include(q => q.Book)
+                    .ThenInclude(b => b.Category)
                 .Where(q => q.BookId == bookId)
                 .OrderByDescending(q => q.CreatedAt)
                 .AsNoTracking()
@@ -39,9 +41,103 @@ namespace Infrastructure.Repos
         {
             return _db.Quotes
                 .Include(q => q.Book)
+                    .ThenInclude(b => b.Category)
                 .Where(q => q.ReaderProfileId == readerProfileId)
                 .OrderByDescending(q => q.CreatedAt)
                 .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
+        public async Task<(List<QuoteEntity> Items, int TotalCount)> GetPagedQuotesAsync(
+            int? bookId,
+            int? categoryId,
+            System.DateTime? date,
+            string? sortBy,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
+        {
+            var query = _db.Quotes
+                .Include(q => q.Book)
+                    .ThenInclude(b => b.Category)
+                .Include(q => q.ReaderProfile)
+                    .ThenInclude(r => r.User)
+                .Include(q => q.Votes)
+                    .ThenInclude(v => v.ReaderProfile)
+                .Where(q => q.IsPublic);
+
+            if (bookId.HasValue)
+            {
+                query = query.Where(q => q.BookId == bookId.Value);
+            }
+
+            if (categoryId.HasValue)
+            {
+                query = query.Where(q => q.Book.CategoryId == categoryId.Value);
+            }
+
+            if (date.HasValue)
+            {
+                query = query.Where(q => q.CreatedAt.Date == date.Value.Date);
+            }
+
+            if (sortBy == "votes")
+            {
+                query = query.OrderByDescending(q => q.Votes.Count(v => v.VoteType == VoteType.Upvote) - 
+                                                    q.Votes.Count(v => v.VoteType == VoteType.Downvote))
+                             .ThenByDescending(q => q.CreatedAt);
+            }
+            else
+            {
+                query = query.OrderByDescending(q => q.CreatedAt);
+            }
+
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
+        public async Task<(List<QuoteEntity> Items, int TotalCount)> GetPagedAuthorQuotesAsync(
+            int authorId,
+            int pageNumber,
+            int pageSize,
+            CancellationToken ct)
+        {
+            var query = _db.Quotes
+                .Include(q => q.Book)
+                    .ThenInclude(b => b.Category)
+                .Include(q => q.ReaderProfile)
+                    .ThenInclude(r => r.User)
+                .Include(q => q.Votes)
+                .Where(q => q.Book.AuthorId == authorId);
+
+            var totalCount = await query.CountAsync(ct);
+
+            var items = await query
+                .OrderByDescending(q => q.CreatedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, totalCount);
+        }
+
+        public async Task<List<Application.Quote.Common.BookQuoteCountDto>> GetAuthorBooksQuoteCountsAsync(
+            int authorId,
+            CancellationToken ct)
+        {
+            return await _db.Books
+                .Where(b => b.AuthorId == authorId)
+                .Select(b => new Application.Quote.Common.BookQuoteCountDto(
+                    b.Id,
+                    b.Title,
+                    b.Quotes.Count()
+                ))
                 .ToListAsync(ct);
         }
 

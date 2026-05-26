@@ -34,6 +34,10 @@ using Application.Quote.AddQuote;
 using Application.Quote.GetBookQuotes;
 using Application.Quote.GetMyQuotes;
 using Application.Quote.DeleteQuote;
+using Application.Quote.VoteOnQuote;
+using Application.Quote.GetQuotes;
+using Application.Quote.GetAuthorQuotes;
+using Application.Quote.GetAuthorQuotesStats;
 using Application.Notification.GetMyNotifications;
 using Application.Notification.MarkAllAsRead;
 using Application.Notification.MarkOneAsRead;
@@ -126,6 +130,10 @@ namespace Application
             services.AddScoped<GetBookQuotesHandler>();
             services.AddScoped<GetMyQuotesHandler>();
             services.AddScoped<DeleteQuoteHandler>();
+            services.AddScoped<VoteOnQuoteHandler>();
+            services.AddScoped<GetQuotesHandler>();
+            services.AddScoped<GetAuthorQuotesHandler>();
+            services.AddScoped<GetAuthorQuotesStatsHandler>();
 
             // Notification Handlers
             services.AddScoped<GetMyNotificationsHandler>();

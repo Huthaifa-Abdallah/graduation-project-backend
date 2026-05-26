@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
+using Application.Abstractions;
 
 namespace API.Controllers
 {
@@ -21,6 +22,7 @@ namespace API.Controllers
     [Route("api/[controller]")]
     public class BooksController : ControllerBase
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> CreateBook(
             [FromBody] CreateBookRequest request,
@@ -53,6 +55,7 @@ namespace API.Controllers
             return Ok(book);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateBook(
             int id,
@@ -64,6 +67,7 @@ namespace API.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{id}/publish")]
         public async Task<IActionResult> PublishBook(
             int id,
@@ -74,6 +78,7 @@ namespace API.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{id}/unpublish")]
         public async Task<IActionResult> UnpublishBook(
             int id,
@@ -84,6 +89,7 @@ namespace API.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteBook(
             int id,

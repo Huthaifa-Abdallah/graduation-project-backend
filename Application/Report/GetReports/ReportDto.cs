@@ -5,6 +5,7 @@ namespace Application.Report.GetReports
 {
     public record ReportDto(
         int Id,
+        int ReporterId,
         string ReporterName,
         string ReporterRole,
         string? Reason,

@@ -27,6 +27,7 @@ namespace Application.Report.GetReports
 
             var dtos = items.Select(r => new ReportDto(
                 Id:            r.Id,
+                ReporterId:    r.ReporterUserId,
                 ReporterName:  $"{r.Reporter.FirstName} {r.Reporter.LastName}".Trim(),
                 ReporterRole:  r.ReporterRole.ToString(),
                 Reason:        r.Reason?.Label,

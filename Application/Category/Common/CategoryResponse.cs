@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +11,7 @@ namespace Application.Category.Common
         string Name,
         string? Description,
         string? IconUrl,
-        bool IsActive
+        bool IsActive,
+        int BookCount
     );
 }

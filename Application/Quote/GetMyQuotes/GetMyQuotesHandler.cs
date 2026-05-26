@@ -24,6 +24,8 @@ namespace Application.Quote.GetMyQuotes
                 q.Id,
                 q.BookId,
                 q.Book.Title,
+                q.Book.CategoryId,
+                q.Book.Category?.Name ?? "Unknown Category",
                 q.ReaderProfileId,
                 q.Content,
                 q.PageNumber,

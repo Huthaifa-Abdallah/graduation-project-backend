@@ -32,7 +32,7 @@ namespace Application.Quote.AddQuote
                 throw new NotFoundException("Reader profile not found.");
 
             // Validate book exists and is published
-            var book = await _bookRepo.GetByIdAsync(request.BookId, ct);
+            var book = await _bookRepo.GetByIdWithDetailsAsync(request.BookId, ct);
             if (book is null || !book.IsPublished)
                 throw new NotFoundException("Book not found or not published.");
 
@@ -51,6 +51,8 @@ namespace Application.Quote.AddQuote
                 quote.Id,
                 quote.BookId,
                 book.Title,
+                book.CategoryId,
+                book.Category?.Name ?? "Unknown Category",
                 quote.ReaderProfileId,
                 quote.Content,
                 quote.PageNumber,

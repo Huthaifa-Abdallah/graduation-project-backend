@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 
 namespace Domain.Entities.Quote
 {
@@ -16,6 +17,7 @@ namespace Domain.Entities.Quote
         // 🔧 Navigation Properties
         public ReaderProfile.ReaderProfile ReaderProfile { get; private set; } = default!;
         public Book.Book Book { get; private set; } = default!;
+        public ICollection<QuoteVote> Votes { get; private set; } = new List<QuoteVote>();
 
         // EF Constructor
         private Quote() { }

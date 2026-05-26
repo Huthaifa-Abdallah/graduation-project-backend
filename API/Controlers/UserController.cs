@@ -148,6 +148,7 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet("getall")]
     public async Task<IActionResult> GetAll(
         [FromServices] GetUsersHandler handler,
@@ -179,6 +180,7 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("delete/{id:int}")]
     public async Task<IActionResult> Delete(
         [FromServices] DeleteUserHandler handler,

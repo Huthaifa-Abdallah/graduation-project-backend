@@ -20,6 +20,7 @@ namespace Application.Library.BuyBookWithTokens
         private readonly IAppSettingRepository _settingRepo;
         private readonly ITokenTransactionRepository _tokenTxRepo;
         private readonly INotificationRepository _notificationRepo;
+        private readonly IBookPurchaseRepository _purchaseRepo;
         private readonly IUnitOfWork _unitOfWork;
 
         public BuyBookWithTokensHandler(
@@ -29,6 +30,7 @@ namespace Application.Library.BuyBookWithTokens
             IAppSettingRepository settingRepo,
             ITokenTransactionRepository tokenTxRepo,
             INotificationRepository notificationRepo,
+            IBookPurchaseRepository purchaseRepo,
             IUnitOfWork unitOfWork)
         {
             _favRepo = favRepo;
@@ -37,6 +39,7 @@ namespace Application.Library.BuyBookWithTokens
             _settingRepo = settingRepo;
             _tokenTxRepo = tokenTxRepo;
             _notificationRepo = notificationRepo;
+            _purchaseRepo = purchaseRepo;
             _unitOfWork = unitOfWork;
         }
 
@@ -88,6 +91,16 @@ namespace Application.Library.BuyBookWithTokens
             // 9. Add book to library
             var favorite = new FavoriteEntity(reader.Id, request.BookId, ReadingStatus.WantToRead);
             await _favRepo.AddAsync(favorite, ct);
+
+            // Log purchase transaction
+            var purchase = new Domain.Entities.BookPurchase.BookPurchase(
+                reader.Id,
+                request.BookId,
+                book.Price,
+                requiredTokens,
+                Domain.Entities.BookPurchase.PurchaseType.Tokens
+            );
+            await _purchaseRepo.AddAsync(purchase, ct);
 
             await _unitOfWork.SaveChangesAsync(ct);
         }

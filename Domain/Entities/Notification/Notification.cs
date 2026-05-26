@@ -16,7 +16,9 @@ namespace Domain.Entities.Notification
         DiscountActivated = 8,
         DiscountExpired = 9,
         TokensDeducted = 10,
-        TokensRefunded = 11
+        TokensRefunded = 11,
+        ReportResolved = 12,
+        ReportCanceled = 13
     }
 
     public class Notification
