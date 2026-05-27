@@ -15,6 +15,7 @@ namespace Application.Admin.Dashboard
         int TotalAuthors,
         int TotalBooks,
         int TotalPendingRequests,
+        int TotalPendingReports,
         int TotalUSDSales,
         int TotalTokenSales,
         decimal TotalUSDRevenue,

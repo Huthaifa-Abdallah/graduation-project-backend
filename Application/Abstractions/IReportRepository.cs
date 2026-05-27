@@ -18,6 +18,7 @@ namespace Application.Abstractions
             int pageSize,
             CancellationToken ct);
         Task<List<DomainReport>> GetByReporterAsync(int reporterUserId, CancellationToken ct);
+        Task<int> CountPendingAsync(CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
     }
 }

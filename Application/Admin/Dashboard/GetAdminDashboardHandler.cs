@@ -14,19 +14,22 @@ namespace Application.Admin.Dashboard
         private readonly IPublisherRequestRepository _pubReqRepo;
         private readonly IBookPurchaseRepository _purchaseRepo;
         private readonly IReaderProfileRepository _readerRepo;
+        private readonly IReportRepository _reportRepo;
 
         public GetAdminDashboardHandler(
             IUserRepository userRepo, 
             IBookRepository bookRepo, 
             IPublisherRequestRepository pubReqRepo,
             IBookPurchaseRepository purchaseRepo,
-            IReaderProfileRepository readerRepo)
+            IReaderProfileRepository readerRepo,
+            IReportRepository reportRepo)
         {
             _userRepo = userRepo;
             _bookRepo = bookRepo;
             _pubReqRepo = pubReqRepo;
             _purchaseRepo = purchaseRepo;
             _readerRepo = readerRepo;
+            _reportRepo = reportRepo;
         }
 
         public async Task<GetAdminDashboardResponse> Handle(CancellationToken ct)
@@ -35,6 +38,7 @@ namespace Application.Admin.Dashboard
             var totalAuthors = await _userRepo.CountUsersByRoleAsync(UserRole.Author, ct);
             var totalBooks = await _bookRepo.CountAsync(ct);
             var totalPendingRequests = await _pubReqRepo.CountPendingAsync(ct);
+            var totalPendingReports = await _reportRepo.CountPendingAsync(ct);
             
             var salesResult = await _purchaseRepo.GetSalesCountAsync(ct);
             var revenueResult = await _purchaseRepo.GetTotalRevenueAsync(ct);
@@ -70,6 +74,7 @@ namespace Application.Admin.Dashboard
                 TotalAuthors: totalAuthors,
                 TotalBooks: totalBooks,
                 TotalPendingRequests: totalPendingRequests,
+                TotalPendingReports: totalPendingReports,
                 TotalUSDSales: salesResult.USDCount,
                 TotalTokenSales: salesResult.TokenCount,
                 TotalUSDRevenue: revenueResult.USDRevenue,
