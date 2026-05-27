@@ -53,6 +53,7 @@ namespace Infrastructure
             services.AddScoped<ICommentVoteRepository, CommentVoteRepository>();
             services.AddScoped<IQuoteVoteRepository, QuoteVoteRepository>();
             services.AddScoped<IBookPurchaseRepository, BookPurchaseRepository>();
+            services.AddScoped<IReaderLevelRepository, ReaderLevelRepository>();
             services.AddScoped<IBlacklistedTokenRepository, BlacklistedTokenRepository>();
             // Services (Security, Email, etc.)
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();

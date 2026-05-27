@@ -25,6 +25,8 @@ namespace Application.User.GetMe
         string Name,
         string Email,
         string Level,
+        int? LevelNumber,
+        string? LevelIconUrl,
         int BooksRead,
         int StreakDays,
         int Tokens,

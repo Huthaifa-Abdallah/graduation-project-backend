@@ -9,10 +9,12 @@ namespace Application.User.GetReaderProfile
     public class GetReaderProfileHandler
     {
         private readonly IUserRepository _userRepo;
+        private readonly IReaderLevelRepository _readerLevelRepo;
 
-        public GetReaderProfileHandler(IUserRepository userRepo)
+        public GetReaderProfileHandler(IUserRepository userRepo, IReaderLevelRepository readerLevelRepo)
         {
             _userRepo = userRepo;
+            _readerLevelRepo = readerLevelRepo;
         }
 
         public async Task<GetReaderProfileResponse> Handle(int userId, CancellationToken ct)
@@ -23,6 +25,9 @@ namespace Application.User.GetReaderProfile
                 throw new NotFoundException("Reader profile not found.");
             }
 
+            // Resolve the reader's level based on total tokens earned
+            var readerLevel = await _readerLevelRepo.GetLevelForTokensAsync(user.ReaderProfile.TotalTokensEarned, ct);
+
             if (user.IsPrivateProfile)
             {
                 return new GetReaderProfileResponse(
@@ -31,6 +36,9 @@ namespace Application.User.GetReaderProfile
                     LastName: user.LastName,
                     AvatarImageUrl: user.Avatar?.ImageUrl,
                     IsPrivateProfile: true,
+                    LevelNumber: readerLevel?.LevelNumber,
+                    LevelName: readerLevel?.Name,
+                    LevelIconUrl: readerLevel?.IconUrl,
                     TotalReadingTimeMinutes: null,
                     BooksReadCount: null,
                     CurrentStreak: null,
@@ -46,6 +54,9 @@ namespace Application.User.GetReaderProfile
                 LastName: user.LastName,
                 AvatarImageUrl: user.Avatar?.ImageUrl,
                 IsPrivateProfile: false,
+                LevelNumber: readerLevel?.LevelNumber,
+                LevelName: readerLevel?.Name,
+                LevelIconUrl: readerLevel?.IconUrl,
                 TotalReadingTimeMinutes: user.ReaderProfile.TotalReadingTimeMinutes,
                 BooksReadCount: user.ReaderProfile.BooksReadCount,
                 CurrentStreak: user.ReaderProfile.CurrentStreak,
