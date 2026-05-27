@@ -73,6 +73,12 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
+        public Task<int> CountPendingAsync(CancellationToken ct)
+        {
+            return _db.Reports
+                .CountAsync(r => r.Status == ReportStatus.Pending, ct);
+        }
+
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _db.SaveChangesAsync(ct);

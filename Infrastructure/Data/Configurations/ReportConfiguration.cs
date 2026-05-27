@@ -35,7 +35,7 @@ namespace Infrastructure.Data.Configurations
                 .IsRequired(false);
 
             builder.Property(r => r.Status)
-                .HasDefaultValue(ReportStatus.Waiting)
+                .HasDefaultValue(ReportStatus.Pending)
                 .IsRequired();
 
             builder.Property(r => r.AdminFeedback)

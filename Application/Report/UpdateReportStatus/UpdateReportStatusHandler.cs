@@ -47,7 +47,7 @@ namespace Application.Report.UpdateReportStatus
                 case ReportStatus.Canceled:
                     report.Cancel(request.AdminFeedback);
                     break;
-                case ReportStatus.Waiting:
+                case ReportStatus.Pending:
                     // Allows admin to re-open a ticket if needed
                     report.SetAdminFeedback(request.AdminFeedback);
                     break;

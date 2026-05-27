@@ -12,7 +12,7 @@ namespace Domain.Entities.Report
     /// <summary>Lifecycle status of a report ticket.</summary>
     public enum ReportStatus : byte
     {
-        Waiting  = 0,
+        Pending  = 0,
         InReview = 1,
         Done     = 2,
         Canceled = 3
@@ -39,7 +39,7 @@ namespace Domain.Entities.Report
         /// <summary>Optional free-text description / body of the report.</summary>
         public string? Description { get; private set; }
 
-        public ReportStatus Status { get; private set; } = ReportStatus.Waiting;
+        public ReportStatus Status { get; private set; } = ReportStatus.Pending;
 
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
@@ -75,7 +75,7 @@ namespace Domain.Entities.Report
             ReasonId       = reasonId;
             CustomReason   = customReason?.Trim();
             Description    = description?.Trim();
-            Status         = ReportStatus.Waiting;
+            Status         = ReportStatus.Pending;
             CreatedAt      = DateTime.UtcNow;
         }
 
