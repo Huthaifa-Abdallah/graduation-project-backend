@@ -42,16 +42,11 @@ namespace Application.User.GetMe
 
                 // 1. User Info — resolve level from tokens
                 var readerLevel = await _readerLevelRepo.GetLevelForTokensAsync(reader.TotalTokensEarned, ct);
-                var levelName = readerLevel?.Name ?? "New Reader";
-                var levelNumber = readerLevel?.LevelNumber;
-                var levelIconUrl = readerLevel?.IconUrl;
 
                 var userDashboard = new DashboardUserResponse(
                     Name: $"{user.FirstName} {user.LastName}",
                     Email: user.Email,
-                    Level: levelName,
-                    LevelNumber: levelNumber,
-                    LevelIconUrl: levelIconUrl,
+                    LevelId: readerLevel?.Id,
                     BooksRead: reader.BooksReadCount,
                     StreakDays: reader.CurrentStreak,
                     Tokens: reader.TokenBalance,

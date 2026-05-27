@@ -10,9 +10,7 @@ namespace Application.User.GetReaderProfile
         string? AvatarImageUrl,
         bool IsPrivateProfile,
         // Level Info
-        int? LevelNumber,
-        string? LevelName,
-        string? LevelIconUrl,
+        int? LevelId,
         // Stats - will be null if profile is private
         int? TotalReadingTimeMinutes,
         int? BooksReadCount,

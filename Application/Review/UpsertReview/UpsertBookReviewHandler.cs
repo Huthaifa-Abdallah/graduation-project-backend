@@ -14,20 +14,17 @@ namespace Application.Review.UpsertReview
         private readonly IUnitOfWork _unitOfWork;
         private readonly IBookRepository _bookRepo;
         private readonly IReaderProfileRepository _readerRepo;
-        private readonly IReadingSessionRepository _sessionRepo;
 
         public UpsertBookReviewHandler(
             IBookReviewRepository reviewRepo,
             IBookRepository bookRepo,
             IReaderProfileRepository readerRepo,
-            IReadingSessionRepository sessionRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _reviewRepo = reviewRepo;
             _bookRepo = bookRepo;
             _readerRepo = readerRepo;
-            _sessionRepo = sessionRepo;
         }
 
         public async Task<ReviewResponse> Handle(UpsertBookReviewRequest request, CancellationToken ct)
@@ -42,12 +39,7 @@ namespace Application.Review.UpsertReview
             if (book == null || !book.IsPublished)
                 throw new NotFoundException("Book not found or not published.");
 
-            // 3. User must have a completed ReadingSession for this book
-            var session = await _sessionRepo.GetByReaderProfileAndBookAsync(reader.Id, request.BookId, ct);
-            if (session == null || !session.IsCompleted)
-                throw new ForbiddenAccessException("You must complete reading the book before leaving a review.");
-
-            // 4. Upsert Logic
+            // 3. Upsert Logic
             var existingReview = await _reviewRepo.GetByReaderProfileAndBookAsync(reader.Id, request.BookId, ct);
             
             BookReview review;
@@ -56,7 +48,7 @@ namespace Application.Review.UpsertReview
             {
                 // Update
                 var oldRating = existingReview.Rating;
-                existingReview.UpdateReview(request.Rating);
+                existingReview.UpdateReview(request.Rating, request.Text);
                 
                 // Update Book Rating Stats
                 book.UpdateRating(oldRating, request.Rating);
@@ -66,7 +58,7 @@ namespace Application.Review.UpsertReview
             else
             {
                 // Insert
-                review = new BookReview(reader.Id, request.BookId, request.Rating);
+                review = new BookReview(reader.Id, request.BookId, request.Rating, request.Text);
                 
                 // Update Book Rating Stats
                 book.AddRating(request.Rating);
@@ -83,6 +75,7 @@ namespace Application.Review.UpsertReview
                 review.ReaderProfileId,
                 readerName,
                 review.Rating,
+                review.Text,
                 review.CreatedAt,
                 review.UpdatedAt
             );

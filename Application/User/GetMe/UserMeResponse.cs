@@ -24,9 +24,7 @@ namespace Application.User.GetMe
     public record DashboardUserResponse(
         string Name,
         string Email,
-        string Level,
-        int? LevelNumber,
-        string? LevelIconUrl,
+        int? LevelId,
         int BooksRead,
         int StreakDays,
         int Tokens,
