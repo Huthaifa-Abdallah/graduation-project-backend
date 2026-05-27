@@ -18,6 +18,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class QuotesController : ControllerBase
     {
         public class CreateQuoteDto
@@ -80,6 +81,7 @@ namespace API.Controllers
         }
 
         // GET api/quotes/book/5
+        [AllowAnonymous]
         [HttpGet("book/{bookId}")]
         public async Task<IActionResult> GetBookQuotes(
             int bookId,
