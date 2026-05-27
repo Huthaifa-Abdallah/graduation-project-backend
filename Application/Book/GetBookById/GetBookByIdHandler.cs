@@ -84,7 +84,9 @@ namespace Application.Book.GetBookById
                 book.Price,
                 priceTokens,
                 book.License,
-                commentCount
+                commentCount,
+                book.AverageRating,
+                book.RatingsCount
             );
         }
 
