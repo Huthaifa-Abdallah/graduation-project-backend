@@ -17,7 +17,9 @@ namespace Application.User.Common
              DateTime BirthDate,
              DateTime CreatedAt,
              bool IsActive,
-             string? AvatarImageUrl = null
+             string? AvatarImageUrl = null,
+             int? ReaderProfileId = null,
+             int? AuthorProfileId = null
          )
     {
     }

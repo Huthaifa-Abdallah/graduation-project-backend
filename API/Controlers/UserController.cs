@@ -151,10 +151,11 @@ public class UsersController : ControllerBase
     [Authorize(Roles = "Admin")]
     [HttpGet("getall")]
     public async Task<IActionResult> GetAll(
+        [FromQuery] Domain.Entities.UserEntity.UserRole? role,
         [FromServices] GetUsersHandler handler,
         CancellationToken ct)
     {
-        var users = await handler.Handle(ct);
+        var users = await handler.Handle(role, ct);
         return Ok(users);
     }
 
