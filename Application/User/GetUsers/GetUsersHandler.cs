@@ -18,10 +18,12 @@ namespace Application.User.GetUsers
             _repo = repo;
         }
 
-        public async Task<List<UserResponse>> Handle(CancellationToken ct)
+        public async Task<List<UserResponse>> Handle(UserRole? role, CancellationToken ct)
         {
-            var users = await _repo.GetAllAsync(ct);
-
+            var users = role.HasValue
+                ? await _repo.GetByRoleAsync(role.Value, ct)
+                : await _repo.GetAllAsync(ct);
+ 
             return users.Select(user => new UserResponse(
                 user.Id,
                 user.FirstName,
@@ -32,7 +34,9 @@ namespace Application.User.GetUsers
                 user.BirthDate,
                 user.CreatedAt,
                 user.IsActive,
-                user.Avatar?.ImageUrl
+                user.Avatar?.ImageUrl,
+                user.ReaderProfile?.Id,
+                user.AuthorProfile?.Id
             )).ToList();
         }
     }

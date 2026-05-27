@@ -45,6 +45,19 @@ namespace Infrastructure.Repos
         {
             return _db.Users
                       .Include(u => u.Avatar)
+                      .Include(u => u.ReaderProfile)
+                      .Include(u => u.AuthorProfile)
+                      .AsNoTracking()
+                      .ToListAsync(ct);
+        }
+
+        public Task<List<User>> GetByRoleAsync(UserRole role, CancellationToken ct)
+        {
+            return _db.Users
+                      .Include(u => u.Avatar)
+                      .Include(u => u.ReaderProfile)
+                      .Include(u => u.AuthorProfile)
+                      .Where(u => u.Role == role)
                       .AsNoTracking()
                       .ToListAsync(ct);
         }
