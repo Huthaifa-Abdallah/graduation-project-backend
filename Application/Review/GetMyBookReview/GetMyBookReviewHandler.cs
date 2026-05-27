@@ -35,6 +35,7 @@ namespace Application.Review.GetMyBookReview
                 review.ReaderProfileId,
                 readerName,
                 review.Rating,
+                review.Text,
                 review.CreatedAt,
                 review.UpdatedAt
             );

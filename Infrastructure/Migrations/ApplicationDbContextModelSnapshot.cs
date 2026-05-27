@@ -360,6 +360,10 @@ namespace Infrastructure.Migrations
                     b.Property<int>("ReaderProfileId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Text")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
 

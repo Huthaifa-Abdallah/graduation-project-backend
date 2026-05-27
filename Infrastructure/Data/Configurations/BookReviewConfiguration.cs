@@ -14,6 +14,10 @@ namespace Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasColumnType("decimal(2,1)"); // E.g. 4.5
 
+            builder.Property(r => r.Text)
+                .HasMaxLength(2000)
+                .IsRequired(false);
+
             // One user can only have one review per book
             builder.HasIndex(r => new { r.ReaderProfileId, r.BookId })
                 .IsUnique();

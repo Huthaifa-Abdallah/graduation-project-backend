@@ -19,6 +19,7 @@ namespace API.Controllers
         public class UpsertReviewDto
         {
             public decimal Rating { get; set; }
+            public string? Text { get; set; }
         }
 
         [HttpPost]
@@ -28,7 +29,7 @@ namespace API.Controllers
             [FromServices] UpsertBookReviewHandler handler,
             CancellationToken ct)
         {
-            var request = new UpsertBookReviewRequest(UserId, bookId, dto.Rating);
+            var request = new UpsertBookReviewRequest(UserId, bookId, dto.Rating, dto.Text);
             var result = await handler.Handle(request, ct);
             return Ok(result);
         }

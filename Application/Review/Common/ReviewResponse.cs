@@ -8,6 +8,7 @@ namespace Application.Review.Common
         int ReaderProfileId,
         string ReaderName,
         decimal Rating,
+        string? Text,
         DateTime CreatedAt,
         DateTime? UpdatedAt
     );
