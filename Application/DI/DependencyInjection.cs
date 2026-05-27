@@ -78,6 +78,12 @@ using Application.Report.GetMyReports;
 using Application.Report.GetReportReasons;
 using Application.Report.GetReportById;
 using Application.Admin.ReportReasons;
+using Application.ReaderLevel.CreateReaderLevel;
+using Application.ReaderLevel.UpdateReaderLevel;
+using Application.ReaderLevel.DeleteReaderLevel;
+using Application.ReaderLevel.GetAllReaderLevels;
+using Application.ReaderLevel.GetReaderLevelById;
+using Application.ReaderLevel.SetDefaultReaderLevel;
 
 namespace Application
 {
@@ -228,6 +234,14 @@ namespace Application
             services.AddScoped<Application.BookComment.EditComment.EditCommentHandler>();
             services.AddScoped<Application.BookComment.DeleteComment.DeleteCommentHandler>();
             services.AddScoped<Application.BookComment.VoteOnComment.VoteOnCommentHandler>();
+
+            // Reader Level Handlers
+            services.AddScoped<CreateReaderLevelHandler>();
+            services.AddScoped<UpdateReaderLevelHandler>();
+            services.AddScoped<DeleteReaderLevelHandler>();
+            services.AddScoped<GetAllReaderLevelsHandler>();
+            services.AddScoped<GetReaderLevelByIdHandler>();
+            services.AddScoped<SetDefaultReaderLevelHandler>();
 
             return services;
         }

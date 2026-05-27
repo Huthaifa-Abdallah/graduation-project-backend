@@ -798,6 +798,54 @@ namespace Infrastructure.Migrations
                     b.ToTable("QuoteVotes");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReaderLevel.ReaderLevel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("IconUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsDefault")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<int>("LevelNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinTokens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LevelNumber")
+                        .IsUnique();
+
+                    b.HasIndex("MinTokens");
+
+                    b.ToTable("ReaderLevels");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReaderProfile.ReaderProfile", b =>
                 {
                     b.Property<int>("Id")

@@ -14,15 +14,18 @@ namespace Application.User.GetMe
         private readonly IUserRepository _userRepo;
         private readonly IReaderProfileRepository _readerRepo;
         private readonly IReadingSessionRepository _readingSessionRepo;
+        private readonly IReaderLevelRepository _readerLevelRepo;
 
         public GetMyProfileHandler(
             IUserRepository userRepo, 
             IReaderProfileRepository readerRepo,
-            IReadingSessionRepository readingSessionRepo)
+            IReadingSessionRepository readingSessionRepo,
+            IReaderLevelRepository readerLevelRepo)
         {
             _userRepo = userRepo;
             _readerRepo = readerRepo;
             _readingSessionRepo = readingSessionRepo;
+            _readerLevelRepo = readerLevelRepo;
         }
 
         public async Task<UserMeResponse> Handle(int userId, CancellationToken ct)
@@ -37,14 +40,18 @@ namespace Application.User.GetMe
             {
                 var reader = user.ReaderProfile;
 
-                // 1. User Info
-                var levelValue = (reader.BooksReadCount / 10) + 1;
-                var level = $"Bookworm Lvl {levelValue}";
+                // 1. User Info — resolve level from tokens
+                var readerLevel = await _readerLevelRepo.GetLevelForTokensAsync(reader.TotalTokensEarned, ct);
+                var levelName = readerLevel?.Name ?? "New Reader";
+                var levelNumber = readerLevel?.LevelNumber;
+                var levelIconUrl = readerLevel?.IconUrl;
 
                 var userDashboard = new DashboardUserResponse(
                     Name: $"{user.FirstName} {user.LastName}",
                     Email: user.Email,
-                    Level: level,
+                    Level: levelName,
+                    LevelNumber: levelNumber,
+                    LevelIconUrl: levelIconUrl,
                     BooksRead: reader.BooksReadCount,
                     StreakDays: reader.CurrentStreak,
                     Tokens: reader.TokenBalance,

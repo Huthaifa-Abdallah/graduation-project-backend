@@ -9,6 +9,10 @@ namespace Application.User.GetReaderProfile
         /// <summary>The resolved avatar image URL, or null if no avatar is selected.</summary>
         string? AvatarImageUrl,
         bool IsPrivateProfile,
+        // Level Info
+        int? LevelNumber,
+        string? LevelName,
+        string? LevelIconUrl,
         // Stats - will be null if profile is private
         int? TotalReadingTimeMinutes,
         int? BooksReadCount,

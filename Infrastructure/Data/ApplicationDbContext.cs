@@ -23,6 +23,7 @@ using DiscountEntity = Domain.Entities.Discount.Discount;
 using static System.Net.Mime.MediaTypeNames;
 using Domain.Entities.UserEntity;
 using Domain.Entities.BookPurchase;
+using Domain.Entities.ReaderLevel;
 
 namespace Infrastructure.Data
 {
@@ -32,6 +33,7 @@ namespace Infrastructure.Data
 
        
         public DbSet<User> Users => Set<User>();
+        public DbSet<ReaderLevel> ReaderLevels => Set<ReaderLevel>();
         public DbSet<ReaderProfile> ReaderProfiles => Set<ReaderProfile>();
         public DbSet<ReadingLog> ReadingLogs => Set<ReadingLog>();
         public DbSet<AuthorProfile> AuthorProfiles => Set<AuthorProfile>();
