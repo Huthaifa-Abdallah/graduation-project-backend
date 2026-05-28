@@ -51,7 +51,8 @@ namespace Application.User.GetMe
                     StreakDays: reader.CurrentStreak,
                     Tokens: reader.TokenBalance,
                     AvatarImageUrl: user.Avatar?.ImageUrl,
-                    DailyGoal: reader.DailyGoal
+                    DailyGoal: reader.DailyGoal,
+                    TotalTokensEarned: reader.TotalTokensEarned
                 );
 
                 // 2. Stats

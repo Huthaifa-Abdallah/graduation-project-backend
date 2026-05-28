@@ -42,6 +42,7 @@ namespace Application.User.GetReaderProfile
                     CurrentStreak: null,
                     LongestStreak: null,
                     TokenBalance: null,
+                    TotalTokensEarned: null,
                     LastReadDate: null
                 );
             }
@@ -58,6 +59,7 @@ namespace Application.User.GetReaderProfile
                 CurrentStreak: user.ReaderProfile.CurrentStreak,
                 LongestStreak: user.ReaderProfile.LongestStreak,
                 TokenBalance: user.ReaderProfile.TokenBalance,
+                TotalTokensEarned: user.ReaderProfile.TotalTokensEarned,
                 LastReadDate: user.ReaderProfile.LastReadDate
             );
         }

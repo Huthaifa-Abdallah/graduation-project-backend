@@ -17,6 +17,7 @@ namespace Application.User.GetReaderProfile
         int? CurrentStreak,
         int? LongestStreak,
         int? TokenBalance,
+        int? TotalTokensEarned,
         DateTime? LastReadDate
     );
 }
