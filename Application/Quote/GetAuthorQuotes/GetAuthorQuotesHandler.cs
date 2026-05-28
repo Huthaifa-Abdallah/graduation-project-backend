@@ -40,6 +40,7 @@ namespace Application.Quote.GetAuthorQuotes
                     q.Book.CategoryId,
                     q.Book.Category?.Name ?? "Unknown Category",
                     q.ReaderProfileId,
+                    q.ReaderProfile?.UserId ?? 0,
                     q.ReaderProfile?.User != null ? $"{q.ReaderProfile.User.FirstName} {q.ReaderProfile.User.LastName}" : "Unknown Reader",
                     q.Content,
                     q.PageNumber,

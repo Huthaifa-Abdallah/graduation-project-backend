@@ -44,6 +44,7 @@ namespace Application.BookComment.SubmitComment
                 comment.Id,
                 comment.BookId,
                 comment.ReaderProfileId,
+                reader.UserId,
                 readerName,
                 comment.Body,
                 comment.CreatedAt,
