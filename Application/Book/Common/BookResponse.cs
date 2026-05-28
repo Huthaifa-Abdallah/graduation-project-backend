@@ -30,6 +30,8 @@ namespace Application.Book.Common
         decimal PriceUSD,
         decimal PriceTokens,
         string? License,
-        int TextualReviewCount
+        int TextualReviewCount,
+        decimal AverageRating,
+        int RatingsCount
     );
 }

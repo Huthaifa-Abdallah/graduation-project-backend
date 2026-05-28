@@ -1,6 +1,7 @@
 using Application.Language.AddLanguage;
 using Application.Language.DeleteLanguage;
 using Application.Language.GetLanguages;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,9 +10,11 @@ namespace API.Controllers
 {
     [Route("api/languages")]
     [ApiController]
+    [Authorize]
     public class LanguageController : ControllerBase
     {
         // GET: api/languages
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetLanguages(
             [FromServices] GetLanguagesHandler handler,

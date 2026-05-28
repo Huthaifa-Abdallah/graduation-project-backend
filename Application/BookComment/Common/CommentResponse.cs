@@ -6,6 +6,7 @@ namespace Application.BookComment.Common
         int Id,
         int BookId,
         int ReaderProfileId,
+        int UserId,
         string ReaderName,
         string Body,
         DateTime CreatedAt,

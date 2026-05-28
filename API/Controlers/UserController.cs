@@ -21,8 +21,10 @@ namespace API.Controllers;
 
 [ApiController]
 [Route("api/users")]
+[Authorize]
 public class UsersController : ControllerBase
 {
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromServices] LoginUserHandler handler,
@@ -111,6 +113,7 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
+    [AllowAnonymous]
     [HttpGet("/api/readers/{id:int}")]
     public async Task<IActionResult> GetReaderProfile(
         [FromServices] GetReaderProfileHandler handler,
@@ -120,6 +123,8 @@ public class UsersController : ControllerBase
         var profile = await handler.Handle(id, ct);
         return Ok(profile);
     }
+
+    [AllowAnonymous]
     [HttpPost("create")]
     public async Task<IActionResult> Create(
         [FromServices] CreateUserHandler handler,
@@ -134,6 +139,7 @@ public class UsersController : ControllerBase
             result);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet("getbyid/{id:int}")]
     public async Task<IActionResult> GetById(
         [FromServices] GetUserByIdHandler handler,
@@ -159,6 +165,7 @@ public class UsersController : ControllerBase
         return Ok(users);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("update/{id:int}")]
     public async Task<IActionResult> Update(
         [FromServices] UpdateUserHandler handler,
@@ -170,6 +177,7 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPatch("updateemail/{id:int}/email")]
     public async Task<IActionResult> UpdateEmail(
         [FromServices] UpdateUserEmailHandler handler,

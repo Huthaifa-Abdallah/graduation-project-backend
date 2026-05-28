@@ -1,6 +1,7 @@
 using Application.Notification.GetMyNotifications;
 using Application.Notification.MarkAllAsRead;
 using Application.Notification.MarkOneAsRead;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class NotificationsController : ControllerBase
     {
         // GET api/notifications/user/5

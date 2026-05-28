@@ -9,6 +9,7 @@ namespace Application.Quote.GetQuotes
         int CategoryId,
         string CategoryName,
         int ReaderProfileId,
+        int UserId,
         string ReaderName,
         string Content,
         int PageNumber,

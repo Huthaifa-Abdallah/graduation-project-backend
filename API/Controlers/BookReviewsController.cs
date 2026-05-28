@@ -3,6 +3,7 @@ using Application.Review.DeleteBookReview;
 using Application.Review.GetBookReviews;
 using Application.Review.GetMyBookReview;
 using Application.Review.UpsertReview;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using System.Threading;
@@ -12,6 +13,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/books/{bookId}/ratings")]
+    [Authorize]
     public class BookReviewsController : ControllerBase
     {
         private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -34,6 +36,7 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetReviews(
             [FromRoute] int bookId,

@@ -63,6 +63,7 @@ namespace Application.BookComment.GetBookComments
                     c.Id,
                     c.BookId,
                     c.ReaderProfileId,
+                    c.ReaderProfile?.UserId ?? 0,
                     c.ReaderProfile?.User != null ? $"{c.ReaderProfile.User.FirstName} {c.ReaderProfile.User.LastName}" : "Unknown Reader",
                     c.Body,
                     c.CreatedAt,

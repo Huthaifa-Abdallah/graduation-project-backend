@@ -3,6 +3,7 @@ using Application.Category.GetCategories;
 using Application.Category.GetCategoryById;
 using Application.Category.UpdateCategory;
 using Application.Category.DeleteCategory;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class CategoriesController : ControllerBase
     {
         [HttpPost]
@@ -24,6 +26,7 @@ namespace API.Controllers
             return CreatedAtAction(nameof(GetCategoryById), new { id = response.CategoryId }, response);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetCategories(
             [FromQuery] bool includeInactive,
@@ -34,6 +37,7 @@ namespace API.Controllers
             return Ok(categories);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetCategoryById(
             int id,

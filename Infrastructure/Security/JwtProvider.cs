@@ -20,7 +20,9 @@ namespace Infrastructure.Security
 
         public string GenerateToken(DomainUser user)
         {
-            // The data we want to wrap inside the token securely (like Email and Id)
+            // The data we want to wrap inside the token securely.
+            // The Role claim is required so [Authorize(Roles = "Admin")] /
+            // [Authorize(Roles = "Author")] grant access to the right routes.
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),

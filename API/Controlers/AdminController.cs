@@ -27,6 +27,7 @@ namespace API.Controllers
         /// Get all admin-configurable system settings.
         /// Example: TokensPerHour
         /// </summary>
+        [Authorize(Roles = "Admin")]
         [HttpGet("settings")]
         public async Task<IActionResult> GetSettings(
             [FromServices] GetAppSettingsHandler handler,
@@ -40,6 +41,7 @@ namespace API.Controllers
         /// Update a specific system setting by its key.
         /// Example: PUT /api/admin/settings/TokensPerHour  { "value": "15" }
         /// </summary>
+        [Authorize(Roles = "Admin")]
         [HttpPut("settings/{key}")]
         public async Task<IActionResult> UpdateSetting(
             string key,

@@ -20,6 +20,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class BooksController : ControllerBase
     {
         [Authorize(Roles = "Admin")]
@@ -33,6 +34,7 @@ namespace API.Controllers
             return CreatedAtAction(nameof(GetBookById), new { id = response.BookId }, response);
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetBooks(
             [FromQuery] GetBooksRequest request,
@@ -43,6 +45,7 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetBookById(
             int id,
@@ -114,6 +117,7 @@ namespace API.Controllers
         /// Advanced book search.
         /// GET /api/books/search?searchTerm=clean+architecture&pageNumber=1&pageSize=10
         /// </summary>
+        [AllowAnonymous]
         [HttpGet("search")]
         public async Task<IActionResult> SearchBooks(
             [FromQuery] SearchBooksRequest request,
@@ -124,6 +128,7 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("home")]
         public async Task<IActionResult> GetHomePage([FromServices] GetHomePageHandler handler, CancellationToken ct)
         {
