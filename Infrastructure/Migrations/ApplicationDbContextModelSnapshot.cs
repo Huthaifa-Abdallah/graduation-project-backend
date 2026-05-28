@@ -260,6 +260,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsSpoiler")
+                        .HasColumnType("bit");
+
                     b.Property<int>("ReaderProfileId")
                         .HasColumnType("int");
 

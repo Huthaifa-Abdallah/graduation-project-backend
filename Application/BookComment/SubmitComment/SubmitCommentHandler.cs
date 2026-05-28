@@ -35,7 +35,7 @@ namespace Application.BookComment.SubmitComment
             if (book == null || !book.IsPublished)
                 throw new NotFoundException("Book not found or not published.");
 
-            var comment = new Domain.Entities.BookComment.BookComment(request.BookId, reader.Id, request.Body);
+            var comment = new Domain.Entities.BookComment.BookComment(request.BookId, reader.Id, request.Body, request.IsSpoiler);
             await _commentRepo.AddAsync(comment, ct);
             await _unitOfWork.SaveChangesAsync(ct);
 
@@ -47,6 +47,7 @@ namespace Application.BookComment.SubmitComment
                 reader.UserId,
                 readerName,
                 comment.Body,
+                comment.IsSpoiler,
                 comment.CreatedAt,
                 comment.UpdatedAt,
                 0,

@@ -9,6 +9,7 @@ namespace Domain.Entities.BookComment
         public int BookId { get; private set; }
         public int ReaderProfileId { get; private set; }
         public string Body { get; private set; }
+        public bool IsSpoiler { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
 
@@ -19,7 +20,7 @@ namespace Domain.Entities.BookComment
 
         private BookComment() { } // EF Core
 
-        public BookComment(int bookId, int readerProfileId, string body)
+        public BookComment(int bookId, int readerProfileId, string body, bool isSpoiler = false)
         {
             if (string.IsNullOrWhiteSpace(body))
                 throw new ArgumentException("Comment body cannot be empty.", nameof(body));
@@ -27,6 +28,7 @@ namespace Domain.Entities.BookComment
             BookId = bookId;
             ReaderProfileId = readerProfileId;
             Body = body;
+            IsSpoiler = isSpoiler;
             CreatedAt = DateTime.UtcNow;
         }
 

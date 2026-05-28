@@ -20,6 +20,7 @@ namespace API.Controllers
         public class SubmitCommentDto
         {
             public string Body { get; set; } = string.Empty;
+            public bool IsSpoiler { get; set; } = false;
         }
 
         public class VoteDto
@@ -54,7 +55,7 @@ namespace API.Controllers
             [FromServices] SubmitCommentHandler handler,
             CancellationToken ct)
         {
-            var request = new SubmitCommentRequest(UserId, bookId, dto.Body);
+            var request = new SubmitCommentRequest(UserId, bookId, dto.Body, dto.IsSpoiler);
             var result = await handler.Handle(request, ct);
             return Ok(result);
         }

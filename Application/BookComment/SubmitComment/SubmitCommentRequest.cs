@@ -3,6 +3,7 @@ namespace Application.BookComment.SubmitComment
     public record SubmitCommentRequest(
         int UserId,
         int BookId,
-        string Body
+        string Body,
+        bool IsSpoiler = false
     );
 }

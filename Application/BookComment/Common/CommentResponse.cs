@@ -9,6 +9,7 @@ namespace Application.BookComment.Common
         int UserId,
         string ReaderName,
         string Body,
+        bool IsSpoiler,
         DateTime CreatedAt,
         DateTime? UpdatedAt,
         int UpvoteCount,
