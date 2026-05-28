@@ -39,6 +39,7 @@ namespace API.Controllers
         public async Task<IActionResult> GetQuotes(
             [FromQuery] int? bookId,
             [FromQuery] int? categoryId,
+            [FromQuery] int? readerUserId,
             [FromQuery] DateTime? date,
             [FromQuery] string? sortBy,
             [FromQuery] int pageNumber = 1,
@@ -56,7 +57,7 @@ namespace API.Controllers
                 }
             }
 
-            var request = new GetQuotesRequest(bookId, categoryId, date, sortBy, pageNumber, pageSize, currentUserId);
+            var request = new GetQuotesRequest(bookId, categoryId, readerUserId, date, sortBy, pageNumber, pageSize, currentUserId);
             var result = await handler.Handle(request, ct);
             return Ok(result);
         }

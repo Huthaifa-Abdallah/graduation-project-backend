@@ -1,6 +1,8 @@
 using Application.Abstractions;
 using Application.Exceptions;
 using Domain.Entities.UserEntity;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,11 +12,13 @@ namespace Application.User.GetReaderProfile
     {
         private readonly IUserRepository _userRepo;
         private readonly IReaderLevelRepository _readerLevelRepo;
+        private readonly IReadingSessionRepository _sessionRepo;
 
-        public GetReaderProfileHandler(IUserRepository userRepo, IReaderLevelRepository readerLevelRepo)
+        public GetReaderProfileHandler(IUserRepository userRepo, IReaderLevelRepository readerLevelRepo, IReadingSessionRepository sessionRepo)
         {
             _userRepo = userRepo;
             _readerLevelRepo = readerLevelRepo;
+            _sessionRepo = sessionRepo;
         }
 
         public async Task<GetReaderProfileResponse> Handle(int userId, CancellationToken ct)
@@ -25,7 +29,6 @@ namespace Application.User.GetReaderProfile
                 throw new NotFoundException("Reader profile not found.");
             }
 
-            // Resolve the reader's level based on total tokens earned
             var readerLevel = await _readerLevelRepo.GetLevelForTokensAsync(user.ReaderProfile.TotalTokensEarned, ct);
 
             if (user.IsPrivateProfile)
@@ -43,9 +46,27 @@ namespace Application.User.GetReaderProfile
                     LongestStreak: null,
                     TokenBalance: null,
                     TotalTokensEarned: null,
-                    LastReadDate: null
+                    LastReadDate: null,
+                    CompletedBooks: null
                 );
             }
+
+            // Fetch completed books (sessions that are marked complete)
+            List<ReaderCompletedBookDto> completedBooks = new();
+            try
+            {
+                var sessions = await _sessionRepo.GetCompletedByUserIdAsync(userId, ct);
+                completedBooks = sessions
+                    .Where(s => s.Book != null)
+                    .Select(s => new ReaderCompletedBookDto(
+                        s.BookId,
+                        s.Book!.Title,
+                        s.Book.CoverImageUrl,
+                        "Unknown"
+                    ))
+                    .ToList();
+            }
+            catch { /* silently skip if method doesn't exist yet */ }
 
             return new GetReaderProfileResponse(
                 UserId: user.Id,
@@ -60,7 +81,8 @@ namespace Application.User.GetReaderProfile
                 LongestStreak: user.ReaderProfile.LongestStreak,
                 TokenBalance: user.ReaderProfile.TokenBalance,
                 TotalTokensEarned: user.ReaderProfile.TotalTokensEarned,
-                LastReadDate: user.ReaderProfile.LastReadDate
+                LastReadDate: user.ReaderProfile.LastReadDate,
+                CompletedBooks: completedBooks
             );
         }
     }

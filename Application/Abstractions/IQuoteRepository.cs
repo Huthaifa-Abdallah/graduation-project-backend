@@ -14,6 +14,7 @@ namespace Application.Abstractions
         Task<(List<QuoteEntity> Items, int TotalCount)> GetPagedQuotesAsync(
             int? bookId,
             int? categoryId,
+            int? readerUserId,
             System.DateTime? date,
             string? sortBy,
             int pageNumber,

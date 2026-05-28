@@ -27,6 +27,7 @@ namespace Application.Quote.GetQuotes
             var (items, totalCount) = await _quoteRepo.GetPagedQuotesAsync(
                 request.BookId,
                 request.CategoryId,
+                request.ReaderUserId,
                 request.Date,
                 request.SortBy,
                 pageNumber,

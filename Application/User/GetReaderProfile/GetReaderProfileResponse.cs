@@ -1,23 +1,29 @@
 using System;
+using System.Collections.Generic;
 
 namespace Application.User.GetReaderProfile
 {
+    public record ReaderCompletedBookDto(
+        int BookId,
+        string Title,
+        string? CoverImageUrl,
+        string AuthorName
+    );
+
     public record GetReaderProfileResponse(
         int UserId,
         string FirstName,
         string LastName,
-        /// <summary>The resolved avatar image URL, or null if no avatar is selected.</summary>
         string? AvatarImageUrl,
         bool IsPrivateProfile,
-        // Level Info
         int? LevelId,
-        // Stats - will be null if profile is private
         int? TotalReadingTimeMinutes,
         int? BooksReadCount,
         int? CurrentStreak,
         int? LongestStreak,
         int? TokenBalance,
         int? TotalTokensEarned,
-        DateTime? LastReadDate
+        DateTime? LastReadDate,
+        List<ReaderCompletedBookDto>? CompletedBooks
     );
 }

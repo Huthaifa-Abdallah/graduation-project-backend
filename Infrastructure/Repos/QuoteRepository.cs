@@ -51,6 +51,7 @@ namespace Infrastructure.Repos
         public async Task<(List<QuoteEntity> Items, int TotalCount)> GetPagedQuotesAsync(
             int? bookId,
             int? categoryId,
+            int? readerUserId,
             System.DateTime? date,
             string? sortBy,
             int pageNumber,
@@ -74,6 +75,11 @@ namespace Infrastructure.Repos
             if (categoryId.HasValue)
             {
                 query = query.Where(q => q.Book.CategoryId == categoryId.Value);
+            }
+
+            if (readerUserId.HasValue)
+            {
+                query = query.Where(q => q.ReaderProfile.UserId == readerUserId.Value);
             }
 
             if (date.HasValue)

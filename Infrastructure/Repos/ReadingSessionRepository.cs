@@ -76,6 +76,15 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
         }
 
+        public Task<List<ReadingSessionEntity>> GetCompletedByUserIdAsync(int userId, CancellationToken ct)
+        {
+            return _db.ReadingSessions
+                .Include(s => s.Book)
+                .Where(s => s.ReaderProfile.UserId == userId && s.IsCompleted)
+                .AsNoTracking()
+                .ToListAsync(ct);
+        }
+
         public Task SaveChangesAsync(CancellationToken ct)
         {
             return _db.SaveChangesAsync(ct);
