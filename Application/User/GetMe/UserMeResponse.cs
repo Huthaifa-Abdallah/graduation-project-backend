@@ -29,7 +29,8 @@ namespace Application.User.GetMe
         int StreakDays,
         int Tokens,
         string? AvatarImageUrl,
-        int DailyGoal
+        int DailyGoal,
+        int TotalTokensEarned
     );
 
     public record DashboardStatsResponse(
