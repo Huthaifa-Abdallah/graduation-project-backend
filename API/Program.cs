@@ -113,11 +113,71 @@ namespace API
 
             // app.UseHttpsRedirection();
 
+            // Serve static files (avatars, etc.) from wwwroot/
+            app.UseStaticFiles();
+
             app.UseAuthentication(); // Must be placed exactly here before UseAuthorization!
             app.UseAuthorization();
 
             app.MapControllers();
             app.MapGet("/", () => "API is running successfully");
+
+            // Seed avatars on startup if table is empty
+            using (var scope = app.Services.CreateScope())
+            {
+                try
+                {
+                    var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Data.ApplicationDbContext>();
+                    if (!db.Avatars.Any())
+                    {
+                        var baseUrl = "https://graduation-project-backend-j3bw.onrender.com/avatars/";
+                        var avatarFiles = new[]
+                        {
+                            ("AOT Owl", "AOT_OWL.png"),
+                            ("Astronaut Owl", "AstronautOWL.png"),
+                            ("Bab Alahara Owl", "BabAlaharaOWL.png"),
+                            ("Bedouin Owl", "BedawinOwl.png"),
+                            ("Carpenter Owl", "CarpenterOWL.png"),
+                            ("Celebrate Owl", "Celebrate_OWL.png"),
+                            ("Chess Owl", "Chess_owl.png"),
+                            ("Cooking Owl", "Cooking_owl.png"),
+                            ("Death Note Owl", "Deathnote_OWL.png"),
+                            ("Dexter Owl", "Dexter1OWL.png"),
+                            ("Doctor Owl", "DoctorOWl.png"),
+                            ("Egyptian Owl", "EgyptionOWL.png"),
+                            ("Gamer Owl", "GamerOWL.png"),
+                            ("Girl Gamer Owl", "GirlGamerOWl.png"),
+                            ("Girl Owl", "GirlOWL.png"),
+                            ("Gym Owl", "Gym_OWl.png"),
+                            ("Italian Owl", "Italian_OWL.png"),
+                            ("Ninja Owl", "Ninja_OWL.png"),
+                            ("Painter Owl", "Painter_OWL.png"),
+                            ("Palestinian Owl", "Palistanian_owl.png"),
+                            ("Police Owl", "Police_Owl.png"),
+                            ("Singer Owl", "Singer_owl.png"),
+                            ("Superhero Owl", "Superhero_owl.png"),
+                            ("Coffee Addict Owl", "coffee_addict_owl.png"),
+                            ("Cute Girl Owl", "cute_girl_owl.png"),
+                            ("Developer Owl", "developer_owl.png"),
+                            ("Dexter 2 Owl", "dexter2_owl.png"),
+                            ("Farmer Owl", "farmer_owl.png"),
+                            ("Jordanian Owl", "jordanian_owl.png"),
+                            ("Pirate Owl", "pirate_owl.png"),
+                            ("Saudi Owl", "saudi_owl.png"),
+                            ("Turkish Owl", "turkishOwl.png"),
+                            ("Viking Owl", "viking_owl.png"),
+                            ("Waving Owl", "wavingOwl.png"),
+                        };
+
+                        foreach (var (name, file) in avatarFiles)
+                        {
+                            db.Avatars.Add(new Domain.Entities.Avatar.Avatar(name, baseUrl + file));
+                        }
+                        db.SaveChanges();
+                    }
+                }
+                catch { /* Silently skip if DB not ready */ }
+            }
 
             app.Run();
         }
