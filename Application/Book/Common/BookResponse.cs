@@ -11,7 +11,7 @@ namespace Application.Book.Common
         int Id,
         string Title,
         string? Description,
-        int AuthorId,
+        int? AuthorId,
         string AuthorName,
         int CategoryId,
         string CategoryName,

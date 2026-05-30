@@ -41,14 +41,21 @@ namespace Application.Book.UpdateBook
             if (req.TotalPages <= 0)
                 throw new ValidationException("Total pages must be positive.");
 
+            if (!req.AuthorId.HasValue && string.IsNullOrWhiteSpace(req.ExternalAuthorName))
+                throw new ValidationException("Either AuthorId or ExternalAuthorName must be provided.");
+
             var book = await _bookRepo.GetByIdAsync(bookId, ct);
             if (book is null)
                 throw new NotFoundException(nameof(book), bookId);
 
-            // Check if author exists
-            var newAuthor = await _authorRepo.GetByIdAsync(req.AuthorId, ct);
-            if (newAuthor is null)
-                throw new NotFoundException("Author", req.AuthorId);
+            // Check if new author exists (if provided)
+            Domain.Entities.AuthorProfile.AuthorProfile? newAuthor = null;
+            if (req.AuthorId.HasValue)
+            {
+                newAuthor = await _authorRepo.GetByIdAsync(req.AuthorId.Value, ct);
+                if (newAuthor is null)
+                    throw new NotFoundException("Author", req.AuthorId.Value);
+            }
 
             // Check if category exists
             var category = await _categoryRepo.GetByIdAsync(req.CategoryId, ct);
@@ -73,17 +80,23 @@ namespace Application.Book.UpdateBook
             // Handle author change and stats transfer
             if (book.AuthorId != req.AuthorId)
             {
-                var oldAuthor = await _authorRepo.GetByIdAsync(book.AuthorId, ct);
-                if (oldAuthor != null)
+                if (book.AuthorId.HasValue)
                 {
-                    oldAuthor.DecrementBooksSubmitted();
-                    if (book.IsPublished)
-                        oldAuthor.DecrementBooksPublished();
+                    var oldAuthor = await _authorRepo.GetByIdAsync(book.AuthorId.Value, ct);
+                    if (oldAuthor != null)
+                    {
+                        oldAuthor.DecrementBooksSubmitted();
+                        if (book.IsPublished)
+                            oldAuthor.DecrementBooksPublished();
+                    }
                 }
 
-                newAuthor.IncrementBooksSubmitted();
-                if (book.IsPublished)
-                    newAuthor.IncrementBooksPublished();
+                if (newAuthor != null)
+                {
+                    newAuthor.IncrementBooksSubmitted();
+                    if (book.IsPublished)
+                        newAuthor.IncrementBooksPublished();
+                }
             }
 
             book.UpdateInfo(
@@ -98,7 +111,8 @@ namespace Application.Book.UpdateBook
                 price: req.Price,
                 license: req.License?.Trim(),
                 authorId: req.AuthorId,
-                epubFileUrl: req.EpubFileUrl.Trim()
+                epubFileUrl: req.EpubFileUrl.Trim(),
+                externalAuthorName: req.ExternalAuthorName?.Trim()
             );
 
             _bookRepo.Update(book);
