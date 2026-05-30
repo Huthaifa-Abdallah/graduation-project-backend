@@ -30,11 +30,14 @@ namespace Application.Book.PublishBook
             // Domain method validates IsPublished and throws if already published
             book.Publish();
 
-            // Update author stats in the same transaction
-            var author = await _authorRepo.GetByIdAsync(book.AuthorId, ct);
-            if (author != null)
+            // Update author stats in the same transaction if the author is registered on the platform
+            if (book.AuthorId.HasValue)
             {
-                author.IncrementBooksPublished();
+                var author = await _authorRepo.GetByIdAsync(book.AuthorId.Value, ct);
+                if (author != null)
+                {
+                    author.IncrementBooksPublished();
+                }
             }
 
             // Single atomic save

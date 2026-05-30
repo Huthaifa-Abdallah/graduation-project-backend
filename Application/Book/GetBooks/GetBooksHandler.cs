@@ -46,7 +46,7 @@ namespace Application.Book.GetBooks
                 bookResponses.Add(new BookListResponse(
                     b.Id,
                     b.Title,
-                    $"{b.Author.User.FirstName} {b.Author.User.LastName}",
+                    b.AuthorId.HasValue && b.Author?.User is not null ? $"{b.Author.User.FirstName} {b.Author.User.LastName}" : (b.ExternalAuthorName ?? "Unknown"),
                     b.Category.Name,
                     b.TotalPages,
                     b.CoverImageUrl,

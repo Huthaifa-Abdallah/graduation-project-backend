@@ -21,6 +21,13 @@ namespace Infrastructure.Data.Configurations
                 .HasForeignKey(b => b.AuthorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.Property(b => b.AuthorId)
+                .IsRequired(false);
+
+            builder.Property(b => b.ExternalAuthorName)
+                .HasMaxLength(200)
+                .IsRequired(false);
+
             // Foreign Key to Category
             builder.HasOne(b => b.Category)
                 .WithMany(c => c.Books)

@@ -66,7 +66,7 @@ namespace Application.Book.GetBookById
                 book.Title,
                 book.Description,
                 book.AuthorId,
-                book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : "Unknown",
+                book.AuthorId.HasValue && book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : (book.ExternalAuthorName ?? "Unknown"),
                 book.CategoryId,
                 book.Category.Name,
                 book.TotalPages,
@@ -109,10 +109,9 @@ namespace Application.Book.GetBookById
             if (user.Role == UserRole.Admin)
                 return book.EpubFileUrl;
 
-            // 5. Author has access to their own books
             if (user.Role == UserRole.Author && user.AuthorProfile != null)
             {
-                if (user.AuthorProfile.Id == book.AuthorId)
+                if (book.AuthorId.HasValue && user.AuthorProfile.Id == book.AuthorId.Value)
                     return book.EpubFileUrl;
             }
 
