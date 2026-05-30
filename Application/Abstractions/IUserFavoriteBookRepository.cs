@@ -13,6 +13,7 @@ namespace Application.Abstractions
         Task AddAsync(FavoriteEntity favorite, CancellationToken ct);
         Task RemoveAsync(int readerProfileId, int bookId, CancellationToken ct);
         Task<(List<FavoriteEntity> Items, int TotalCount)> GetLibraryAsync(int readerProfileId, Domain.Entities.UserFavoriteBook.ReadingStatus? status, int pageNumber, int pageSize, CancellationToken ct);
+        Task<Dictionary<int, Domain.Entities.UserFavoriteBook.ReadingStatus>> GetStatusesForBooksAsync(int readerProfileId, List<int> bookIds, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
     }
 }

@@ -11,6 +11,7 @@ namespace Application.Book.Common
         string? CoverImageUrl,
         decimal PriceUSD,
         decimal PriceTokens,
-        decimal AverageRating
+        decimal AverageRating,
+        Domain.Entities.UserFavoriteBook.ReadingStatus? LibraryStatus = null
     );
 }

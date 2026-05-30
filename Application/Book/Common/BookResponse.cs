@@ -32,6 +32,7 @@ namespace Application.Book.Common
         string? License,
         int TextualReviewCount,
         decimal AverageRating,
-        int RatingsCount
+        int RatingsCount,
+        Domain.Entities.UserFavoriteBook.ReadingStatus? LibraryStatus = null
     );
 }

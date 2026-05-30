@@ -61,6 +61,20 @@ namespace Application.Book.GetBookById
             var commentCount = await _commentRepo.GetTotalCountByBookIdAsync(bookId, ct);
             var epubUrl = await GetEpubUrlForUserAsync(book, currentUserId, ct);
 
+            Domain.Entities.UserFavoriteBook.ReadingStatus? libraryStatus = null;
+            if (currentUserId.HasValue)
+            {
+                var user = await _userRepo.GetByIdWithProfilesAsync(currentUserId.Value, ct);
+                if (user?.ReaderProfile != null)
+                {
+                    var fav = await _favRepo.GetAsync(user.ReaderProfile.Id, book.Id, ct);
+                    if (fav != null)
+                    {
+                        libraryStatus = fav.Status;
+                    }
+                }
+            }
+
             return new BookResponse(
                 book.Id,
                 book.Title,
@@ -86,7 +100,8 @@ namespace Application.Book.GetBookById
                 book.License,
                 commentCount,
                 book.AverageRating,
-                book.RatingsCount
+                book.RatingsCount,
+                libraryStatus
             );
         }
 
