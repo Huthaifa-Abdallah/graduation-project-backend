@@ -42,7 +42,7 @@ namespace Application.ReadingSession.GetMySessions
                 BookId: s.BookId,
                 BookTitle: s.Book.Title,
                 CoverImageUrl: s.Book.CoverImageUrl,
-                AuthorName: $"{s.Book.Author.User.FirstName} {s.Book.Author.User.LastName}",
+                AuthorName: s.Book.AuthorId.HasValue && s.Book.Author?.User is not null ? $"{s.Book.Author.User.FirstName} {s.Book.Author.User.LastName}" : (s.Book.ExternalAuthorName ?? "Unknown"),
                 CurrentPage: s.CurrentPage,
                 TotalPages: s.TotalPages,
                 ProgressPercentage: s.GetProgressPercentage(),

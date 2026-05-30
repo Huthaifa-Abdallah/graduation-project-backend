@@ -13,16 +13,26 @@ namespace Application.Book.SearchBooks
         private readonly IBookRepository _repo;
         private readonly IDiscountRepository _discountRepo;
         private readonly IAppSettingRepository _settingRepo;
+        private readonly IUserFavoriteBookRepository _favRepo;
+        private readonly IReaderProfileRepository _readerRepo;
 
-        public SearchBooksHandler(IBookRepository repo, IDiscountRepository discountRepo, IAppSettingRepository settingRepo)
+        public SearchBooksHandler(
+            IBookRepository repo,
+            IDiscountRepository discountRepo,
+            IAppSettingRepository settingRepo,
+            IUserFavoriteBookRepository favRepo,
+            IReaderProfileRepository readerRepo)
         {
             _repo = repo;
             _discountRepo = discountRepo;
             _settingRepo = settingRepo;
+            _favRepo = favRepo;
+            _readerRepo = readerRepo;
         }
 
         public async Task<PagedResponse<BookListResponse>> Handle(
             SearchBooksRequest request,
+            int? currentUserId,
             CancellationToken ct)
         {
             var term = (request.SearchTerm ?? string.Empty).Trim();
@@ -47,22 +57,37 @@ namespace Application.Book.SearchBooks
             var setting = await _settingRepo.GetByKeyAsync(AppSettingKeys.TokensPerUSD, ct);
             var tokensPerUSD = decimal.TryParse(setting?.Value, out var rate) ? rate : 10m;
 
+            // Fetch library statuses for the current user
+            var libraryStatuses = new Dictionary<int, Domain.Entities.UserFavoriteBook.ReadingStatus>();
+            if (currentUserId.HasValue)
+            {
+                var reader = await _readerRepo.GetByUserIdAsync(currentUserId.Value, ct);
+                if (reader != null)
+                {
+                    var bookIds = items.Select(b => b.Id).ToList();
+                    libraryStatuses = await _favRepo.GetStatusesForBooksAsync(reader.Id, bookIds, ct);
+                }
+            }
+
             var bookResponses = new List<BookListResponse>();
             foreach (var b in items)
             {
                 var priceTokens = b.Price * tokensPerUSD;
+                libraryStatuses.TryGetValue(b.Id, out var status);
+                Domain.Entities.UserFavoriteBook.ReadingStatus? libraryStatus = libraryStatuses.ContainsKey(b.Id) ? status : null;
 
                 bookResponses.Add(new BookListResponse(
                     b.Id,
                     b.Title,
-                    $"{b.Author.User.FirstName} {b.Author.User.LastName}",
+                    b.AuthorId.HasValue && b.Author?.User is not null ? $"{b.Author.User.FirstName} {b.Author.User.LastName}" : (b.ExternalAuthorName ?? "Unknown"),
                     b.Category.Name,
                     b.TotalPages,
                     b.CoverImageUrl,
                     b.IsPublished,
                     b.ViewCount,
                     b.Price,
-                    priceTokens
+                    priceTokens,
+                    libraryStatus
                 ));
             }
 
