@@ -110,13 +110,18 @@ namespace Domain.Entities.Book
             int? languageId,
             int? publishedYear,
             decimal price,
-            string? license)
+            string? license,
+            int authorId,
+            string epubFileUrl)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
 
             if (string.IsNullOrWhiteSpace(isbn))
                 throw new ArgumentException("ISBN is required", nameof(isbn));
+
+            if (string.IsNullOrWhiteSpace(epubFileUrl))
+                throw new ArgumentException("EPUB file URL is required", nameof(epubFileUrl));
 
             if (totalPages <= 0)
                 throw new ArgumentException("Total pages must be positive", nameof(totalPages));
@@ -134,6 +139,8 @@ namespace Domain.Entities.Book
             PublishedYear = publishedYear;
             Price = price;
             License = license;
+            AuthorId = authorId;
+            EpubFileUrl = epubFileUrl;
         }
 
         // 📚 Publishing

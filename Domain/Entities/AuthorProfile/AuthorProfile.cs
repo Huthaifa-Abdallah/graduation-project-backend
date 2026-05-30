@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Domain.Entities.UserEntity;
 
@@ -81,6 +81,18 @@ namespace Domain.Entities.AuthorProfile
         public void IncrementBooksSubmitted()
         {
             TotalBooksSubmitted++;
+        }
+
+        public void DecrementBooksPublished()
+        {
+            if (TotalBooksPublished > 0)
+                TotalBooksPublished--;
+        }
+
+        public void DecrementBooksSubmitted()
+        {
+            if (TotalBooksSubmitted > 0)
+                TotalBooksSubmitted--;
         }
     }
 }
