@@ -144,9 +144,11 @@ namespace Infrastructure.Repos
                 query = query.Where(b =>
                     EF.Functions.Like(b.Title, pattern) ||
                     EF.Functions.Like(b.Description ?? string.Empty, pattern) ||
-                    EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
-                    EF.Functions.Like(b.Author.User.FirstName, pattern) ||
-                    EF.Functions.Like(b.Author.User.LastName, pattern)
+                    (b.AuthorId.HasValue && b.Author != null && b.Author.User != null &&
+                        (EF.Functions.Like(b.Author.User.FirstName + " " + b.Author.User.LastName, pattern) ||
+                         EF.Functions.Like(b.Author.User.FirstName, pattern) ||
+                         EF.Functions.Like(b.Author.User.LastName, pattern))) ||
+                    (b.ExternalAuthorName != null && EF.Functions.Like(b.ExternalAuthorName, pattern))
                 );
             }
 
@@ -158,10 +160,6 @@ namespace Infrastructure.Repos
 
             if (minimumRating.HasValue)
                 query = query.Where(b => b.AverageRating >= minimumRating.Value);
-
-            // Apply optional category filter
-            if (categoryId.HasValue)
-                query = query.Where(b => b.CategoryId == categoryId.Value);
 
             var totalCount = await query.CountAsync(ct);
 

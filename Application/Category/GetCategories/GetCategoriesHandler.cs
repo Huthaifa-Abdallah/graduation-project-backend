@@ -31,7 +31,7 @@ namespace Application.Category.GetCategories
                 c.Description,
                 c.IconUrl,
                 c.IsActive,
-                c.Books.Count
+                c.Books.Count(b => b.IsPublished)
             )).ToList();
         }
     }
