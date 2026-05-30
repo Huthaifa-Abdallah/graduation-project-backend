@@ -11,17 +11,20 @@ namespace Application.Book.UpdateBook
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryRepository _categoryRepo;
         private readonly ILanguageRepository _languageRepo;
+        private readonly IAuthorProfileRepository _authorRepo;
 
         public UpdateBookHandler(
             IBookRepository bookRepo,
             ICategoryRepository categoryRepo,
             ILanguageRepository languageRepo,
+            IAuthorProfileRepository authorRepo,
             IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _bookRepo = bookRepo;
             _categoryRepo = categoryRepo;
             _languageRepo = languageRepo;
+            _authorRepo = authorRepo;
         }
 
         public async Task Handle(int bookId, UpdateBookRequest req, CancellationToken ct)
@@ -32,12 +35,20 @@ namespace Application.Book.UpdateBook
             if (string.IsNullOrWhiteSpace(req.Isbn))
                 throw new ValidationException("ISBN is required.");
 
+            if (string.IsNullOrWhiteSpace(req.EpubFileUrl))
+                throw new ValidationException("EPUB file URL is required.");
+
             if (req.TotalPages <= 0)
                 throw new ValidationException("Total pages must be positive.");
 
             var book = await _bookRepo.GetByIdAsync(bookId, ct);
             if (book is null)
                 throw new NotFoundException(nameof(book), bookId);
+
+            // Check if author exists
+            var newAuthor = await _authorRepo.GetByIdAsync(req.AuthorId, ct);
+            if (newAuthor is null)
+                throw new NotFoundException("Author", req.AuthorId);
 
             // Check if category exists
             var category = await _categoryRepo.GetByIdAsync(req.CategoryId, ct);
@@ -59,6 +70,22 @@ namespace Application.Book.UpdateBook
             if (exists)
                 throw new ConflictException("Book title already exists.");
 
+            // Handle author change and stats transfer
+            if (book.AuthorId != req.AuthorId)
+            {
+                var oldAuthor = await _authorRepo.GetByIdAsync(book.AuthorId, ct);
+                if (oldAuthor != null)
+                {
+                    oldAuthor.DecrementBooksSubmitted();
+                    if (book.IsPublished)
+                        oldAuthor.DecrementBooksPublished();
+                }
+
+                newAuthor.IncrementBooksSubmitted();
+                if (book.IsPublished)
+                    newAuthor.IncrementBooksPublished();
+            }
+
             book.UpdateInfo(
                 title: title,
                 isbn: req.Isbn.Trim(),
@@ -69,7 +96,9 @@ namespace Application.Book.UpdateBook
                 languageId: req.LanguageId,
                 publishedYear: req.PublishedYear,
                 price: req.Price,
-                license: req.License?.Trim()
+                license: req.License?.Trim(),
+                authorId: req.AuthorId,
+                epubFileUrl: req.EpubFileUrl.Trim()
             );
 
             _bookRepo.Update(book);
