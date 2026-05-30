@@ -32,7 +32,7 @@ namespace Application.Category.GetCategoryById
                 category.Description,
                 category.IconUrl,
                 category.IsActive,
-                category.Books.Count
+                category.Books.Count(b => b.IsPublished)
             );
         }
     }

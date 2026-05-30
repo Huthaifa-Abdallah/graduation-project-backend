@@ -16,7 +16,10 @@ namespace Application.Book.UpdateBook
         int? LanguageId,
         int? PublishedYear,
         decimal Price,
-        string? License
+        string? License,
+        int? AuthorId,
+        string EpubFileUrl,
+        string? ExternalAuthorName = null
     );
 
 }

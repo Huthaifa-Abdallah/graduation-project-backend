@@ -39,7 +39,7 @@ namespace Application.Library.GetMyLibrary
             var responses = items.Select(f => new LibraryBookResponse(
                 BookId: f.BookId,
                 Title: f.Book.Title,
-                AuthorName: $"{f.Book.Author.User.FirstName} {f.Book.Author.User.LastName}",
+                AuthorName: f.Book.AuthorId.HasValue && f.Book.Author?.User is not null ? $"{f.Book.Author.User.FirstName} {f.Book.Author.User.LastName}" : (f.Book.ExternalAuthorName ?? "Unknown"),
                 CategoryName: f.Book.Category.Name,
                 TotalPages: f.Book.TotalPages,
                 CoverImageUrl: f.Book.CoverImageUrl,

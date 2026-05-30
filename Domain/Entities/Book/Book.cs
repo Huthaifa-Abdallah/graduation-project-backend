@@ -10,7 +10,8 @@ namespace Domain.Entities.Book
         // Basic Info
         public string Title { get; private set; } = default!;
         public string? Description { get; private set; }
-        public int AuthorId { get; private set; }
+        public int? AuthorId { get; private set; }
+        public string? ExternalAuthorName { get; private set; }
         public int CategoryId { get; private set; }
         public decimal Price { get; private set; }
         public string? License { get; private set; }
@@ -52,7 +53,7 @@ namespace Domain.Entities.Book
         public Book(
             string title,
             string isbn,
-            int authorId,
+            int? authorId,
             int categoryId,
             int totalPages,
             string epubFileUrl,
@@ -61,7 +62,8 @@ namespace Domain.Entities.Book
             string? description = null,
             string? coverImageUrl = null,
             int? languageId = null,
-            int? publishedYear = null)
+            int? publishedYear = null,
+            string? externalAuthorName = null)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -78,6 +80,9 @@ namespace Domain.Entities.Book
             if (price < 0)
                 throw new ArgumentException("Price cannot be negative", nameof(price));
 
+            if (!authorId.HasValue && string.IsNullOrWhiteSpace(externalAuthorName))
+                throw new ArgumentException("Either AuthorId or ExternalAuthorName must be provided.");
+
             Title = title;
             Isbn = isbn;
             AuthorId = authorId;
@@ -90,6 +95,7 @@ namespace Domain.Entities.Book
             CoverImageUrl = coverImageUrl;
             LanguageId = languageId;
             PublishedYear = publishedYear;
+            ExternalAuthorName = externalAuthorName;
             IsPublished = false;
             ViewCount = 0;
             ReadCount = 0;
@@ -110,7 +116,10 @@ namespace Domain.Entities.Book
             int? languageId,
             int? publishedYear,
             decimal price,
-            string? license)
+            string? license,
+            int? authorId,
+            string epubFileUrl,
+            string? externalAuthorName)
         {
             if (string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException("Title is required", nameof(title));
@@ -118,11 +127,17 @@ namespace Domain.Entities.Book
             if (string.IsNullOrWhiteSpace(isbn))
                 throw new ArgumentException("ISBN is required", nameof(isbn));
 
+            if (string.IsNullOrWhiteSpace(epubFileUrl))
+                throw new ArgumentException("EPUB file URL is required", nameof(epubFileUrl));
+
             if (totalPages <= 0)
                 throw new ArgumentException("Total pages must be positive", nameof(totalPages));
 
             if (price < 0)
                 throw new ArgumentException("Price cannot be negative", nameof(price));
+
+            if (!authorId.HasValue && string.IsNullOrWhiteSpace(externalAuthorName))
+                throw new ArgumentException("Either AuthorId or ExternalAuthorName must be provided.");
 
             Title = title;
             Isbn = isbn;
@@ -134,6 +149,9 @@ namespace Domain.Entities.Book
             PublishedYear = publishedYear;
             Price = price;
             License = license;
+            AuthorId = authorId;
+            EpubFileUrl = epubFileUrl;
+            ExternalAuthorName = externalAuthorName;
         }
 
         // 📚 Publishing

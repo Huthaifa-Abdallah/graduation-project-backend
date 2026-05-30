@@ -61,12 +61,26 @@ namespace Application.Book.GetBookById
             var commentCount = await _commentRepo.GetTotalCountByBookIdAsync(bookId, ct);
             var epubUrl = await GetEpubUrlForUserAsync(book, currentUserId, ct);
 
+            Domain.Entities.UserFavoriteBook.ReadingStatus? libraryStatus = null;
+            if (currentUserId.HasValue)
+            {
+                var user = await _userRepo.GetByIdWithProfilesAsync(currentUserId.Value, ct);
+                if (user?.ReaderProfile != null)
+                {
+                    var fav = await _favRepo.GetAsync(user.ReaderProfile.Id, book.Id, ct);
+                    if (fav != null)
+                    {
+                        libraryStatus = fav.Status;
+                    }
+                }
+            }
+
             return new BookResponse(
                 book.Id,
                 book.Title,
                 book.Description,
                 book.AuthorId,
-                book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : "Unknown",
+                book.AuthorId.HasValue && book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : (book.ExternalAuthorName ?? "Unknown"),
                 book.CategoryId,
                 book.Category.Name,
                 book.TotalPages,
@@ -86,7 +100,8 @@ namespace Application.Book.GetBookById
                 book.License,
                 commentCount,
                 book.AverageRating,
-                book.RatingsCount
+                book.RatingsCount,
+                libraryStatus
             );
         }
 
@@ -109,10 +124,9 @@ namespace Application.Book.GetBookById
             if (user.Role == UserRole.Admin)
                 return book.EpubFileUrl;
 
-            // 5. Author has access to their own books
             if (user.Role == UserRole.Author && user.AuthorProfile != null)
             {
-                if (user.AuthorProfile.Id == book.AuthorId)
+                if (book.AuthorId.HasValue && user.AuthorProfile.Id == book.AuthorId.Value)
                     return book.EpubFileUrl;
             }
 

@@ -99,7 +99,7 @@ namespace Application.ReadingSession.UpdateProgress
                 BookId: session.BookId,
                 BookTitle: book!.Title,
                 CoverImageUrl: book.CoverImageUrl,
-                AuthorName: $"{book.Author.User.FirstName} {book.Author.User.LastName}",
+                AuthorName: book.AuthorId.HasValue && book.Author?.User is not null ? $"{book.Author.User.FirstName} {book.Author.User.LastName}" : (book.ExternalAuthorName ?? "Unknown"),
                 CurrentPage: session.CurrentPage,
                 TotalPages: session.TotalPages,
                 ProgressPercentage: session.GetProgressPercentage(),

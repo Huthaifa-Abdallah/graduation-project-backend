@@ -8,7 +8,7 @@ namespace Application.Book.CreateBook
     public record CreateBookRequest(
         string Title,
         string Isbn,
-        int AuthorId,
+        int? AuthorId,
         int CategoryId,
         int TotalPages,
         string EpubFileUrl,
@@ -17,7 +17,8 @@ namespace Application.Book.CreateBook
         string? Description = null,
         string? CoverImageUrl = null,
         int? LanguageId = null,
-        int? PublishedYear = null
+        int? PublishedYear = null,
+        string? ExternalAuthorName = null
     );
 
 }

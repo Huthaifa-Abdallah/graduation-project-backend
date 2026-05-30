@@ -16,6 +16,7 @@ namespace Application.Book.Common
         bool IsPublished,
         int ViewCount,
         decimal PriceUSD,
-        decimal PriceTokens
+        decimal PriceTokens,
+        Domain.Entities.UserFavoriteBook.ReadingStatus? LibraryStatus = null
     );
 }

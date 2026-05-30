@@ -41,7 +41,17 @@ namespace API.Controllers
             [FromServices] GetBooksHandler handler,
             CancellationToken ct)
         {
-            var result = await handler.Handle(request, ct);
+            int? currentUserId = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+                if (claim != null && int.TryParse(claim.Value, out var parsedId))
+                {
+                    currentUserId = parsedId;
+                }
+            }
+
+            var result = await handler.Handle(request, currentUserId, ct);
             return Ok(result);
         }
 
@@ -124,7 +134,17 @@ namespace API.Controllers
             [FromServices] SearchBooksHandler handler,
             CancellationToken ct)
         {
-            var result = await handler.Handle(request, ct);
+            int? currentUserId = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+                if (claim != null && int.TryParse(claim.Value, out var parsedId))
+                {
+                    currentUserId = parsedId;
+                }
+            }
+
+            var result = await handler.Handle(request, currentUserId, ct);
             return Ok(result);
         }
 
@@ -132,7 +152,17 @@ namespace API.Controllers
         [HttpGet("home")]
         public async Task<IActionResult> GetHomePage([FromServices] GetHomePageHandler handler, CancellationToken ct)
         {
-            var result = await handler.Handle(ct);
+            int? currentUserId = null;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst("sub");
+                if (claim != null && int.TryParse(claim.Value, out var parsedId))
+                {
+                    currentUserId = parsedId;
+                }
+            }
+
+            var result = await handler.Handle(currentUserId, ct);
             return Ok(result);
         }
 

@@ -11,7 +11,7 @@ namespace Application.Book.Common
         int Id,
         string Title,
         string? Description,
-        int AuthorId,
+        int? AuthorId,
         string AuthorName,
         int CategoryId,
         string CategoryName,
@@ -32,6 +32,7 @@ namespace Application.Book.Common
         string? License,
         int TextualReviewCount,
         decimal AverageRating,
-        int RatingsCount
+        int RatingsCount,
+        Domain.Entities.UserFavoriteBook.ReadingStatus? LibraryStatus = null
     );
 }

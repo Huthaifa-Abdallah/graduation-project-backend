@@ -48,10 +48,17 @@ namespace Application.Book.CreateBook
             if (req.TotalPages <= 0)
                 throw new ValidationException("Total pages must be positive.");
 
-            // Check if author exists
-            var author = await _authorRepo.GetByIdAsync(req.AuthorId, ct);
-            if (author is null)
-                throw new NotFoundException(nameof(author), req.AuthorId);
+            if (!req.AuthorId.HasValue && string.IsNullOrWhiteSpace(req.ExternalAuthorName))
+                throw new ValidationException("Either AuthorId or ExternalAuthorName must be provided.");
+
+            // Check if author exists (if provided)
+            Domain.Entities.AuthorProfile.AuthorProfile? author = null;
+            if (req.AuthorId.HasValue)
+            {
+                author = await _authorRepo.GetByIdAsync(req.AuthorId.Value, ct);
+                if (author is null)
+                    throw new NotFoundException("Author", req.AuthorId.Value);
+            }
 
             // Check if category exists
             var category = await _categoryRepo.GetByIdAsync(req.CategoryId, ct);
@@ -86,13 +93,17 @@ namespace Application.Book.CreateBook
                 description: req.Description?.Trim(),
                 coverImageUrl: req.CoverImageUrl?.Trim(),
                 languageId: req.LanguageId,
-                publishedYear: req.PublishedYear
+                publishedYear: req.PublishedYear,
+                externalAuthorName: req.ExternalAuthorName?.Trim()
             );
 
             await _bookRepo.AddAsync(book, ct);
             
-            // Update author stats (handled in the same transaction)
-            author.IncrementBooksSubmitted();
+            // Update author stats if author exists (handled in the same transaction)
+            if (author != null)
+            {
+                author.IncrementBooksSubmitted();
+            }
 
             // Single save changes for atomicity
             await _unitOfWork.SaveChangesAsync(ct);

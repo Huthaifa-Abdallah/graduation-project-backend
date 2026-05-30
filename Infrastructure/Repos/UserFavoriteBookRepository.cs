@@ -50,7 +50,8 @@ namespace Infrastructure.Repos
             int readerProfileId, Domain.Entities.UserFavoriteBook.ReadingStatus? status, int pageNumber, int pageSize, CancellationToken ct)
         {
             var query = _db.UserFavoriteBooks
-                .Where(f => f.ReaderProfileId == readerProfileId);
+                .Where(f => f.ReaderProfileId == readerProfileId)
+                .Where(f => f.Book.IsPublished);
 
             if (status.HasValue)
             {
@@ -74,6 +75,16 @@ namespace Infrastructure.Repos
                 .ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<Dictionary<int, Domain.Entities.UserFavoriteBook.ReadingStatus>> GetStatusesForBooksAsync(int readerProfileId, List<int> bookIds, CancellationToken ct)
+        {
+            if (bookIds == null || bookIds.Count == 0)
+                return new Dictionary<int, Domain.Entities.UserFavoriteBook.ReadingStatus>();
+
+            return await _db.UserFavoriteBooks
+                .Where(f => f.ReaderProfileId == readerProfileId && bookIds.Contains(f.BookId) && f.Book.IsPublished)
+                .ToDictionaryAsync(f => f.BookId, f => f.Status, ct);
         }
 
         public Task SaveChangesAsync(CancellationToken ct)
