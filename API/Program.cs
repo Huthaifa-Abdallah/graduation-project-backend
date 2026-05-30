@@ -177,6 +177,19 @@ namespace API
                     }
                 }
                 catch { /* Silently skip if DB not ready */ }
+
+                // Ensure br3e avatar exists (added after initial seed)
+                try
+                {
+                    var db2 = scope.ServiceProvider.GetRequiredService<Infrastructure.Data.ApplicationDbContext>();
+                    var br3eUrl = "https://graduation-project-backend-j3bw.onrender.com/avatars/br3e.jpeg";
+                    if (!db2.Avatars.Any(a => a.ImageUrl == br3eUrl))
+                    {
+                        db2.Avatars.Add(new Domain.Entities.Avatar.Avatar("Br3e Owl", br3eUrl));
+                        db2.SaveChanges();
+                    }
+                }
+                catch { }
             }
 
             app.Run();
