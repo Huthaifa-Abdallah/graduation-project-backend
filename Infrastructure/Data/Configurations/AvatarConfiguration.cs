@@ -26,6 +26,16 @@ namespace Infrastructure.Data.Configurations
                 .IsRequired();
 
             builder.HasIndex(a => a.IsActive);
+
+            // Seed br3e avatar
+            builder.HasData(new
+            {
+                Id = 36,
+                Name = "Br3e Owl",
+                ImageUrl = "https://graduation-project-backend-j3bw.onrender.com/avatars/br3e.jpeg",
+                IsActive = true,
+                CreatedAt = new DateTime(2026, 5, 30, 0, 0, 0, DateTimeKind.Utc)
+            });
         }
     }
 }

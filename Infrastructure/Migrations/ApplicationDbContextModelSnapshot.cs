@@ -136,6 +136,16 @@ namespace Infrastructure.Migrations
                     b.HasIndex("IsActive");
 
                     b.ToTable("Avatars");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 36,
+                            CreatedAt = new DateTime(2026, 5, 30, 0, 0, 0, 0, DateTimeKind.Utc),
+                            ImageUrl = "https://graduation-project-backend-j3bw.onrender.com/avatars/br3e.jpeg",
+                            IsActive = true,
+                            Name = "Br3e Owl"
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.Book.Book", b =>
